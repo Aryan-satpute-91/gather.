@@ -13,6 +13,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 from api.database import Database
+from api.demo_data import seed_demo_events
 from api.security import create_access_token, decode_access_token
 from api.service import BookingService, DomainError
 
@@ -49,6 +50,8 @@ class AddSeatsRequest(BaseModel):
 
 def create_app(database_path: str | None = None, jwt_secret: str | None = None, admin_emails: set[str] | None = None) -> FastAPI:
     db = Database(database_path)
+    if database_path is None:
+        seed_demo_events(db)
     service = BookingService(db)
     secret = jwt_secret or os.getenv("JWT_SECRET", "local-development-secret-change-me")
     trusted_admins = {email.strip().lower() for email in (admin_emails if admin_emails is not None else os.getenv("ADMIN_EMAILS", "").split(",")) if email.strip()}
