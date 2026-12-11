@@ -61,6 +61,7 @@ export default function useWorkspace(token, page, onUnauthorized) {
   return {
     events, adminEvents, bookings, filters, busy, feedback, clearFeedback,
     changeFilter: (key, value) => setFilters((current) => ({ ...current, [key]: value })),
+    resetFilters: () => setFilters(EMPTY_FILTERS),
     book, cancelBooking, saveEvent, deleteEvent, addSeats,
   };
 }

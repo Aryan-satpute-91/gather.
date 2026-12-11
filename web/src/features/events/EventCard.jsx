@@ -10,7 +10,7 @@ const COVERS = [
   { color: 'rose', glyph: '✷' },
 ];
 
-function EventCover({ event, index }) {
+function EventCover({ event, index, compactMetadata }) {
   const { color, glyph } = COVERS[index % COVERS.length];
   return (
     <div className={`event-cover cover-${color}`}>
@@ -19,15 +19,17 @@ function EventCover({ event, index }) {
         <span className="cover-mark">G<span>.</span></span>
       </div>
       <div className="cover-glyph" aria-hidden="true">{glyph}</div>
-      <div className="cover-caption">
-        <span>GATHERING NO. {String(index + 1).padStart(2, '0')}</span>
-        <span>{event.code}</span>
-      </div>
+      {!compactMetadata && (
+        <div className="cover-caption">
+          <span>GATHERING NO. {String(index + 1).padStart(2, '0')}</span>
+          <span>{event.code}</span>
+        </div>
+      )}
     </div>
   );
 }
 
-export default function EventCard({ event, index, onBook, busy }) {
+export default function EventCard({ event, index, onBook, busy, compactMetadata = false }) {
   const [quantity, setQuantity] = useState(1);
   const started = hasStarted(event.startsAt);
   const max = Math.max(1, event.seats);
@@ -36,11 +38,12 @@ export default function EventCard({ event, index, onBook, busy }) {
 
   return (
     <article className="event-card" id={`event-${event.id}`} tabIndex={-1}>
-      <EventCover event={event} index={index}/>
+      <EventCover event={event} index={index} compactMetadata={compactMetadata}/>
       <div className="event-content">
         <div className="event-date"><Icon name="calendar" size={15}/><span>{formatDate(event.startsAt)}</span></div>
         <h3>{event.name}</h3>
         <div className="event-venue"><Icon name="pin" size={15}/>{event.venue}</div>
+        {compactMetadata && <p className="event-code">Event code: {event.code}</p>}
         <div className="event-bottom">
           <div><strong>{formatPrice(event.price)}</strong><span> per ticket</span></div>
           <span className={event.seats < 5 ? 'seats low' : 'seats'}>

@@ -32,6 +32,7 @@ export default function Workspace({ session, page, hash, theme, toggleTheme, onU
             events={workspace.events}
             filters={workspace.filters}
             changeFilter={workspace.changeFilter}
+            resetFilters={workspace.resetFilters}
             busy={workspace.busy}
             onBook={workspace.book}
             theme={theme}

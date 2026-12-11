@@ -4,8 +4,9 @@ import EventCard from './EventCard.jsx';
 import EventCarousel from './carousel/EventCarousel.jsx';
 import EventFilters from './EventFilters.jsx';
 
-export default function DiscoverPage({ events, filters, changeFilter, theme, busy, onBook }) {
+export default function DiscoverPage({ events, filters, changeFilter, resetFilters, theme, busy, onBook }) {
   const count = events.data.length;
+  const dark = theme === 'dark';
   return (
     <>
       <EventCarousel events={events.data} theme={theme}/>
@@ -16,12 +17,12 @@ export default function DiscoverPage({ events, filters, changeFilter, theme, bus
             {count} {count === 1 ? 'event' : 'events'}
           </span>
         </div>
-        <EventFilters filters={filters} onChange={changeFilter}/>
+        <EventFilters filters={filters} onChange={changeFilter} onReset={resetFilters} grouped={dark}/>
         <ResourceStatus resource={events} label="events"/>
         {count > 0 && (
           <div className="event-grid">
             {events.data.map((event, index) => (
-              <EventCard key={event.id} event={event} index={index} busy={busy} onBook={onBook}/>
+              <EventCard key={event.id} event={event} index={index} busy={busy} onBook={onBook} compactMetadata={dark}/>
             ))}
           </div>
         )}
