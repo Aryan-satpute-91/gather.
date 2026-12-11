@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { PAGES } from '../../app/routes.js';
+import categoryRefraction from '../../assets/category-refraction.png';
 import AppLink from '../../components/AppLink.jsx';
 import { EmptyState, ResourceStatus } from '../../components/Feedback.jsx';
 import { DEMO_MODE } from '../../config/env.js';
@@ -35,6 +36,15 @@ export default function DiscoverPage({ events, filters, changeFilter, resetFilte
 
   return (
     <>
+      <svg className="absolute" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="category-glass-refraction" x="0" y="0" width="1" height="1"
+          primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
+          {/* The red and green channels bend the sampled photo inward along the pill's rim. */}
+          <feImage href={categoryRefraction} x="0" y="0" width="1" height="1"
+            preserveAspectRatio="none" result="lens"/>
+          <feDisplacementMap in="SourceGraphic" in2="lens" scale=".22" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </svg>
       <EventCarousel events={events.data} theme={theme}/>
       <section className="manual-events" id="all-events" aria-labelledby="all-events-title" tabIndex={-1}>
         <div className="manual-events-heading">

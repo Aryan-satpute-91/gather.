@@ -42,7 +42,11 @@
 
 .topbar { padding-inline: clamp(9px, 1.1vw, 13px); }
 .discover-shell .manual-events .filter-panel { color: var(--catalog-ink); }
-.reel-controls { border-radius: var(--radius-pill); }
+.reel-controls {
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 5px 18px #0a141c20;
+}
 
 :is(button, .button) {
   position: relative;
