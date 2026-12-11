@@ -1,23 +1,18 @@
-# Backend test report
+# Test report
 
-Command: `npm test`  
-Runtime: Node.js 24.19.0  
-Result: **9 passed, 0 failed**
+## Backend — pytest
 
-Covered cases:
+Command: `.venv\Scripts\python.exe -m pytest api/tests -q`  
+Runtime: Python 3.14.7  
+Result: **14 passed, 0 failed**
 
-- Unique event codes and duplicate-account rejection.
-- Email normalization, password verification, and invalid login rejection.
-- Admin-only inventory changes and protection against reducing inventory below confirmed bookings.
-- Price snapshot at booking time and seat decrement.
-- Invalid ticket counts do not affect inventory.
-- Booking is rejected after event start.
-- Cancellation owner checks, one-time status change, and seat restoration.
-- Text, category, date, and price event search.
-- End-to-end HTTP registration, role enforcement, event creation, booking, and booking-history flow.
+Coverage includes registration and admin allowlisting, password verification and legacy hash migration, protected routes, unique event codes, price snapshots, inventory updates, invalid ticket counts, past-event booking rejection, owner-only cancellation, duplicate cancellation rejection, event search, and admin deletion rules.
 
-Frontend build: `node ../node_modules/vite/bin/vite.js build` from `web/` — **passed**.
+The run reports one Starlette deprecation warning: its current `TestClient` integration recommends `httpx2` in place of `httpx`. It does not affect the passing results.
 
-The normal `npm run build` shortcut could not run because npm did not finish creating its executable links. `npm install` stopped while resolving `rxjs` because this environment could not resolve `registry.npmjs.org` (`ENOTFOUND`). The app was built with the Vite package already present in the local cache.
+## Frontend — production build
 
-Visual browser review and screenshot capture were blocked because Chrome could not reach the local Vite server (`ERR_CONNECTION_TIMED_OUT`), even though Vite reported that it was listening. No screenshot is included; capture the running app in a normal local development session before submission.
+Command: `node ../node_modules/vite/bin/vite.js build` from `web/`  
+Result: **passed**
+
+Vite used the locally cached package because the earlier npm install did not finish creating command links. The repository still documents the standard `npm install` and `npm run build` flow for a complete install.

@@ -1,0 +1,70 @@
+"""Password hashing and minimal standards-compliant HS256 JWT helpers."""
+
+import base64
+import hashlib
+import hmac
+import json
+import os
+import time
+
+
+def _b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _unb64url(value: str) -> bytes:
+    return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+
+
+def hash_password(password: str) -> str:
+    salt = os.urandom(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 210_000)
+    return f"pbkdf2_sha256$210000${_b64url(salt)}${_b64url(digest)}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    try:
+        if "$" in stored:
+            algorithm, rounds, salt, expected = stored.split("$", 3)
+            if algorithm != "pbkdf2_sha256":
+                return False
+            digest = hashlib.pbkdf2_hmac("sha256", password.encode(), _unb64url(salt), int(rounds))
+            return hmac.compare_digest(digest, _unb64url(expected))
+        # Migrate hashes from the earlier Node assessment preview on successful login.
+        salt, expected = stored.split(":", 1)
+        digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 120_000)
+        return hmac.compare_digest(digest, bytes.fromhex(expected))
+    except (ValueError, TypeError):
+        return False
+
+
+def create_access_token(user: dict, secret: str, expires_seconds: int = 43_200) -> str:
+    header = _b64url(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode())
+    payload = _b64url(json.dumps({
+        "sub": user["id"],
+        "role": user["role"],
+        "name": user["name"],
+        "exp": int(time.time()) + expires_seconds,
+    }, separators=(",", ":")).encode())
+    message = f"{header}.{payload}".encode("ascii")
+    signature = hmac.new(secret.encode(), message, hashlib.sha256).digest()
+    return f"{header}.{payload}.{_b64url(signature)}"
+
+
+def decode_access_token(token: str, secret: str) -> dict:
+    from api.service import DomainError
+
+    try:
+        header, payload, signature = token.split(".")
+        header_data = json.loads(_unb64url(header))
+        claims = json.loads(_unb64url(payload))
+        if header_data.get("alg") != "HS256":
+            raise ValueError("unsupported algorithm")
+        expected = hmac.new(secret.encode(), f"{header}.{payload}".encode("ascii"), hashlib.sha256).digest()
+        if not hmac.compare_digest(expected, _unb64url(signature)):
+            raise ValueError("invalid signature")
+        if not claims.get("sub") or int(claims.get("exp", 0)) <= int(time.time()):
+            raise ValueError("expired token")
+        return claims
+    except (ValueError, TypeError, json.JSONDecodeError, UnicodeDecodeError):
+        raise DomainError("Invalid or expired session. Please sign in again.", 401) from None

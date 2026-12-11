@@ -1,10 +1,19 @@
 # Gather — Event Ticket Booking
 
-Gather is a responsive event discovery and ticket booking app built for the Incubyte Software Craftsperson assessment. It includes a React and Tailwind single-page interface, a Node.js REST API, and a persistent SQLite database.
+Gather is a responsive event discovery and ticket booking app built for the Incubyte Software Craftsperson assessment.
+
+## Technology
+
+- Frontend: React with JavaScript, HTML5, CSS3, and Tailwind CSS.
+- Backend: Python with FastAPI.
+- Database: file-backed SQLite.
+- Authentication: signed HS256 JSON Web Tokens (JWT).
+- Backend tests: pytest with FastAPI's TestClient.
+- Version control: Git.
 
 ## Features
 
-- Account registration and sign-in with hashed passwords and signed, expiring bearer tokens.
+- Account registration and sign-in with salted PBKDF2-HMAC-SHA256 password hashes and expiring bearer tokens.
 - Upcoming event discovery with text, category, date, and price filters.
 - Admin event creation, editing, deletion, and seat inventory updates.
 - Ticket booking with whole-number and inventory checks, plus an order-time price snapshot.
@@ -13,20 +22,25 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
 
 ## Requirements
 
-- Node.js 24 or newer (uses the built-in `node:sqlite` module).
-- npm 10 or newer.
+- Python 3.10 or newer.
+- Node.js 20 or newer and npm.
 
 ## Run locally
 
-1. Copy `.env.example` to `.env` and set a private `JWT_SECRET`. Add the email address that should receive admin access to `ADMIN_EMAILS` before registering it. Admin access is never accepted from a public registration request body.
-2. Install dependencies from the repository root:
+1. Copy `.env.example` to `.env`. Set a private `JWT_SECRET`. Add the email address that should receive admin access to `ADMIN_EMAILS` before registering it. Admin access is never accepted from the public registration request body.
+2. Install backend packages:
+
+   ```sh
+   python -m pip install -r api/requirements.txt
+   ```
+
+3. Install frontend packages:
 
    ```sh
    npm install
    ```
 
-3. Configure the API process environment (`PORT`, `DB_PATH`, `JWT_SECRET`, `ADMIN_EMAILS`, and `WEB_ORIGIN`). Configure `VITE_API_URL` for the Vite process if the API is hosted somewhere other than `http://localhost:4000/api`.
-4. Start both apps:
+4. Start both apps from the repository root:
 
    ```sh
    npm run dev
@@ -35,7 +49,13 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
    The frontend runs at `http://localhost:5173` and the API at `http://localhost:4000`.
 5. Register an account. Use the allowlisted admin email to create the administrator account; all other registrations receive the user role.
 
-The API creates the SQLite database and its parent directory on first start. To run only one side, use `npm run dev --workspace api` or `npm run dev --workspace web`.
+The API creates the SQLite database and its parent directory on first start. To run only the API:
+
+```sh
+python -m uvicorn api.main:app --reload --host 0.0.0.0 --port 4000 --env-file .env
+```
+
+To run only the frontend, use `npm run dev --workspace web`.
 
 ## API
 
@@ -55,7 +75,7 @@ All event and booking endpoints require `Authorization: Bearer <token>`. Admin-o
 | `GET` | `/api/bookings/me` | Signed in | List the current user's bookings |
 | `POST` | `/api/bookings/:id/cancel` | Booking owner | Cancel before the event starts |
 
-Successful responses use a `{ "data": ... }` envelope; errors use `{ "error": "..." }` with an appropriate HTTP status. `/api/health` is available for a basic liveness check.
+Successful responses use a `{ "data": ... }` envelope; errors use `{ "error": "..." }` with an appropriate HTTP status. `/api/health` is available for a basic liveness check. Interactive API docs are available at `/docs`.
 
 ## Design and business rules
 
@@ -64,17 +84,17 @@ Successful responses use a `{ "data": ... }` envelope; errors use `{ "error": ".
 - Booking performs a guarded inventory decrement and booking insert in one SQLite transaction. The booking keeps the ticket price at purchase time.
 - Cancellation is restricted to the booking owner and to events that have not started. It changes status once and restores the booked seats.
 - Admin edits cannot set available inventory below confirmed tickets already booked. Events with booking history cannot be deleted, preserving the booking record.
-- The development JWT fallback is for local use only. Set a high-entropy secret in any shared or deployed environment and serve it over HTTPS.
+- Set a high-entropy JWT secret in shared or deployed environments and serve the app over HTTPS.
 
 ## Tests and test report
 
-The backend tests use Node's built-in test runner and an in-memory SQLite database. Run them with:
+Run the backend tests with:
 
 ```sh
-npm test
+python -m pytest api/tests
 ```
 
-See [`test-report.md`](test-report.md) for the latest recorded run. The tests cover event-code uniqueness, account handling, admin permissions, ticket validation, inventory changes, price snapshots, event timing, search, and cancellation ownership and status.
+See [`test-report.md`](test-report.md) for the latest recorded run.
 
 ## Screenshots
 
@@ -91,5 +111,5 @@ The current Codex environment does not provide a complete raw conversation expor
 - [ ] Add screenshots from the running app.
 - [ ] Add the complete, unchanged assessment chat history to `prompts/` (or public share links); redact credentials and local paths if needed.
 - [ ] Review and personalize the AI usage reflection.
-- [ ] Run `npm install`, `npm test`, and `npm run build` in the intended submission environment.
+- [ ] Install backend and frontend dependencies, run `python -m pytest api/tests`, and run `npm run build` in the intended submission environment.
 - [ ] Create a fresh repository and make its first commit after receiving the assessment, adding an AI co-author trailer to each AI-assisted commit.
