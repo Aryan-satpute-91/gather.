@@ -28,7 +28,7 @@
   align-items: center;
   min-height: calc(100svh - 20px);
   margin: 0 10px 10px;
-  padding: clamp(98px, 15svh, 175px) 0 clamp(26px, 5svh, 58px);
+  padding: clamp(90px, 13svh, 160px) 0 clamp(22px, 4svh, 52px);
   overflow: hidden;
   border-radius: 26px;
   background: #f3f7ed;
@@ -63,7 +63,7 @@
 
 .reel-intro h1 {
   margin: 10px 0 12px;
-  font: 800 clamp(38px, 4.65vw, 72px)/.99 Manrope, sans-serif;
+  font: 800 clamp(38px, min(4.65vw, 8.9svh), 72px)/.99 Manrope, sans-serif;
   letter-spacing: -.064em;
 }
 
@@ -117,6 +117,7 @@
 .reel-track {
   position: absolute;
   inset: 0;
+  margin-inline: auto;
   mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
   overflow: hidden;
 }
@@ -134,7 +135,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: clamp(9px, 1.45vw, 26px);
+  border-radius: var(--poster-radius, 12px);
   background-image: var(--art);
   background-size: 400% 200%;
   background-position: var(--tile-x) var(--tile-y);
@@ -182,15 +183,15 @@
 .reel-mirror {
   position: absolute;
   inset: calc(100% + 4px) 0 auto;
-  height: 76%;
+  height: 100%;
   overflow: hidden;
-  mask-image: linear-gradient(#000c, transparent 84%);
+  mask-image: linear-gradient(#000c, transparent 64%);
   opacity: 0;
   pointer-events: none;
   transition: opacity .65s ease;
 }
 
-.reel-mirror > div { height: 132%; transform: translateY(-24%) scaleY(-1); filter: blur(1.5px); }
+.reel-mirror > div { transform: scaleY(-1); filter: blur(1.5px); }
 .theme-dark .reel-mirror { opacity: .42; }
 
 .reel-controls {
@@ -249,10 +250,33 @@
     padding: max(86px, 13svh) 0 26px;
     border-radius: 20px;
   }
-  .reel-stage { height: clamp(246px, 40svh, 380px); margin-top: -5px; }
+  .reel-stage { height: clamp(218px, 38svh, 340px); margin-top: -5px; }
   .reel-intro h1 { margin-top: 8px; font-size: clamp(34px, 9.5vw, 50px); }
   .reel-intro p { max-width: 250px; }
   .reel-controls { margin-top: 4px; }
+}
+
+@media (max-width: 640px) and (max-height: 700px) {
+  .discovery-reel { padding: 76px 0 16px; }
+  .reel-intro h1 { font-size: clamp(28px, 8.8vw, 36px); }
+  .reel-browse { margin-top: 12px; }
+  .reel-stage { height: clamp(164px, 33svh, 235px); }
+}
+
+@media (min-width: 641px) and (max-height: 680px) {
+  .discovery-reel { padding: 76px 0 14px; }
+  .reel-intro h1 { font-size: clamp(32px, min(4.65vw, 7.5svh), 56px); }
+  .reel-browse { margin-top: 12px; }
+  .reel-stage { height: clamp(140px, 42svh, 285px); margin-top: -12px; }
+  .reel-controls button { width: 34px; height: 34px; }
+}
+
+@media (min-width: 641px) and (max-height: 480px) {
+  .discover-shell .topbar { height: 52px; }
+  .discovery-reel { padding-top: 62px; }
+  .reel-intro h1 br { display: none; }
+  .reel-intro h1 { margin: 4px 0 6px; }
+  .reel-browse { margin-top: 8px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
