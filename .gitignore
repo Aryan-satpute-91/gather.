@@ -1,0 +1,9 @@
+node_modules/
+api/data/
+api/.env
+.env
+web/dist/
+*.sqlite
+*.pdf
+*.log
+.DS_Store
