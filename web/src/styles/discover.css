@@ -516,8 +516,6 @@
 
 .discover-shell.theme-light .topbar .nav-item[aria-current="page"] {
   font-weight: 750;
-  text-decoration: underline 2px;
-  text-underline-offset: .3em;
 }
 
 .discover-shell.theme-light :is(.avatar, .theme-icon, .empty-state h3) { color: var(--text-default); }
