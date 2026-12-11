@@ -5,23 +5,29 @@ const wrap = (value, length) => ((value % length) + length) % length;
 // Each panel in the artwork sheet is 384 × 512 pixels.
 const POSTER_RATIO = 3 / 4;
 const ARC_SAMPLES_PER_CARD = 16;
+const AUTOPLAY_SPEED = 0.00052;
 
-function arcHeight(x, { centerHeight, halfWidth, radius }) {
+function arcDepth(x, { halfWidth, radius, travel }) {
+  if (travel === 0) return 0;
   const distance = Math.min(Math.abs(x), halfWidth);
   const rise = distance ** 2 / (radius + Math.sqrt(radius ** 2 - distance ** 2));
-  return centerHeight + 2 * rise;
+  return rise / travel;
+}
+
+function arcHeight(x, arc) {
+  return arc.centerHeight + arc.heightRange * arcDepth(x, arc);
 }
 
 function measureReel(stage) {
   const height = stage.clientHeight;
   const width = Math.min(stage.clientWidth, height * 7.5);
   const gap = Math.min(14, Math.max(6, width * 0.008));
-  const outerHeight = height * 0.94;
-  const centerHeight = Math.min(outerHeight * 0.55, (66 + width * 0.05) / POSTER_RATIO);
+  const outerHeight = height * 0.82;
+  const centerHeight = Math.min(outerHeight * 0.52, (66 + width * 0.05) / POSTER_RATIO);
   const halfWidth = width / 2;
-  const rise = Math.min(halfWidth * 0.65, (outerHeight - centerHeight) / 2);
-  const radius = rise > 0 ? (halfWidth ** 2 + rise ** 2) / (2 * rise) : Infinity;
-  const arc = { centerHeight, halfWidth, radius };
+  const travel = Math.min(height * 0.15, halfWidth * 0.6);
+  const radius = travel > 0 ? (halfWidth ** 2 + travel ** 2) / (2 * travel) : Infinity;
+  const arc = { centerHeight, halfWidth, radius, travel, heightRange: outerHeight - centerHeight };
 
   // Sample the spacing once per resize. A taller part of the arc gets a
   // wider lane so its cards still fill the available space.
@@ -39,7 +45,12 @@ function laneEdge(offset, { arc, samples }) {
   const step = Math.abs(offset) * ARC_SAMPLES_PER_CARD;
   const index = Math.min(Math.floor(step), samples.length - 2);
   const x = samples[index] + (samples[index + 1] - samples[index]) * (step - index);
-  return { x: Math.sign(offset) * x, height: arcHeight(x, arc) };
+  const depth = arcDepth(x, arc);
+  return {
+    x: Math.sign(offset) * x,
+    y: arc.travel * (depth - 0.6),
+    height: arc.centerHeight + arc.heightRange * depth,
+  };
 }
 
 function placeCards(cards, phase, layout) {
@@ -62,13 +73,18 @@ function placeCards(cards, phase, layout) {
       : right - left;
     const cardHeight = cardWidth / POSTER_RATIO;
     const center = count === 1 ? 0 : (left + right) / 2;
-    // Adjacent faces share one edge height on either side of their gap.
-    // Project the flat poster onto those two heights without shifting its x edges.
     const leftHeight = count === 1 ? cardHeight : leftEdge.height;
     const rightHeight = count === 1 ? cardHeight : rightEdge.height;
     const heightSum = leftHeight + rightHeight;
     const tilt = (leftHeight - rightHeight) / heightSum;
     const verticalScale = 2 * leftHeight * rightHeight / (heightSum * cardHeight);
+
+    // Both sides of a gap share the same height and vertical position. Apply
+    // the perspective weights so those edges follow the arc as the reel moves.
+    const leftY = count === 1 ? 0 : leftEdge.y * (1 - tilt);
+    const rightY = count === 1 ? 0 : rightEdge.y * (1 + tilt);
+    const verticalSlant = (rightY - leftY) / cardWidth;
+    const verticalOffset = (leftY + rightY) / 2;
     const edgeFade = Math.max(0, Math.min(1, (Math.abs(center) / layout.arc.halfWidth - 0.5) * 2));
     const blur = Math.min(2.8, 1 + width / 850) * edgeFade ** 1.6;
 
@@ -77,7 +93,7 @@ function placeCards(cards, phase, layout) {
     card.style.setProperty('--poster-radius', `${Math.min(24, cardWidth * 0.11)}px`);
     card.style.setProperty('--poster-blur', `${blur.toFixed(2)}px`);
     card.style.transform = `translateX(${center}px) translate(-50%, -50%)
-      matrix3d(1,0,0,${2 * tilt / cardWidth}, 0,${verticalScale},0,0, 0,0,1,0, ${cardWidth * tilt / 2},0,0,1)`;
+      matrix3d(1,${verticalSlant},0,${2 * tilt / cardWidth}, 0,${verticalScale},0,0, 0,0,1,0, ${cardWidth * tilt / 2},${verticalOffset},0,1)`;
   }
 }
 
@@ -89,7 +105,7 @@ export default function EventCarousel({ events, theme }) {
   const suppressClick = useRef(false);
   const featured = events.slice(0, 12);
   // Make the loop long enough to wrap offscreen even on a wide, short display.
-  const copies = featured.length > 1 ? Math.ceil(22 / featured.length) : 1;
+  const copies = featured.length > 1 ? Math.ceil(26 / featured.length) : 1;
   const slides = Array.from({ length: copies }, () => featured).flat();
   const count = slides.length;
   const canRotate = count > 1;
@@ -131,7 +147,7 @@ export default function EventCarousel({ events, theme }) {
           state.speed *= Math.exp(-elapsed / 235);
           if (Math.abs(state.speed) < 0.00005) {
             state.speed = 0;
-            if (!state.hovered) state.phase += elapsed * 0.00029;
+            if (!state.hovered) state.phase += elapsed * AUTOPLAY_SPEED;
           }
         }
       }
@@ -217,7 +233,9 @@ export default function EventCarousel({ events, theme }) {
           motion.current.hovered = false;
           if (!suppressClick.current) endDrag(event);
         }}
-        onFocusCapture={() => { motion.current.focused = true; }}
+        onFocusCapture={(event) => {
+          motion.current.focused = event.target.matches(':focus-visible');
+        }}
         onBlurCapture={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) motion.current.focused = false;
         }}
