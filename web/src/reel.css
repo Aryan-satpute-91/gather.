@@ -316,7 +316,7 @@ body:has(.discover-shell) { min-width: 0; }
 .theme-dark .manual-events .filter-panel option { color: var(--glass-ink); background: #171d2d; }
 
 .manual-events .event-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(12px, 1.45vw, 28px);
 }
 
@@ -376,8 +376,8 @@ body:has(.discover-shell) { min-width: 0; }
   .manual-events .event-card { transition: none; }
 }
 
-@media (min-width: 2000px) {
-  .manual-events .event-grid { grid-template-columns: repeat(auto-fill, minmax(445px, 1fr)); }
+@media (max-width: 1120px) {
+  .manual-events .event-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 1020px) {
