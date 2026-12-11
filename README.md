@@ -27,35 +27,67 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
 
 ## Run locally
 
-1. Copy `.env.example` to `.env`. Set a private `JWT_SECRET`. Add the email address that should receive admin access to `ADMIN_EMAILS` before registering it. Admin access is never accepted from the public registration request body.
-2. Install backend packages:
+1. Copy `.env.example` to `.env` in the repository root. Set a private `JWT_SECRET` and list the emails that should receive admin access in `ADMIN_EMAILS` before registering their accounts.
+2. Create and activate a Python virtual environment, then install the backend packages.
 
    ```sh
+   python -m venv .venv
+   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+   # macOS and Linux: source .venv/bin/activate
    python -m pip install -r api/requirements.txt
    ```
 
-3. Install frontend packages:
+3. Install frontend packages from the repository root.
 
    ```sh
    npm install
    ```
 
-4. Start both apps from the repository root:
+4. Start both apps from the repository root.
 
    ```sh
    npm run dev
    ```
 
-   The frontend runs at `http://localhost:5173` and the API at `http://localhost:4000`.
-5. Register an account. Use the allowlisted admin email to create the administrator account; all other registrations receive the user role.
+   Open [the app](http://localhost:5173). The API runs on port 4000 and its [interactive documentation](http://localhost:4000/docs) shows the request and response schemas.
+5. Register an account. An allowlisted email gets the admin role on registration. All other accounts get the user role.
 
-The API creates the SQLite database and its parent directory on first start. To run only the API:
+The API creates its SQLite directory and schema on startup. Development seeds sample events by default. To run the API and frontend in separate terminals, run these commands from the root.
 
 ```sh
-python -m uvicorn api.main:app --reload --host 0.0.0.0 --port 4000 --env-file .env
+python -m uvicorn api.main:app --reload --reload-dir api --port 4000
+npm run dev --workspace web
 ```
 
-To run only the frontend, use `npm run dev --workspace web`.
+### Configuration
+
+| Setting | Purpose |
+| --- | --- |
+| `APP_ENV` | `development` or `production`. Production requires a private JWT secret and disables demo seeding by default. |
+| `DATABASE_PATH` | SQLite file. Relative paths resolve from the repository root. Default `api/data/events.sqlite`. |
+| `JWT_SECRET` | Token signing key. Changing it invalidates existing sessions. |
+| `ADMIN_EMAILS` | Comma-separated list of emails eligible for admin access at registration. |
+| `SEED_DEMO_EVENTS` | `true` adds the sample catalog at startup. `false` skips it. |
+| `WEB_ORIGIN` | Comma-separated list of allowed browser origins for cross-origin API requests. |
+| `VITE_API_URL` | Public API base URL, set when building the frontend. Default `/api`. |
+| `API_PROXY_TARGET` | Backend address used by the Vite development proxy. Default `http://127.0.0.1:4000`. |
+
+Environment variables override values in `.env`. Keep private settings out of `VITE_*` variables, which are visible to the browser. For production, serve `web/dist` and proxy `/api` to FastAPI, or set `VITE_API_URL` and allow the frontend origin in `WEB_ORIGIN`.
+
+## Project structure
+
+| Folder | Responsibility |
+| --- | --- |
+| `api/core/` | Environment settings, UTC parsing, JWTs, and domain errors |
+| `api/http/` | FastAPI routers, schemas, authentication dependencies, and error mapping |
+| `api/services/` | Account, event, inventory, and booking rules |
+| `api/storage/` | SQLite setup, demo data, and persistence queries |
+| `web/src/app/` | Session, theme, navigation, and shared server state |
+| `web/src/features/` | Sign-in, discovery, bookings, and event management |
+| `web/src/components/` | UI shared across features |
+| `web/src/services/` and `web/src/config/` | API client, endpoint methods, and frontend configuration |
+
+See [architecture and extension guide](docs/architecture.md) for request flow, state ownership, error handling, and where to add a feature.
 
 ## API
 
@@ -75,7 +107,7 @@ All event and booking endpoints require `Authorization: Bearer <token>`. Admin-o
 | `GET` | `/api/bookings/me` | Signed in | List the current user's bookings |
 | `POST` | `/api/bookings/:id/cancel` | Booking owner | Cancel before the event starts |
 
-Successful responses use a `{ "data": ... }` envelope; errors use `{ "error": "..." }` with an appropriate HTTP status. `/api/health` is available for a basic liveness check. Interactive API docs are available at `/docs`.
+Successful responses use a `{ "data": ... }` envelope. Successful deletes return `204` with no body. Errors use `{ "error": "..." }` and the corresponding HTTP status. `/api/health` reports liveness and `/docs` provides interactive API documentation.
 
 ## Design and business rules
 

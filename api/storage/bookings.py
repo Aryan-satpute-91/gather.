@@ -1,0 +1,38 @@
+from sqlite3 import Connection
+
+
+BOOKING_WITH_EVENT = """
+    SELECT b.*, e.name AS event_name, e.venue, e.starts_at
+    FROM bookings b JOIN events e ON e.id = b.event_id
+"""
+
+
+class BookingRepository:
+    def __init__(self, connection: Connection):
+        self.connection = connection
+
+    def get(self, booking_id: str):
+        return self.connection.execute(f"{BOOKING_WITH_EVENT} WHERE b.id = ?", (booking_id,)).fetchone()
+
+    def for_user(self, user_id: str):
+        return self.connection.execute(
+            f"{BOOKING_WITH_EVENT} WHERE b.user_id = ? ORDER BY b.booked_at DESC", (user_id,),
+        ).fetchall()
+
+    def has_history(self, event_id: str) -> bool:
+        return self.connection.execute("SELECT 1 FROM bookings WHERE event_id = ? LIMIT 1", (event_id,)).fetchone() is not None
+
+    def confirmed_tickets(self, event_id: str) -> int:
+        rows = self.connection.execute(
+            "SELECT tickets FROM bookings WHERE event_id = ? AND status = 'confirmed'", (event_id,),
+        )
+        return sum(row["tickets"] for row in rows)
+
+    def insert(self, booking: dict) -> None:
+        self.connection.execute(
+            """INSERT INTO bookings (id, user_id, event_id, tickets, total_price, booked_at, status)
+               VALUES (:id, :user_id, :event_id, :tickets, :total_price, :booked_at, :status)""", booking,
+        )
+
+    def cancel(self, booking_id: str) -> None:
+        self.connection.execute("UPDATE bookings SET status = 'cancelled' WHERE id = ?", (booking_id,))

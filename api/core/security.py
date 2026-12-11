@@ -7,6 +7,11 @@ import json
 import os
 import time
 
+from api.core.errors import DomainError
+
+
+TOKEN_LIFETIME_SECONDS = 12 * 60 * 60
+
 
 def _b64url(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
@@ -38,7 +43,7 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
-def create_access_token(user: dict, secret: str, expires_seconds: int = 43_200) -> str:
+def create_access_token(user: dict, secret: str, expires_seconds: int = TOKEN_LIFETIME_SECONDS) -> str:
     header = _b64url(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode())
     payload = _b64url(json.dumps({
         "sub": user["id"],
@@ -52,21 +57,21 @@ def create_access_token(user: dict, secret: str, expires_seconds: int = 43_200) 
 
 
 def decode_access_token(token: str, secret: str) -> dict:
-    from api.service import DomainError
-
     try:
         header, payload, signature = token.split(".")
+        expected = hmac.new(secret.encode(), f"{header}.{payload}".encode("ascii"), hashlib.sha256).digest()
+        if not hmac.compare_digest(expected, _unb64url(signature)):
+            raise ValueError("invalid signature")
         header_data = json.loads(_unb64url(header))
         claims = json.loads(_unb64url(payload))
         if not isinstance(header_data, dict) or header_data.get("alg") != "HS256":
             raise ValueError("unsupported algorithm")
         if not isinstance(claims, dict):
             raise ValueError("invalid claims")
-        expected = hmac.new(secret.encode(), f"{header}.{payload}".encode("ascii"), hashlib.sha256).digest()
-        if not hmac.compare_digest(expected, _unb64url(signature)):
-            raise ValueError("invalid signature")
-        if not claims.get("sub") or int(claims.get("exp", 0)) <= int(time.time()):
+        subject = claims.get("sub")
+        expires_at = claims.get("exp")
+        if not isinstance(subject, str) or not subject or type(expires_at) is not int or expires_at <= time.time():
             raise ValueError("expired token")
         return claims
-    except (ValueError, TypeError, json.JSONDecodeError, UnicodeDecodeError):
+    except (ValueError, TypeError):
         raise DomainError("Invalid or expired session. Please sign in again.", 401) from None

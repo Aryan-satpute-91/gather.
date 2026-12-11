@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import hashlib
 
@@ -5,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api.main import create_app
-from api.security import verify_password
+from api.core.security import verify_password
 
 
 @pytest.fixture()
@@ -173,3 +174,53 @@ def test_event_deletion_is_admin_only_and_preserves_booking_history(client):
     removable = create_event(client, admin, code="EVT-002", name="Open Stage")
     assert client.delete(f"/api/events/{removable['id']}", headers=headers(guest)).status_code == 403
     assert client.delete(f"/api/events/{removable['id']}", headers=headers(admin)).status_code == 204
+
+
+def test_two_requests_cannot_book_the_same_seat(client):
+    admin = register(client, "host@example.com")
+    guest = register(client)
+    event = create_event(client, admin, seats=1)
+    path = f"/api/events/{event['id']}/book"
+
+    def book(_attempt):
+        return client.post(path, headers=headers(guest), json={"tickets": 1}).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert sorted(pool.map(book, range(2))) == [201, 409]
+    assert client.get("/api/events", headers=headers(guest)).json()["data"][0]["seats"] == 0
+    assert len(client.get("/api/bookings/me", headers=headers(guest)).json()["data"]) == 1
+
+
+def test_date_range_includes_the_end_day_and_rejects_reversed_ranges(client):
+    admin = register(client, "host@example.com")
+    upcoming = (datetime.now(timezone.utc) + timedelta(days=3)).replace(hour=18, minute=0, second=0)
+    day = upcoming.date().isoformat()
+    created = create_event(client, admin, startsAt=upcoming.isoformat())
+    response = client.get("/api/events/search", headers=headers(admin), params={"from": day, "to": day})
+    assert [event["id"] for event in response.json()["data"]] == [created["id"]]
+
+    reversed_range = client.get("/api/events/search", headers=headers(admin), params={
+        "from": upcoming.isoformat(),
+        "to": (upcoming - timedelta(days=1)).isoformat(),
+    })
+    assert reversed_range.status_code == 400
+    assert "from date" in reversed_range.json()["error"]
+
+
+def test_request_errors_use_one_public_envelope(client):
+    assert client.get("/api/missing").json() == {"error": "Not Found"}
+    anonymous = client.get("/api/events")
+    assert anonymous.status_code == 401
+    assert anonymous.headers["WWW-Authenticate"] == "Bearer"
+    assert client.post("/api/auth/login", content="{", headers={"Content-Type": "application/json"}).json() == {
+        "error": "Request body must contain valid JSON.",
+    }
+
+    @client.app.get("/api/test-error")
+    def unexpected():
+        raise RuntimeError("Internal details must stay in the server log")
+
+    failed = client.get("/api/test-error", headers={"Origin": "http://localhost:5173"})
+    assert failed.status_code == 500
+    assert failed.headers["access-control-allow-origin"] == "http://localhost:5173"
+    assert failed.json() == {"error": "Something went wrong on the server. Please try again."}

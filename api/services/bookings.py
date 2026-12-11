@@ -1,0 +1,60 @@
+from math import isfinite
+from uuid import uuid4
+
+from api.core.dates import as_utc, utc_now
+from api.core.errors import DomainError
+from api.services.events import require_event
+from api.storage.bookings import BookingRepository
+from api.storage.database import transaction
+from api.storage.events import EventRepository
+
+
+class BookingService:
+    def __init__(self, events: EventRepository, bookings: BookingRepository):
+        self.events = events
+        self.bookings = bookings
+
+    def book(self, user_id: str, event_id: str, tickets: int) -> dict:
+        if type(tickets) is not int or tickets < 1:
+            raise DomainError("Tickets must be a whole number of at least 1.")
+
+        with transaction(self.events.connection):
+            event = require_event(self.events, event_id)
+            now = utc_now()
+            if as_utc(event["starts_at"]) <= now:
+                raise DomainError("This event has already started or passed.", 409)
+            if tickets > event["seats"] or not self.events.take_seats(event_id, tickets):
+                raise DomainError(f"Only {event['seats']} seats remain.", 409)
+            total = event["price"] * tickets
+            if not isfinite(total):
+                raise DomainError("The requested booking total is too large.")
+            booking = {
+                "id": str(uuid4()),
+                "user_id": user_id,
+                "event_id": event_id,
+                "tickets": tickets,
+                "total_price": total,
+                "booked_at": now.isoformat(),
+                "status": "confirmed",
+            }
+            self.bookings.insert(booking)
+            return {**booking, "event_name": event["name"], "venue": event["venue"], "starts_at": event["starts_at"]}
+
+    def for_user(self, user_id: str):
+        return self.bookings.for_user(user_id)
+
+    def cancel(self, user_id: str, booking_id: str) -> dict:
+        with transaction(self.events.connection):
+            booking = self.bookings.get(booking_id)
+            if booking is None:
+                raise DomainError("Booking not found.", 404)
+            if booking["user_id"] != user_id:
+                raise DomainError("Only the person who made this booking can cancel it.", 403)
+            if booking["status"] == "cancelled":
+                raise DomainError("This booking has already been cancelled.", 409)
+            if as_utc(booking["starts_at"]) <= utc_now():
+                raise DomainError("Bookings can only be cancelled before the event starts.", 409)
+            if not self.events.return_seats(booking["event_id"], booking["tickets"]):
+                raise DomainError("This event cannot hold the returned seats.", 409)
+            self.bookings.cancel(booking_id)
+            return {**dict(booking), "status": "cancelled"}

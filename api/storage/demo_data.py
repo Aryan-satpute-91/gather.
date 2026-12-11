@@ -1,9 +1,11 @@
 """Small, repeatable event catalog for the local demo app."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
+from sqlite3 import Connection
 from uuid import uuid4
 
-from api.database import Database
+from api.core.dates import utc_now
+from api.storage.database import transaction
 
 
 DEMO_EVENTS = [
@@ -22,9 +24,9 @@ DEMO_EVENTS = [
 ]
 
 
-def seed_demo_events(database: Database) -> None:
+def seed_demo_events(connection: Connection) -> None:
     """Add the sample catalog once; preserve events already in the database."""
-    now = datetime.now(timezone.utc)
+    now = utc_now()
     rows = [
         (
             str(uuid4()), code, name, venue, category,
@@ -32,9 +34,9 @@ def seed_demo_events(database: Database) -> None:
         )
         for days, code, name, venue, category, price, seats in DEMO_EVENTS
     ]
-    database.connection.executemany(
-        """INSERT OR IGNORE INTO events
-        (id, code, name, venue, category, starts_at, price, seats, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        rows,
-    )
+    with transaction(connection):
+        connection.executemany(
+            """INSERT INTO events (id, code, name, venue, category, starts_at, price, seats, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(code) DO NOTHING""",
+            rows,
+        )
