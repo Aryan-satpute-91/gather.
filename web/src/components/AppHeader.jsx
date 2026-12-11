@@ -71,11 +71,11 @@ export default function AppHeader({ user, page, theme, toggleTheme, signOut }) {
         {user && <>
           <span className="user-greeting">Hi, {user.name.split(' ')[0]}</span>
           <span className="avatar" aria-hidden="true">{user.name[0]?.toUpperCase()}</span>
-          <button className="icon-button" onClick={signOut} aria-label="Sign out" title="Sign out">
+          <button className="icon-button button-icon" onClick={signOut} aria-label="Sign out" title="Sign out">
             <Icon name="logout"/>
           </button>
           <button
-            type="button" className="icon-button menu-toggle" ref={toggle}
+            type="button" className="icon-button button-icon menu-toggle" ref={toggle}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-controls="main-navigation"
             aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}
           >

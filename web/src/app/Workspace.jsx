@@ -34,7 +34,7 @@ export default function Workspace({ session, page, hash, theme, toggleTheme, onU
             changeFilter={workspace.changeFilter}
             busy={workspace.busy}
             onBook={workspace.book}
-            {...{ theme, adminActions }}
+            theme={theme}
           />
         )}
         {page === 'bookings' && (

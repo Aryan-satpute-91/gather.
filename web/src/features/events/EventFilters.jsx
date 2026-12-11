@@ -6,27 +6,33 @@ export default function EventFilters({ filters, onChange }) {
   const change = (key) => (event) => onChange(key, event.target.value);
   return (
     <section className="filter-panel" aria-label="Event filters">
-      <label className="search-box">
-        <Icon name="search"/>
-        <span className="filter-field">
-          <span>Search events</span>
+      <label className="filter-field search-box">
+        <span>Search events</span>
+        <span className="filter-search-input">
+          <Icon name="search"/>
           <input value={filters.q} onChange={change('q')} type="search"/>
         </span>
       </label>
-      <CategorySelect aria-label="Category" includeAll value={filters.category} onChange={(category) => onChange('category', category)}/>
-      <label className="filter-date">
+      <label className="filter-field filter-category">
+        <span>Category</span>
+        <CategorySelect includeAll value={filters.category} onChange={(category) => onChange('category', category)}/>
+      </label>
+      <label className="filter-field">
         <span>From</span>
         <input aria-label="From date" type="date" value={filters.from} onChange={change('from')}/>
       </label>
-      <label className="filter-date">
+      <label className="filter-field">
         <span>To</span>
         <input aria-label="To date" type="date" value={filters.to} onChange={change('to')}/>
       </label>
-      <div className="price-filters">
-        <label className="filter-field"><span>Min. price</span><input aria-label="Minimum price" type="number" min="0" step="0.01" value={filters.minPrice} onChange={change('minPrice')}/></label>
-        <span aria-hidden="true">—</span>
-        <label className="filter-field"><span>Max. price</span><input aria-label="Maximum price" type="number" min="0" step="0.01" value={filters.maxPrice} onChange={change('maxPrice')}/></label>
-      </div>
+      <label className="filter-field">
+        <span>Minimum price</span>
+        <input type="number" min="0" step="0.01" value={filters.minPrice} onChange={change('minPrice')}/>
+      </label>
+      <label className="filter-field">
+        <span>Maximum price</span>
+        <input type="number" min="0" step="0.01" value={filters.maxPrice} onChange={change('maxPrice')}/>
+      </label>
     </section>
   );
 }

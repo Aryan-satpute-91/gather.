@@ -15,7 +15,7 @@ export default function EventCarousel({ events, theme }) {
         <p className="reel-eyebrow">What’s on</p>
         <h1 id="discovery-title">Make a little room<br/> for wonder.</h1>
         <p>Find live music, workshops, and good reasons to get together.</p>
-        <a className="reel-browse" href="#all-events">See all events <span aria-hidden="true">↓</span></a>
+        <a className="button button-accent reel-browse" href="#all-events">See all events <span aria-hidden="true">↓</span></a>
       </div>
       <div
         className="reel-stage"
@@ -50,9 +50,9 @@ export default function EventCarousel({ events, theme }) {
         </div>
       </div>
       {canRotate && <div className="reel-controls">
-        <button type="button" onClick={() => turn(-1)} aria-label="Previous featured event">←</button>
+        <button className="button-icon" type="button" onClick={() => turn(-1)} aria-label="Previous featured event">←</button>
         <span>Drag to explore</span>
-        <button type="button" onClick={() => turn(1)} aria-label="Next featured event">→</button>
+        <button className="button-icon" type="button" onClick={() => turn(1)} aria-label="Next featured event">→</button>
       </div>}
     </section>
   );

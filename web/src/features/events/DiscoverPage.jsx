@@ -4,7 +4,7 @@ import EventCard from './EventCard.jsx';
 import EventCarousel from './carousel/EventCarousel.jsx';
 import EventFilters from './EventFilters.jsx';
 
-export default function DiscoverPage({ events, filters, changeFilter, theme, busy, onBook, adminActions }) {
+export default function DiscoverPage({ events, filters, changeFilter, theme, busy, onBook }) {
   const count = events.data.length;
   return (
     <>
@@ -12,14 +12,16 @@ export default function DiscoverPage({ events, filters, changeFilter, theme, bus
       <section className="manual-events" id="all-events" aria-labelledby="all-events-title" tabIndex={-1}>
         <div className="manual-events-heading">
           <h2 id="all-events-title">All upcoming events</h2>
-          <span className="manual-event-total">{count} {count === 1 ? 'event' : 'events'}</span>
+          <span className="manual-event-total" aria-live="polite" aria-atomic="true">
+            {count} {count === 1 ? 'event' : 'events'}
+          </span>
         </div>
         <EventFilters filters={filters} onChange={changeFilter}/>
         <ResourceStatus resource={events} label="events"/>
         {count > 0 && (
           <div className="event-grid">
             {events.data.map((event, index) => (
-              <EventCard key={event.id} event={event} index={index} busy={busy} onBook={onBook} adminActions={adminActions}/>
+              <EventCard key={event.id} event={event} index={index} busy={busy} onBook={onBook}/>
             ))}
           </div>
         )}

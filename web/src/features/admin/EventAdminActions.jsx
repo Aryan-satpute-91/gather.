@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 
-export default function EventAdminActions({ event, variant = 'card', busy, onAddSeats, onEdit, onDelete }) {
+export default function EventAdminActions({ event, busy, onAddSeats, onEdit, onDelete }) {
   const [seatInput, setSeatInput] = useState('');
   const seats = Number(seatInput);
   const valid = Number.isSafeInteger(seats) && seats > 0;
-  const inCard = variant === 'card';
 
   async function submit(eventForm) {
     eventForm.preventDefault();
@@ -12,7 +11,7 @@ export default function EventAdminActions({ event, variant = 'card', busy, onAdd
   }
 
   return (
-    <form className={inCard ? 'card-admin' : 'manage-actions'} onSubmit={submit}>
+    <form className="manage-actions" onSubmit={submit}>
       <label className="seat-control">
         <span>Seats to add</span>
         <input
@@ -22,10 +21,10 @@ export default function EventAdminActions({ event, variant = 'card', busy, onAdd
           onChange={(input) => setSeatInput(input.target.value)}
         />
       </label>
-      <button className="text-button" disabled={busy || !valid}>Add</button>
-      <button type="button" className="text-button" disabled={busy} onClick={() => onEdit(event)}>Edit</button>
+      <button className="button-secondary" disabled={busy || !valid}>Add</button>
+      <button type="button" className="button-secondary" disabled={busy} onClick={() => onEdit(event)}>Edit</button>
       <button
-        type="button" className="text-button danger-text" disabled={busy}
+        type="button" className="button-danger" disabled={busy}
         onClick={() => {
           if (window.confirm(`Delete “${event.name}”? Existing bookings prevent deletion.`)) onDelete(event.id);
         }}

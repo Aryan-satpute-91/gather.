@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { formatDate, formatPrice, hasStarted } from '../../shared/format.js';
-import EventAdminActions from '../admin/EventAdminActions.jsx';
 
 const COVERS = [
   { color: 'plum', glyph: '✳' },
@@ -28,7 +27,7 @@ function EventCover({ event, index }) {
   );
 }
 
-export default function EventCard({ event, index, onBook, busy, adminActions }) {
+export default function EventCard({ event, index, onBook, busy }) {
   const [quantity, setQuantity] = useState(1);
   const started = hasStarted(event.startsAt);
   const max = Math.max(1, event.seats);
@@ -50,15 +49,14 @@ export default function EventCard({ event, index, onBook, busy, adminActions }) 
         </div>
         <div className="event-actions">
           <div className="quantity">
-            <button type="button" aria-label="Remove one ticket" disabled={unavailable || tickets <= 1} onClick={() => setQuantity(tickets - 1)}>−</button>
+            <button className="button-icon" type="button" aria-label="Remove one ticket" disabled={unavailable || tickets <= 1} onClick={() => setQuantity(tickets - 1)}>−</button>
             <span aria-live="polite" aria-atomic="true">{tickets}</span>
-            <button type="button" aria-label="Add one ticket" disabled={unavailable || tickets >= max} onClick={() => setQuantity(tickets + 1)}>+</button>
+            <button className="button-icon" type="button" aria-label="Add one ticket" disabled={unavailable || tickets >= max} onClick={() => setQuantity(tickets + 1)}>+</button>
           </div>
           <button className="button button-accent" disabled={unavailable} onClick={() => onBook(event.id, tickets)}>
             {started ? 'Started' : event.seats < 1 ? 'Sold out' : 'Book tickets'}<Icon name="arrow" size={15}/>
           </button>
         </div>
-        {adminActions && <EventAdminActions event={event} busy={busy} {...adminActions}/>}
       </div>
     </article>
   );

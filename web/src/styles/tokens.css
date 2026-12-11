@@ -1,0 +1,28 @@
+:root {
+  --text-label: .75rem;
+  --text-meta: .875rem;
+  --text-body: 1rem;
+  --text-card-title: 1.25rem;
+  --text-section-title: clamp(1.5rem, 2.6vw, 2.25rem);
+  --text-hero: clamp(2.375rem, min(4.65vw, 8.9svh), 4.5rem);
+
+  --text-default: #172b22;
+  --text-muted: #4d6356;
+  --text-on-primary: #213321;
+  --text-on-dark: #fff;
+  --text-danger: #963f30;
+  --text-success: #285b40;
+
+  --radius-compact: 8px;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-hero: 24px;
+  --radius-pill: 999px;
+}
+
+:root[data-theme="dark"], .theme-dark {
+  --text-default: #eef3ff;
+  --text-muted: #b7c4d8;
+  --text-danger: #ffaf94;
+  --text-success: #cef3d4;
+}

@@ -86,7 +86,6 @@ export function placeCards(cards, phase, layout) {
 
     card.style.width = `${cardWidth}px`;
     card.style.height = `${cardHeight}px`;
-    card.style.setProperty('--poster-radius', `${Math.min(24, cardWidth * 0.11)}px`);
     card.style.setProperty('--poster-blur', `${blur.toFixed(2)}px`);
     card.style.transform = `translateX(${center}px) translate(-50%, -50%)
       matrix3d(1,${verticalSlant},0,${2 * tilt / cardWidth}, 0,${verticalScale},0,0, 0,0,1,0, ${cardWidth * tilt / 2},${verticalOffset},0,1)`;

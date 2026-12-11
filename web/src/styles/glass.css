@@ -24,7 +24,7 @@
 .discover-shell .manual-events .filter-panel,
 .reel-controls {
   border: 1px solid var(--glass-edge);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--glass-surface);
   box-shadow: var(--glass-shadow);
   backdrop-filter: blur(16px) saturate(145%);
@@ -32,13 +32,9 @@
 
 .topbar { padding-inline: clamp(9px, 1.25vw, 18px); }
 .discover-shell .manual-events .filter-panel { color: var(--catalog-ink); }
-.reel-controls { border-radius: 999px; }
+.reel-controls { border-radius: var(--radius-pill); }
 
-:is(button, .button),
-.quantity button,
-.card-admin button,
-.reel-controls button,
-.reel-browse span {
+:is(button, .button) {
   border: 1px solid var(--glass-edge);
   background: var(--glass-surface);
   box-shadow: var(--glass-shadow);
@@ -46,12 +42,32 @@
   transition: translate .22s ease, scale .22s ease, box-shadow .22s ease, filter .22s ease;
 }
 
-.reel-controls button { border-color: var(--glass-edge); opacity: 1; }
-.button { border-radius: 10px; min-height: 44px; font-size: 12px; }
-:is(.text-button, .quantity button, .toast button) { border-radius: 7px; }
-.reel-browse span, .theme-dark .reel-browse span { color: var(--reel-ink); }
-.button.button-dark, .auth-wrap.theme-dark .button-dark { background: var(--glass-primary); color: #fff; }
-.button.button-accent:not(:disabled) { background: var(--glass-accent); color: #213321; }
+.button { border-radius: var(--radius-control); min-height: 44px; font-size: var(--text-meta); }
+:is(.text-button, .toast button) { border-radius: var(--radius-compact); }
+.button-icon, .topbar .icon-button, .manual-events .quantity button, .reel-controls .button-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--glass-surface);
+  color: var(--text-default);
+  font-size: var(--text-body);
+}
+.topbar .menu-toggle { display: none; }
+.button-secondary, .button-danger {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  color: var(--text-default);
+  font-size: var(--text-meta);
+  font-weight: 650;
+}
+.button-danger { color: var(--text-danger); }
+.button.button-dark, .auth-wrap.theme-dark .button-dark { background: var(--glass-primary); color: var(--text-on-dark); }
+.button.button-accent:not(:disabled) { background: var(--glass-accent); color: var(--text-on-primary); }
 .button.button-accent:disabled { box-shadow: none; backdrop-filter: none; }
 
 :is(button, .button, .nav-item):focus-visible { outline: 2px solid #7ab3bd; outline-offset: 3px; }
@@ -61,13 +77,14 @@
 .theme-dark :is(.form-grid, .auth-form) :is(input, select) { color-scheme: dark; border-color: #8498bc59; }
 
 @media (hover: hover) {
-  :is(button, .button):not(:disabled):hover, .reel-browse:hover span {
+  :is(button, .button):not(:disabled):hover {
     box-shadow: var(--glass-hover);
   }
   :is(button, .button):not(:disabled):hover:not(:active) { translate: 0 -2px; filter: brightness(1.045); }
 }
 
 @media (max-width: 800px) {
+  .topbar .menu-toggle { display: grid; }
   .topbar #main-navigation,
   .app-shell.theme-dark .topbar #main-navigation {
     background: var(--glass-surface);
@@ -77,7 +94,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(button, .button, .quantity button, .card-admin button, .reel-controls button),
+  :is(button, .button, .quantity button, .reel-controls button),
   :is(button, .button):not(:disabled):is(:hover, :active) {
     translate: none;
     scale: none;
@@ -86,7 +103,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :is(.topbar, .reel-controls, .filter-panel, button, .button, .reel-browse span),
+  :is(.topbar, .reel-controls, .filter-panel, button, .button),
   .discover-shell .topbar,
   .discover-shell .manual-events .filter-panel,
   .topbar #main-navigation,

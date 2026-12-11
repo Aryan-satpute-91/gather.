@@ -18,7 +18,7 @@ export function ResourceStatus({ resource, label }) {
   return (
     <div className="resource-error" role="alert">
       <span>{resource.error}</span>
-      <button type="button" className="text-button" onClick={resource.reload}>Try again</button>
+      <button type="button" className="button-secondary" onClick={resource.reload}>Try again</button>
     </div>
   );
 }
@@ -30,7 +30,7 @@ export function FeedbackToast({ feedback, onDismiss }) {
     <div className={`toast toast-${feedback.type}`} role={failed ? 'alert' : 'status'}>
       {failed ? null : <span aria-hidden="true">✓</span>}
       <span>{feedback.message}</span>
-      {failed && <button onClick={onDismiss} aria-label="Dismiss">×</button>}
+      {failed && <button className="button-icon" onClick={onDismiss} aria-label="Dismiss">×</button>}
     </div>
   );
 }

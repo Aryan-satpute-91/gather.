@@ -17,7 +17,7 @@ export default function ManagePage({ events, editing, onCancelEdit, onSave, busy
         {events.data.map((event) => (
           <div className="manage-row" key={event.id}>
             <div><strong>{event.name}</strong><span>{formatDate(event.startsAt)} · {event.seats} seats</span></div>
-            <EventAdminActions event={event} variant="row" busy={busy} {...adminActions}/>
+            <EventAdminActions event={event} busy={busy} {...adminActions}/>
           </div>
         ))}
       </div>
