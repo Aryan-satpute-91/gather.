@@ -37,7 +37,7 @@ export default function DiscoverPage({ events, filters, changeFilter, resetFilte
   return (
     <>
       <svg className="absolute" width="0" height="0" aria-hidden="true" focusable="false">
-        <filter id="category-glass-refraction" x="0" y="0" width="1" height="1"
+        <filter id="event-badge-refraction" x="0" y="0" width="1" height="1"
           primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
           {/* The red and green channels bend the sampled photo inward along the pill's rim. */}
           <feImage href={categoryRefraction} x="0" y="0" width="1" height="1"
