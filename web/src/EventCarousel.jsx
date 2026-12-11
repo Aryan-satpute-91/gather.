@@ -22,8 +22,8 @@ function measureReel(stage) {
   const height = stage.clientHeight;
   const width = Math.min(stage.clientWidth, height * 7.5);
   const gap = Math.min(14, Math.max(6, width * 0.008));
-  const outerHeight = height * 0.82;
-  const centerHeight = Math.min(outerHeight * 0.52, (66 + width * 0.05) / POSTER_RATIO);
+  const outerHeight = height * 0.865;
+  const centerHeight = Math.min(outerHeight * 0.53, (70 + width * 0.053) / POSTER_RATIO);
   const halfWidth = width / 2;
   const travel = Math.min(height * 0.15, halfWidth * 0.6);
   const radius = travel > 0 ? (halfWidth ** 2 + travel ** 2) / (2 * travel) : Infinity;
@@ -69,7 +69,7 @@ function placeCards(cards, phase, layout) {
     if (!visible) continue;
 
     const cardWidth = count === 1
-      ? Math.min(width * 0.64, height * 0.68 * POSTER_RATIO)
+      ? Math.min(width * 0.68, height * 0.725 * POSTER_RATIO)
       : right - left;
     const cardHeight = cardWidth / POSTER_RATIO;
     const center = count === 1 ? 0 : (left + right) / 2;
