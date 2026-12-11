@@ -176,8 +176,14 @@ function App() {
               <option value="">All categories</option>
               <option>concert</option><option>conference</option><option>sports</option><option>theatre</option><option>workshop</option>
             </select>
-            <input aria-label="From date" type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })}/>
-            <input aria-label="To date" type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })}/>
+            <label className="filter-date">
+              <span>From</span>
+              <input aria-label="From date" type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })}/>
+            </label>
+            <label className="filter-date">
+              <span>To</span>
+              <input aria-label="To date" type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })}/>
+            </label>
             <div className="price-filters">
               <input aria-label="Minimum price" type="number" min="0" placeholder="$ Min" value={filters.minPrice} onChange={(e) => setFilters({ ...filters, minPrice: e.target.value })}/>
               <span>—</span>
