@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 const initialSession = () => {
@@ -34,7 +34,11 @@ function Icon({ name, size = 18 }) {
   return <svg {...shared}>{paths[name]}</svg>;
 }
 
-function AuthScreen({ onSession }) {
+function ThemeToggle({ theme, onToggle }) {
+  return <button className="theme-toggle" onClick={onToggle} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}><span className="theme-icon">{theme === 'light' ? '☾' : '☼'}</span><span>{theme === 'light' ? 'Dark' : 'Light'}</span></button>;
+}
+
+function AuthScreen({ onSession, theme, onToggleTheme }) {
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
@@ -47,7 +51,7 @@ function AuthScreen({ onSession }) {
       onSession(session);
     } catch (issue) { setError(issue.message); } finally { setBusy(false); }
   }
-  return <main className="auth-wrap">
+  return <main className={`auth-wrap theme-${theme}`}><div className="auth-theme-toggle"><ThemeToggle theme={theme} onToggle={onToggleTheme}/></div>
     <section className="auth-story">
       <a className="brand brand-light" href="#home"><span className="brand-mark"><Icon name="ticket" size={19}/></span> gather<span className="brand-period">.</span></a>
       <div className="story-copy"><span className="eyebrow eyebrow-light"><Icon name="spark" size={14}/> YOUR NEXT GOOD STORY</span><h1>Make room<br/>for <em>something</em><br/>memorable.</h1><p>Thoughtful gatherings, loud rooms, and the people you came to meet.</p></div>
@@ -71,6 +75,7 @@ function AuthScreen({ onSession }) {
 }
 
 function App() {
+  const [theme, setTheme] = useState(() => localStorage.getItem('gather-theme') || 'light');
   const [session, setSession] = useState(initialSession);
   const [tab, setTab] = useState('events');
   const [events, setEvents] = useState([]);
@@ -103,6 +108,7 @@ function App() {
   useEffect(() => { if (session?.token) { setError(''); loadEvents(); } }, [session?.token, loadEvents]);
   useEffect(() => { if (session?.token && tab === 'bookings') loadBookings(); }, [session?.token, tab, loadBookings]);
   useEffect(() => { if (session) localStorage.setItem('gather-session', JSON.stringify(session)); else localStorage.removeItem('gather-session'); }, [session]);
+  useEffect(() => { localStorage.setItem('gather-theme', theme); document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 3500); return () => clearTimeout(timer); }, [notice]);
 
   async function run(action, success) {
@@ -141,19 +147,19 @@ function App() {
     await run(async () => { await request(`/events/${event.id}/add-seats`, { token: session.token, method: 'POST', body: JSON.stringify({ seats }) }); setSeatAdds((value) => ({ ...value, [event.id]: '' })); await loadEvents(); }, 'Seats added.');
   }
 
-  if (!session) return <AuthScreen onSession={setSession}/>;
+  if (!session) return <AuthScreen onSession={setSession} theme={theme} onToggleTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')}/>;
   const visibleEvents = events;
-  return <div className="app-shell" id="home">
+  return <div className={`app-shell theme-${theme}`} id="home">
     <header className="topbar"><a className="brand" href="#home"><span className="brand-mark"><Icon name="ticket" size={19}/></span> gather<span className="brand-period">.</span></a>
       <nav className="main-nav" aria-label="Main navigation"><button className={tab === 'events' ? 'nav-item active' : 'nav-item'} onClick={() => setTab('events')}>Discover</button><button className={tab === 'bookings' ? 'nav-item active' : 'nav-item'} onClick={() => setTab('bookings')}>My bookings</button>{admin && <button className={tab === 'manage' ? 'nav-item active' : 'nav-item'} onClick={() => setTab('manage')}>Manage events</button>}</nav>
-      <div className="user-tools"><span className="user-greeting">Hi, {session.user.name.split(' ')[0]}</span><span className="avatar">{session.user.name.slice(0, 1).toUpperCase()}</span><button className="icon-button" onClick={signOut} aria-label="Sign out" title="Sign out"><Icon name="logout"/></button></div>
+      <div className="user-tools"><ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')}/><span className="user-greeting">Hi, {session.user.name.split(' ')[0]}</span><span className="avatar">{session.user.name.slice(0, 1).toUpperCase()}</span><button className="icon-button" onClick={signOut} aria-label="Sign out" title="Sign out"><Icon name="logout"/></button></div>
     </header>
     <main>
       <section className="hero-banner"><div className="hero-copy"><span className="eyebrow eyebrow-light"><span className="live-dot"/> FIND YOUR NEXT FAVORITE THING</span><h1>Make a little<br/><em>room for wonder.</em></h1><p>Good plans start here. Discover experiences worth showing up for.</p></div><div className="hero-art" aria-hidden="true"><div className="hero-disc disc-a"/><div className="hero-disc disc-b"/><div className="hero-ticket"><span>ADMIT ONE</span><strong>YOUR<br/>NEXT<br/>STORY</strong><small>✳ GOOD THINGS HAPPEN HERE</small></div><div className="hero-star star-a">✳</div><div className="hero-star star-b">✳</div><div className="hero-stamp">GATHER<br/>WELL</div></div><div className="hero-index">CURATED FOR THE CURIOUS <span>✳</span> 2026</div></section>
       {tab === 'events' && <>
         <section className="discover-head"><div><span className="eyebrow">THE GOOD STUFF</span><h2>Find your next thing.</h2><p>Small rooms, big nights, new perspectives.</p></div><div className="event-count"><strong>{events.length.toString().padStart(2, '0')}</strong><span>UPCOMING<br/>GATHERINGS</span></div></section>
         <section className="filter-panel"><div className="search-box"><Icon name="search"/><input value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} placeholder="Search events, places, ideas" aria-label="Search events"/></div><select aria-label="Category" value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}><option value="">All categories</option><option>concert</option><option>conference</option><option>sports</option><option>theatre</option><option>workshop</option></select><input aria-label="From date" type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })}/><input aria-label="To date" type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })}/><div className="price-filters"><input aria-label="Minimum price" type="number" min="0" placeholder="$ Min" value={filters.minPrice} onChange={(e) => setFilters({ ...filters, minPrice: e.target.value })}/><span>—</span><input aria-label="Maximum price" type="number" min="0" placeholder="$ Max" value={filters.maxPrice} onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })}/></div></section>
-        <section className="event-grid">{visibleEvents.map((event, index) => <EventCard key={event.id} event={event} index={index} count={ticketCounts[event.id] || 1} setCount={(count) => setTicketCounts((all) => ({ ...all, [event.id]: count }))} onBook={() => book(event)} admin={admin} onEdit={() => editEvent(event)} onDelete={() => removeEvent(event)} seatValue={seatAdds[event.id] || ''} setSeatValue={(value) => setSeatAdds((all) => ({ ...all, [event.id]: value }))} onAddSeats={() => addSeats(event)}/>)}</section>
+        {visibleEvents.length > 0 && <EventCarousel events={visibleEvents} theme={theme} renderCard={(event, index) => <EventCard key={event.id} event={event} index={index} count={ticketCounts[event.id] || 1} setCount={(count) => setTicketCounts((all) => ({ ...all, [event.id]: count }))} onBook={() => book(event)} admin={admin} onEdit={() => editEvent(event)} onDelete={() => removeEvent(event)} seatValue={seatAdds[event.id] || ''} setSeatValue={(value) => setSeatAdds((all) => ({ ...all, [event.id]: value }))} onAddSeats={() => addSeats(event)}/>}/>}
         {!visibleEvents.length && <div className="empty-state"><span className="empty-icon"><Icon name="spark" size={24}/></span><h3>No plans found. Yet.</h3><p>Try a different search or check back soon for something good.</p></div>}
       </>}
       {tab === 'bookings' && <section className="page-section"><div className="section-title"><span className="eyebrow">YOUR PLANS</span><h2>My bookings.</h2><p>Everything you’re looking forward to, all in one place.</p></div><div className="booking-list">{bookings.map((booking) => <BookingRow key={booking.id} booking={booking} onCancel={() => cancel(booking)} busy={busy}/>)}</div>{!bookings.length && <div className="empty-state"><span className="empty-icon"><Icon name="ticket" size={24}/></span><h3>Your calendar has room.</h3><p>Find an event that feels like you and make a plan.</p><button className="button button-dark" onClick={() => setTab('events')}>Explore events <Icon name="arrow" size={16}/></button></div>}</section>}
@@ -163,6 +169,77 @@ function App() {
     </main>
     <footer className="footer"><a className="brand" href="#home"><span className="brand-mark"><Icon name="ticket" size={16}/></span> gather<span className="brand-period">.</span></a><span>Make time for the things that make you feel alive.</span><span>© GATHER 2026</span></footer>
   </div>;
+}
+
+function EventCarousel({ events, theme, renderCard }) {
+  const [hovered, setHovered] = useState(null);
+  const rotationRef = useRef(0);
+  const ringRef = useRef(null);
+  const velocity = useRef(0);
+  const drag = useRef(null);
+  const step = 360 / events.length;
+  const radius = Math.min(470, Math.max(220, events.length * 38));
+
+  useEffect(() => {
+    let frame;
+    const animate = () => {
+      let next = rotationRef.current;
+      if (drag.current) {
+        next += velocity.current;
+      } else if (hovered !== null) {
+        const base = -hovered * step;
+        const target = base + 360 * Math.round((next - base) / 360);
+        next += (target - next) * 0.075;
+        velocity.current = 0;
+      } else {
+        next += velocity.current;
+        velocity.current *= 0.94;
+        if (Math.abs(velocity.current) < 0.008) velocity.current = 0;
+        if (theme === 'light' && !velocity.current) next -= 0.035;
+      }
+      rotationRef.current = next;
+      if (ringRef.current) ringRef.current.style.transform = `translateZ(-${radius}px) rotateY(${next}deg)`;
+      frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [hovered, step, theme, radius]);
+
+  const startDrag = (event) => {
+    if (event.button !== 0) return;
+    if (event.target.closest('button, input, select, a, textarea')) return;
+    drag.current = { last: event.clientX };
+    velocity.current = 0;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveDrag = (event) => {
+    if (!drag.current) return;
+    const incremental = event.clientX - drag.current.last;
+    drag.current.last = event.clientX;
+    const next = rotationRef.current + incremental * 0.24;
+    rotationRef.current = next;
+    velocity.current = incremental * 0.19;
+  };
+  const endDrag = () => { drag.current = null; };
+  const turn = (direction) => { velocity.current = direction * 3.2; setHovered(null); };
+
+  return <section className={`carousel-wrap carousel-${theme}`} aria-label="Upcoming event carousel">
+    <div className="carousel-heading"><span className="eyebrow">A LITTLE SOMETHING TO LOOK FORWARD TO</span><span className="drag-hint">DRAG TO EXPLORE <i/></span></div>
+    <div className="carousel-stage" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={() => { if (!drag.current) setHovered(null); }}>
+      <div className="carousel-floor" aria-hidden="true"/>
+      <div className="carousel-ring" ref={ringRef} style={{ transform: `translateZ(-${radius}px) rotateY(0deg)`, '--card-radius': `${radius}px` }}>
+        {events.map((event, index) => {
+          const card = renderCard(event, index);
+          return <div className={`carousel-slot ${hovered === index ? 'is-focused' : ''}`} key={event.id} style={{ transform: `rotateY(${index * step}deg) translateZ(${radius}px)` }} onPointerEnter={() => { if (!drag.current) setHovered(index); }}>
+            {card}
+            {theme === 'dark' && <div className="reflection" aria-hidden="true">{React.cloneElement(card, { className: 'event-card mirror-card' })}</div>}
+          </div>;
+        })}
+      </div>
+      <button className="carousel-arrow carousel-prev" onClick={() => turn(1)} aria-label="Previous events">‹</button><button className="carousel-arrow carousel-next" onClick={() => turn(-1)} aria-label="Next events">›</button>
+    </div>
+    <div className="carousel-footer"><span>{events.length.toString().padStart(2, '0')} UPCOMING EXPERIENCES</span><span>HOVER TO BRING ONE CLOSER</span></div>
+  </section>;
 }
 
 const palette = ['plum', 'amber', 'green', 'blue', 'rose'];
