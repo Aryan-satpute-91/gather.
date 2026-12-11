@@ -273,43 +273,6 @@ a {
   padding: 14px 16px;
 }
 
-.cover-top,
-.cover-caption {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.category-pill {
-  font-size: 8px;
-  letter-spacing: 1.1px;
-  font-weight: 700;
-  border: 1px solid currentColor;
-  border-radius: 30px;
-  padding: 5px 8px;
-}
-
-.cover-mark {
-  font: 800 18px Manrope,sans-serif;
-}
-
-.cover-mark span {
-  color: #df7453;
-}
-
-.cover-caption {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 13px;
-  font-size: 7px;
-  letter-spacing: 1px;
-  font-weight: 700;
-  opacity: .64;
-}
-
 .event-content {
   padding: 15px 17px 17px;
 }

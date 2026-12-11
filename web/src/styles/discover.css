@@ -370,6 +370,8 @@
 .manual-events .event-card:hover { transform: none; box-shadow: var(--catalog-raised-shadow); }
 .manual-events .event-card:target { outline: 2px solid #d87b57; outline-offset: 3px; }
 .manual-events .event-cover {
+  --badge-tint: rgb(246 250 244 / 75%);
+  --badge-glow: rgb(255 255 255 / 55%);
   height: clamp(146px, 52cqi, 300px);
   background: var(--glass-base);
   box-shadow: inset 0 -1px var(--catalog-line);
@@ -381,23 +383,45 @@
   height: 100%;
   object-fit: cover;
 }
-.manual-events .category-pill, .manual-events .cover-caption {
-  padding: 4px 7px;
+.theme-dark .manual-events .event-cover {
+  --badge-tint: rgb(11 18 30 / 80%);
+  --badge-glow: rgb(209 232 255 / 20%);
+}
+.manual-events :is(.cover-top, .cover-caption) {
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.manual-events .cover-top { position: relative; }
+.manual-events .cover-caption { position: absolute; inset: auto 16px 13px; }
+.manual-events :is(.category-pill, .cover-caption) {
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.manual-events :is(.category-pill, .cover-mark, .cover-caption > span) {
   border-radius: var(--radius-pill);
   color: var(--text-default);
-  background: var(--catalog-surface);
-  font-size: var(--text-label);
-  opacity: 1;
+  background: radial-gradient(ellipse at 24% -18%, var(--badge-glow), transparent 70%), var(--badge-tint);
+  box-shadow: inset 0 2px 6px var(--badge-glow), 0 3px 10px #090e172e;
+  backdrop-filter: blur(10px) saturate(135%);
 }
-.manual-events .cover-caption { background: none; padding: 0; }
-.manual-events .cover-caption span { padding: 2px 6px; border-radius: var(--radius-compact); background: var(--catalog-surface); }
+.manual-events .category-pill { padding: 4px 9px; }
+.manual-events .cover-caption > span { padding: 2px 7px; }
 .manual-events .cover-mark {
-  padding: 1px 6px;
-  border-radius: var(--radius-compact);
-  background: var(--catalog-surface);
-  font-size: var(--text-body);
+  padding: 2px 7px;
+  font: 800 var(--text-body) Manrope, sans-serif;
 }
-.manual-events .cover-mark, .manual-events .cover-mark span { color: var(--text-default); }
+
+@media (prefers-reduced-transparency: reduce) {
+  .manual-events :is(.category-pill, .cover-mark, .cover-caption > span) {
+    background: var(--catalog-surface);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
 
 .manual-events .event-content {
   display: flex;
