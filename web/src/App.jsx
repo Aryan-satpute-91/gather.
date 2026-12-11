@@ -159,7 +159,10 @@ function App() {
       {tab === 'events' && <>
         <section className="discover-head"><div><span className="eyebrow">THE GOOD STUFF</span><h2>Find your next thing.</h2><p>Small rooms, big nights, new perspectives.</p></div><div className="event-count"><strong>{events.length.toString().padStart(2, '0')}</strong><span>UPCOMING<br/>GATHERINGS</span></div></section>
         <section className="filter-panel"><div className="search-box"><Icon name="search"/><input value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} placeholder="Search events, places, ideas" aria-label="Search events"/></div><select aria-label="Category" value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}><option value="">All categories</option><option>concert</option><option>conference</option><option>sports</option><option>theatre</option><option>workshop</option></select><input aria-label="From date" type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })}/><input aria-label="To date" type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })}/><div className="price-filters"><input aria-label="Minimum price" type="number" min="0" placeholder="$ Min" value={filters.minPrice} onChange={(e) => setFilters({ ...filters, minPrice: e.target.value })}/><span>—</span><input aria-label="Maximum price" type="number" min="0" placeholder="$ Max" value={filters.maxPrice} onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })}/></div></section>
-        {visibleEvents.length > 0 && <EventCarousel events={visibleEvents} theme={theme} renderCard={(event, index) => <EventCard key={event.id} event={event} index={index} count={ticketCounts[event.id] || 1} setCount={(count) => setTicketCounts((all) => ({ ...all, [event.id]: count }))} onBook={() => book(event)} admin={admin} onEdit={() => editEvent(event)} onDelete={() => removeEvent(event)} seatValue={seatAdds[event.id] || ''} setSeatValue={(value) => setSeatAdds((all) => ({ ...all, [event.id]: value }))} onAddSeats={() => addSeats(event)}/>}/>}
+        {visibleEvents.length > 0 && <>
+          <EventCarousel events={visibleEvents} theme={theme}/>
+          <section className="manual-events" aria-label="All upcoming events"><div className="manual-events-heading"><div><span className="eyebrow">PICK YOUR NEXT PLAN</span><h2>All upcoming events.</h2><p>Browse the full lineup and book your spot.</p></div><span className="manual-event-total">{visibleEvents.length.toString().padStart(2, '0')} EVENTS</span></div><div className="event-grid">{visibleEvents.map((event, index) => <EventCard key={event.id} event={event} index={index} count={ticketCounts[event.id] || 1} setCount={(count) => setTicketCounts((all) => ({ ...all, [event.id]: count }))} onBook={() => book(event)} admin={admin} onEdit={() => editEvent(event)} onDelete={() => removeEvent(event)} seatValue={seatAdds[event.id] || ''} setSeatValue={(value) => setSeatAdds((all) => ({ ...all, [event.id]: value }))} onAddSeats={() => addSeats(event)}/>)}</div></section>
+        </>}
         {!visibleEvents.length && <div className="empty-state"><span className="empty-icon"><Icon name="spark" size={24}/></span><h3>No plans found. Yet.</h3><p>Try a different search or check back soon for something good.</p></div>}
       </>}
       {tab === 'bookings' && <section className="page-section"><div className="section-title"><span className="eyebrow">YOUR PLANS</span><h2>My bookings.</h2><p>Everything you’re looking forward to, all in one place.</p></div><div className="booking-list">{bookings.map((booking) => <BookingRow key={booking.id} booking={booking} onCancel={() => cancel(booking)} busy={busy}/>)}</div>{!bookings.length && <div className="empty-state"><span className="empty-icon"><Icon name="ticket" size={24}/></span><h3>Your calendar has room.</h3><p>Find an event that feels like you and make a plan.</p><button className="button button-dark" onClick={() => setTab('events')}>Explore events <Icon name="arrow" size={16}/></button></div>}</section>}
@@ -171,14 +174,15 @@ function App() {
   </div>;
 }
 
-function EventCarousel({ events, theme, renderCard }) {
+function EventCarousel({ events, theme }) {
   const [hovered, setHovered] = useState(null);
   const rotationRef = useRef(0);
   const ringRef = useRef(null);
   const velocity = useRef(0);
   const drag = useRef(null);
-  const step = 360 / events.length;
-  const radius = Math.min(470, Math.max(220, events.length * 38));
+  const reelEvents = events.slice(0, 8);
+  const step = 360 / reelEvents.length;
+  const radius = Math.min(420, Math.max(260, reelEvents.length * 39));
 
   useEffect(() => {
     let frame;
@@ -198,7 +202,20 @@ function EventCarousel({ events, theme, renderCard }) {
         if (theme === 'light' && !velocity.current) next -= 0.035;
       }
       rotationRef.current = next;
-      if (ringRef.current) ringRef.current.style.transform = `translateZ(-${radius}px) rotateY(${next}deg)`;
+      if (ringRef.current) {
+        const stageWidth = ringRef.current.parentElement.clientWidth;
+        const orbit = Math.min(radius, stageWidth * 0.42);
+        Array.from(ringRef.current.children).forEach((slot, index) => {
+          let degrees = ((index * step + next) % 360 + 360) % 360;
+          if (degrees > 180) degrees -= 360;
+          const angle = degrees * Math.PI / 180;
+          const x = Math.sin(angle) * orbit;
+          const y = Math.sin(angle * 2) * Math.min(34, orbit * 0.08);
+          const z = Math.cos(angle) * radius * 0.48;
+          const scale = 0.64 + 0.22 * (1 - Math.cos(angle)) / 2;
+          slot.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateY(${-degrees}deg) scale(${scale})`;
+        });
+      }
       frame = requestAnimationFrame(animate);
     };
     frame = requestAnimationFrame(animate);
@@ -227,19 +244,21 @@ function EventCarousel({ events, theme, renderCard }) {
     <div className="carousel-heading"><span className="eyebrow">A LITTLE SOMETHING TO LOOK FORWARD TO</span><span className="drag-hint">DRAG TO EXPLORE <i/></span></div>
     <div className="carousel-stage" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={() => { if (!drag.current) setHovered(null); }}>
       <div className="carousel-floor" aria-hidden="true"/>
-      <div className="carousel-ring" ref={ringRef} style={{ transform: `translateZ(-${radius}px) rotateY(0deg)`, '--card-radius': `${radius}px` }}>
-        {events.map((event, index) => {
-          const card = renderCard(event, index);
-          return <div className={`carousel-slot ${hovered === index ? 'is-focused' : ''}`} key={event.id} style={{ transform: `rotateY(${index * step}deg) translateZ(${radius}px)` }} onPointerEnter={() => { if (!drag.current) setHovered(index); }}>
-            {card}
-            {theme === 'dark' && <div className="reflection" aria-hidden="true">{React.cloneElement(card, { className: 'event-card mirror-card' })}</div>}
-          </div>;
-        })}
+      <div className="carousel-ring" ref={ringRef}>
+        {reelEvents.map((event, index) => <div className={`carousel-slot ${hovered === index ? 'is-focused' : ''}`} key={event.id} onPointerEnter={() => { if (!drag.current) setHovered(index); }}>
+          <ReelCard event={event} index={index}/>
+          {theme === 'dark' && <div className="reflection" aria-hidden="true"><ReelCard event={event} index={index}/></div>}
+        </div>)}
       </div>
       <button className="carousel-arrow carousel-prev" onClick={() => turn(1)} aria-label="Previous events">‹</button><button className="carousel-arrow carousel-next" onClick={() => turn(-1)} aria-label="Next events">›</button>
     </div>
-    <div className="carousel-footer"><span>{events.length.toString().padStart(2, '0')} UPCOMING EXPERIENCES</span><span>HOVER TO BRING ONE CLOSER</span></div>
+    <div className="carousel-footer"><span>{reelEvents.length.toString().padStart(2, '0')} FEATURED EXPERIENCES</span><span>HOVER TO BRING ONE CLOSER</span></div>
   </section>;
+}
+
+function ReelCard({ event, index }) {
+  const color = palette[index % palette.length];
+  return <article className={`reel-card reel-${color}`}><div className="reel-art"><span className="reel-category">{event.category}</span><span className="reel-glyph" aria-hidden="true">{['✳', '◉', '✦', '〰', '✷'][index % 5]}</span><span className="reel-code">{event.code}</span></div><div className="reel-copy"><span className="reel-kicker">GATHERING NO. {(index + 1).toString().padStart(2, '0')}</span><h3>{event.name}</h3><span>{event.venue}</span></div></article>;
 }
 
 const palette = ['plum', 'amber', 'green', 'blue', 'rose'];
