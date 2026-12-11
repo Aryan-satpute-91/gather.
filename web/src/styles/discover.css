@@ -370,8 +370,8 @@
 .manual-events .event-card:hover { transform: none; box-shadow: var(--catalog-raised-shadow); }
 .manual-events .event-card:target { outline: 2px solid #d87b57; outline-offset: 3px; }
 .manual-events .event-cover {
-  --badge-tint: rgb(246 250 244 / 75%);
-  --badge-glow: rgb(255 255 255 / 55%);
+  --badge-tint: rgb(246 250 244 / 60%);
+  --badge-glow: rgb(255 255 255 / 42%);
   height: clamp(146px, 52cqi, 300px);
   background: var(--glass-base);
   box-shadow: inset 0 -1px var(--catalog-line);
@@ -384,8 +384,8 @@
   object-fit: cover;
 }
 .theme-dark .manual-events .event-cover {
-  --badge-tint: rgb(11 18 30 / 80%);
-  --badge-glow: rgb(209 232 255 / 20%);
+  --badge-tint: rgb(11 18 30 / 70%);
+  --badge-glow: rgb(209 232 255 / 7%);
 }
 .manual-events :is(.cover-top, .cover-caption) {
   z-index: 2;
@@ -406,7 +406,7 @@
   color: var(--text-default);
   background: radial-gradient(ellipse at 24% -18%, var(--badge-glow), transparent 70%), var(--badge-tint);
   box-shadow: inset 0 2px 6px var(--badge-glow), 0 3px 10px #090e172e;
-  backdrop-filter: blur(10px) saturate(135%);
+  backdrop-filter: blur(6px) saturate(135%);
 }
 .manual-events .category-pill { padding: 4px 9px; }
 .manual-events .cover-caption > span { padding: 2px 7px; }
