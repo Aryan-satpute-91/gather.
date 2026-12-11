@@ -82,7 +82,7 @@ export default function EventCarousel({ events, theme }) {
           state.speed *= Math.exp(-elapsed / 235);
           if (Math.abs(state.speed) < 0.00005) {
             state.speed = 0;
-            if (theme === 'light' && !state.hovered) state.phase += elapsed * 0.00029;
+            if (!state.hovered) state.phase += elapsed * 0.00029;
           }
         }
       }
