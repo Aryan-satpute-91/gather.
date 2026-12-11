@@ -3,7 +3,7 @@ import Icon from '../../components/Icon.jsx';
 import { formatDate, formatPrice, hasStarted } from '../../shared/format.js';
 import { eventPhoto } from './eventPhotography.js';
 
-function EventCover({ event, index, compactMetadata }) {
+function EventCover({ event }) {
   return (
     <div className="event-cover">
       <img className="event-cover-photo" src={eventPhoto(event)} alt="" loading="lazy" decoding="async"/>
@@ -11,29 +11,22 @@ function EventCover({ event, index, compactMetadata }) {
         <span className="category-pill">{event.category.toUpperCase()}</span>
         <span className="cover-mark">G<span>.</span></span>
       </div>
-      {!compactMetadata && (
-        <div className="cover-caption">
-          <span>GATHERING NO. {String(index + 1).padStart(2, '0')}</span>
-          <span>{event.code}</span>
-        </div>
-      )}
     </div>
   );
 }
 
-export default function EventCard({ event, index, onBook, demoMode, compactMetadata = false }) {
+export default function EventCard({ event, onBook, demoMode }) {
   const started = hasStarted(event.startsAt);
   const soldOut = event.seats < 1;
   const unavailable = started || soldOut || demoMode;
 
   return (
     <article className="event-card" id={`event-${event.id}`} tabIndex={-1}>
-      <EventCover event={event} index={index} compactMetadata={compactMetadata}/>
+      <EventCover event={event}/>
       <div className="event-content">
         <div className="event-date"><Icon name="calendar" size={15}/><span>{formatDate(event.startsAt)}</span></div>
         <h3>{event.name}</h3>
         <div className="event-venue"><Icon name="pin" size={15}/>{event.venue}</div>
-        {compactMetadata && <p className="event-code">Event code: {event.code}</p>}
         <div className="event-bottom">
           <div><strong>{formatPrice(event.price)}</strong><span> per ticket</span></div>
           <span className={event.seats < 5 ? 'seats low' : 'seats'}>

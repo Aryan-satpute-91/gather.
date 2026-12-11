@@ -27,7 +27,6 @@ export default function DiscoverPage({ events, filters, changeFilter, resetFilte
   const [selection, setSelection] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
   const count = events.data.length;
-  const dark = theme === 'dark';
 
   function completeBooking(booking) {
     setSelection(null);
@@ -50,9 +49,9 @@ export default function DiscoverPage({ events, filters, changeFilter, resetFilte
         <ResourceStatus resource={events} label="events"/>
         {count > 0 && (
           <div className="event-grid">
-            {events.data.map((event, index) => (
-              <EventCard key={event.id} event={event} index={index} demoMode={DEMO_MODE}
-                onBook={(trigger) => setSelection({ event, trigger })} compactMetadata={dark}/>
+            {events.data.map((event) => (
+              <EventCard key={event.id} event={event} demoMode={DEMO_MODE}
+                onBook={(trigger) => setSelection({ event, trigger })}/>
             ))}
           </div>
         )}
