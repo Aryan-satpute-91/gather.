@@ -40,7 +40,7 @@
   backdrop-filter: blur(16px) saturate(145%);
 }
 
-.topbar { padding-inline: clamp(9px, 1.25vw, 18px); }
+.topbar { padding-inline: clamp(9px, 1.1vw, 13px); }
 .discover-shell .manual-events .filter-panel { color: var(--catalog-ink); }
 .reel-controls { border-radius: var(--radius-pill); }
 
@@ -94,6 +94,8 @@
   font-weight: 650;
 }
 .button-danger { color: var(--text-danger); }
+.topbar .icon-button { width: var(--header-control); height: var(--header-control); }
+.topbar .theme-toggle { min-height: var(--header-control); padding: 3px 10px; font-size: var(--text-label); }
 .button.button-dark, .auth-wrap.theme-dark .button-dark { background: var(--lens-sheen) var(--lens-primary); color: var(--text-on-dark); }
 .button.button-accent:not(:disabled) { background: var(--lens-sheen) var(--lens-accent); color: var(--lens-accent-text); }
 .button.button-accent:disabled { box-shadow: none; backdrop-filter: none; }

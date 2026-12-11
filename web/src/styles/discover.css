@@ -12,7 +12,8 @@
   position: absolute;
   z-index: 4;
   top: 10px;
-  inset-inline: clamp(25px, 4vw, 72px);
+  inset-inline: 0;
+  inline-size: min(var(--header-width), calc(100% - clamp(64px, 14vw, 240px)));
   height: var(--header-height);
   margin-block-start: 0;
   border: 0;
@@ -456,9 +457,13 @@
 .discover-shell .resource-error { color: var(--text-danger); }
 .discover-shell .toast-success { color: var(--text-on-dark); }
 
+@media (max-width: 800px) {
+  .discover-shell .topbar { inline-size: calc(100% - 28px); }
+}
+
 @media (max-width: 640px) {
   .discover-shell { padding-top: 6px; }
-  .discover-shell .topbar { top: 6px; inset-inline: 20px; }
+  .discover-shell .topbar { top: 6px; }
   .discovery-reel {
     min-height: calc(100svh - 12px);
     margin: 0 6px 6px;
