@@ -1,20 +1,59 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import AuthPage from '../features/auth/AuthPage.jsx';
+import StatusPage from './StatusPage.jsx';
+import { navigate, useLocation } from './navigation.js';
+import { PAGES, authPath, pageForPath, returnPath } from './routes.js';
+import usePageMetadata from './usePageMetadata.js';
 import useSession from './useSession.js';
 import useTheme from './useTheme.js';
 import Workspace from './Workspace.jsx';
 
 export default function App() {
   const appearance = useTheme();
-  const { session, message, handleUnauthorized, startSession, signOut } = useSession();
+  const location = useLocation();
+  const { session, sessionFeedback, handleUnauthorized, startSession, signOut } = useSession();
+  const page = pageForPath(location.pathname);
+  const signedOut = !session && PAGES[page].private;
+  const authPage = page === 'signIn' || page === 'register';
+  const destination = signedOut
+    ? location.pathname + location.search + location.hash
+    : returnPath(location);
+  const restricted = session && PAGES[page].admin && session.user.role !== 'admin';
+  const view = signedOut ? 'signIn' : restricted ? 'forbidden' : page;
+  const redirect = signedOut
+    ? authPath('signIn', destination)
+    : session && authPage ? destination : '';
 
-  if (!session) return <AuthPage {...appearance} onSession={startSession} sessionMessage={message}/>;
+  usePageMetadata(view, appearance.theme);
+  useEffect(() => {
+    if (redirect) navigate(redirect, { replace: true });
+  }, [redirect]);
+
+  if (view === 'notFound' || view === 'forbidden') {
+    return <StatusPage page={view} user={session?.user} {...appearance} signOut={() => signOut()}/>;
+  }
+
+  if (!session || authPage) {
+    return (
+      <AuthPage
+        key={view}
+        {...appearance}
+        registering={view === 'register'}
+        alternatePath={authPath(view === 'register' ? 'signIn' : 'register', destination)}
+        onSession={startSession}
+        sessionFeedback={sessionFeedback}
+      />
+    );
+  }
 
   return (
     <Workspace
       key={session.user.id}
       session={session}
       {...appearance}
+      page={page}
+      hash={location.hash}
+      sessionFeedback={sessionFeedback}
       onUnauthorized={handleUnauthorized}
       signOut={() => signOut()}
     />

@@ -29,15 +29,15 @@ export default function EventForm({ event, busy, onSave, onCancel }) {
         {event && <button type="button" className="text-button" disabled={busy} onClick={onCancel}>Cancel edit</button>}
       </div>
       <fieldset className="form-grid" disabled={busy}>
-        <label>Event name<input required {...field('name')} placeholder="A night to remember"/></label>
+        <label>Event name<input required {...field('name')}/></label>
         <label>Event code
-          <input required value={draft.code} onChange={(input) => change('code', input.target.value.toUpperCase())} placeholder="GTHR-001"/>
+          <input required value={draft.code} onChange={(input) => change('code', input.target.value.toUpperCase())}/>
         </label>
-        <label>Venue<input required {...field('venue')} placeholder="The Garden Room"/></label>
+        <label>Venue<input required {...field('venue')}/></label>
         <label>Category<CategorySelect value={draft.category} onChange={(value) => change('category', value)}/></label>
         <label>Date &amp; time<input required type="datetime-local" {...field('startsAt')}/></label>
-        <label>Ticket price<input required type="number" min="0" step="0.01" {...field('price')} placeholder="25.00"/></label>
-        <label>Available seats<input required type="number" min="0" step="1" {...field('seats')} placeholder="80"/></label>
+        <label>Ticket price<input required type="number" min="0" step="0.01" {...field('price')}/></label>
+        <label>Available seats<input required type="number" min="0" step="1" {...field('seats')}/></label>
       </fieldset>
       <button className="button button-dark" disabled={busy}>
         {event ? 'Save changes' : 'Publish event'}<Icon name="arrow" size={16}/>

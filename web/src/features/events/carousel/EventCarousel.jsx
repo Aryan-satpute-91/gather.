@@ -1,5 +1,5 @@
 import React from 'react';
-import reelArt from '../../../assets/event-reel.jpg';
+import reelArt from '../../../assets/event-reel.webp';
 import useReelMotion from './useReelMotion.js';
 
 export default function EventCarousel({ events, theme }) {
@@ -33,6 +33,7 @@ export default function EventCarousel({ events, theme }) {
                 key={`${event.id}-${Math.floor(index / featured.length)}`}
                 style={{ '--tile-x': `${tile % 4 * (100 / 3)}%`, '--tile-y': `${tile > 3 ? 100 : 0}%` }}
               >
+                <div className="reel-ground-shadow" aria-hidden="true"/>
                 <a
                   className="reel-poster"
                   href={`#event-${event.id}`}

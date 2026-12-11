@@ -71,8 +71,9 @@ npm run dev --workspace web
 | `WEB_ORIGIN` | Comma-separated list of allowed browser origins for cross-origin API requests. |
 | `VITE_API_URL` | Public API base URL, set when building the frontend. Default `/api`. |
 | `API_PROXY_TARGET` | Backend address used by the Vite development proxy. Default `http://127.0.0.1:4000`. |
+| `VITE_SUPPORT_EMAIL`, `VITE_SUPPORT_PHONE` | Optional public contact details for the footer. Set real contact details before building or restart Vite after editing `.env`. |
 
-Environment variables override values in `.env`. Keep private settings out of `VITE_*` variables, which are visible to the browser. For production, serve `web/dist` and proxy `/api` to FastAPI, or set `VITE_API_URL` and allow the frontend origin in `WEB_ORIGIN`.
+Environment variables override values in `.env`. Keep private settings out of `VITE_*` variables, which are visible to the browser. For production, serve `web/dist` and proxy `/api` to FastAPI, or set `VITE_API_URL` and allow the frontend origin in `WEB_ORIGIN`. Serve the app’s `index.html` for `/`, `/sign-in`, `/register`, `/bookings`, and `/manage`. To preserve the HTTP status for unknown page URLs, serve the same shell as the host's HTTP 404 error document. Vite handles these page routes and statuses in development and preview.
 
 ## Project structure
 

@@ -1,38 +1,71 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { NAVIGATION_PAGES, PAGES } from '../app/routes.js';
+import AppLink from './AppLink.jsx';
 import Brand from './Brand.jsx';
 import Icon from './Icon.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
-const PAGES = [
-  { id: 'events', title: 'Discover' },
-  { id: 'bookings', title: 'My bookings' },
-  { id: 'manage', title: 'Manage events', admin: true },
-];
+export default function AppHeader({ user, page, theme, toggleTheme, signOut }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const header = useRef(null);
+  const toggle = useRef(null);
+  const closeMenu = () => setMenuOpen(false);
 
-export default function AppHeader({ user, page, openPage, theme, toggleTheme, signOut }) {
+  useEffect(() => { setMenuOpen(false); }, [page]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function outside(event) {
+      if (!header.current?.contains(event.target)) setMenuOpen(false);
+    }
+    function escape(event) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        toggle.current?.focus();
+      }
+    }
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [menuOpen]);
+
   return (
-    <header className="topbar">
-      <Brand/>
-      <nav className="main-nav" aria-label="Main navigation">
-        {PAGES.filter((item) => !item.admin || user.role === 'admin').map((item) => (
-          <button
-            key={item.id}
-            className={page === item.id ? 'nav-item active' : 'nav-item'}
-            aria-current={page === item.id ? 'page' : undefined}
-            onClick={() => openPage(item.id)}
-          >
-            {item.title}
-          </button>
-        ))}
-      </nav>
+    <header className="topbar" ref={header}>
+      <Brand onNavigate={closeMenu}/>
       <div className="user-tools">
         <ThemeToggle theme={theme} onToggle={toggleTheme}/>
-        <span className="user-greeting">Hi, {user.name.split(' ')[0]}</span>
-        <span className="avatar" aria-hidden="true">{user.name[0]?.toUpperCase()}</span>
-        <button className="icon-button" onClick={signOut} aria-label="Sign out" title="Sign out">
-          <Icon name="logout"/>
-        </button>
+        {user && <>
+          <span className="user-greeting">Hi, {user.name.split(' ')[0]}</span>
+          <span className="avatar" aria-hidden="true">{user.name[0]?.toUpperCase()}</span>
+          <button className="icon-button" onClick={signOut} aria-label="Sign out" title="Sign out">
+            <Icon name="logout"/>
+          </button>
+          <button
+            type="button" className="icon-button menu-toggle" ref={toggle}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-controls="main-navigation"
+            aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}
+          >
+            <Icon name={menuOpen ? 'close' : 'menu'}/>
+          </button>
+        </>}
       </div>
+      {user && (
+        <nav id="main-navigation" className="main-nav" aria-label="Main navigation" data-open={menuOpen}>
+          {NAVIGATION_PAGES.filter((key) => !PAGES[key].admin || user.role === 'admin').map((key) => (
+            <AppLink
+              key={key} to={PAGES[key].path}
+              className={page === key ? 'nav-item active' : 'nav-item'}
+              aria-current={page === key ? 'page' : undefined}
+              onClick={closeMenu}
+            >
+              {PAGES[key].label}
+            </AppLink>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }

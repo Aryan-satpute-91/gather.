@@ -13,13 +13,15 @@ export default function EventAdminActions({ event, variant = 'card', busy, onAdd
 
   return (
     <form className={inCard ? 'card-admin' : 'manage-actions'} onSubmit={submit}>
-      <input
-        type="number" min="1" step="1" placeholder={inCard ? 'Add seats' : '+ seats'}
-        aria-label={`Add seats to ${event.name}`}
-        value={seatInput}
-        disabled={busy}
-        onChange={(input) => setSeatInput(input.target.value)}
-      />
+      <label className="seat-control">
+        <span>Seats to add</span>
+        <input
+          type="number" min="1" step="1" aria-label={`Add seats to ${event.name}`}
+          value={seatInput}
+          disabled={busy}
+          onChange={(input) => setSeatInput(input.target.value)}
+        />
+      </label>
       <button className="text-button" disabled={busy || !valid}>Add</button>
       <button type="button" className="text-button" disabled={busy} onClick={() => onEdit(event)}>Edit</button>
       <button

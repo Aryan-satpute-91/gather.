@@ -55,7 +55,7 @@ export default function EventCard({ event, index, onBook, busy, adminActions }) 
             <button type="button" aria-label="Add one ticket" disabled={unavailable || tickets >= max} onClick={() => setQuantity(tickets + 1)}>+</button>
           </div>
           <button className="button button-accent" disabled={unavailable} onClick={() => onBook(event.id, tickets)}>
-            {started ? 'Started' : 'Book tickets'}<Icon name="arrow" size={15}/>
+            {started ? 'Started' : event.seats < 1 ? 'Sold out' : 'Book tickets'}<Icon name="arrow" size={15}/>
           </button>
         </div>
         {adminActions && <EventAdminActions event={event} busy={busy} {...adminActions}/>}

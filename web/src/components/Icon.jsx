@@ -9,6 +9,8 @@ export default function Icon({ name, size = 18 }) {
     pin: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
     arrow: <><path d="M5 12h14M13 6l6 6-6 6"/></>,
     logout: <><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></>,
+    menu: <path d="M4 6h16M4 12h16M4 18h16"/>,
+    close: <path d="m6 6 12 12M18 6 6 18"/>,
     spark: <><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/></>,
   };
   return <svg {...shared}>{paths[name]}</svg>;

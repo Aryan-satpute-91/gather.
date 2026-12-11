@@ -1,4 +1,5 @@
 import React from 'react';
+import AppLink from '../../components/AppLink.jsx';
 import { EmptyState, ResourceStatus } from '../../components/Feedback.jsx';
 import Icon from '../../components/Icon.jsx';
 import PageTitle from '../../components/PageTitle.jsx';
@@ -38,7 +39,7 @@ function BookingRow({ booking, onCancel, busy }) {
   );
 }
 
-export default function BookingsPage({ bookings, onCancel, onExplore, busy }) {
+export default function BookingsPage({ bookings, onCancel, busy }) {
   return (
     <section className="page-section">
       <PageTitle eyebrow="YOUR PLANS" title="My bookings." description="Everything you’re looking forward to, all in one place."/>
@@ -48,7 +49,7 @@ export default function BookingsPage({ bookings, onCancel, onExplore, busy }) {
       </div>
       {bookings.status === 'ready' && !bookings.data.length && (
         <EmptyState icon="ticket" title="Your calendar has room." description="Find an event that feels like you and make a plan.">
-          <button className="button button-dark" onClick={onExplore}>Explore events <Icon name="arrow" size={16}/></button>
+          <AppLink className="button button-dark" to="/#all-events">Explore events <Icon name="arrow" size={16}/></AppLink>
         </EmptyState>
       )}
     </section>

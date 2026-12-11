@@ -1,24 +1,21 @@
 import React, { useState } from 'react';
 import AppHeader from '../components/AppHeader.jsx';
-import Brand from '../components/Brand.jsx';
 import { FeedbackToast } from '../components/Feedback.jsx';
+import SiteFooter from '../components/SiteFooter.jsx';
 import ManagePage from '../features/admin/ManagePage.jsx';
 import BookingsPage from '../features/bookings/BookingsPage.jsx';
 import DiscoverPage from '../features/events/DiscoverPage.jsx';
+import { navigate, useAnchorScroll } from './navigation.js';
+import { PAGES } from './routes.js';
 import useWorkspace from './useWorkspace.js';
 
-export default function Workspace({ session, theme, toggleTheme, onUnauthorized, signOut }) {
-  const [page, setPage] = useState('events');
+export default function Workspace({ session, page, hash, theme, toggleTheme, onUnauthorized, signOut, sessionFeedback }) {
   const [editing, setEditing] = useState(null);
   const workspace = useWorkspace(session.token, page, onUnauthorized);
-
-  function openPage(nextPage) {
-    setPage(nextPage);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
+  useAnchorScroll(page === 'events' ? hash : '');
 
   const adminActions = session.user.role === 'admin' ? {
-    onEdit: (event) => { setEditing(event); openPage('manage'); },
+    onEdit: (event) => { setEditing(event); navigate(PAGES.manage.path); },
     onAddSeats: workspace.addSeats,
     onDelete: async (eventId) => {
       if (await workspace.deleteEvent(eventId) && editing?.id === eventId) setEditing(null);
@@ -27,8 +24,9 @@ export default function Workspace({ session, theme, toggleTheme, onUnauthorized,
 
   return (
     <div className={`app-shell theme-${theme}${page === 'events' ? ' discover-shell' : ''}`} id="home">
-      <AppHeader user={session.user} {...{ page, openPage, theme, toggleTheme, signOut }}/>
-      <main>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <AppHeader user={session.user} {...{ page, theme, toggleTheme, signOut }}/>
+      <main id="main-content" tabIndex={-1}>
         {page === 'events' && (
           <DiscoverPage
             events={workspace.events}
@@ -40,7 +38,7 @@ export default function Workspace({ session, theme, toggleTheme, onUnauthorized,
           />
         )}
         {page === 'bookings' && (
-          <BookingsPage bookings={workspace.bookings} busy={workspace.busy} onCancel={workspace.cancelBooking} onExplore={() => openPage('events')}/>
+          <BookingsPage bookings={workspace.bookings} busy={workspace.busy} onCancel={workspace.cancelBooking}/>
         )}
         {page === 'manage' && adminActions && (
           <ManagePage
@@ -51,13 +49,9 @@ export default function Workspace({ session, theme, toggleTheme, onUnauthorized,
             {...{ editing, adminActions }}
           />
         )}
-        <FeedbackToast feedback={workspace.feedback} onDismiss={workspace.clearFeedback}/>
+        <FeedbackToast feedback={workspace.feedback ?? sessionFeedback} onDismiss={workspace.clearFeedback}/>
       </main>
-      <footer className="footer">
-        <Brand size={16}/>
-        <span>Make time for the things that make you feel alive.</span>
-        <span>© GATHER {new Date().getFullYear()}</span>
-      </footer>
+      <SiteFooter user={session.user} theme={theme}/>
     </div>
   );
 }

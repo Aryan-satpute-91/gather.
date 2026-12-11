@@ -40,7 +40,7 @@
 
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
 }
 
 button,
@@ -190,7 +190,7 @@ a {
   box-shadow: 0 0 0 4px #d2f16a24;
 }
 
-.section-title h2 {
+.section-title h1 {
   font: 600 31px Manrope,sans-serif;
   letter-spacing: -1.35px;
   margin: 8px 0 5px;
@@ -517,7 +517,7 @@ a {
   margin-bottom: 29px;
 }
 
-.section-title h2 {
+.section-title h1 {
   font-size: 34px;
 }
 
@@ -868,13 +868,13 @@ a {
   margin-top: -30px;
 }
 
-.story-copy h1 {
+.story-copy .story-headline {
   font: 600 clamp(47px,6vw,76px)/1.04 Manrope,sans-serif;
   letter-spacing: -4px;
   margin: 23px 0 14px;
 }
 
-.story-copy h1 em {
+.story-copy .story-headline em {
   font-family: Georgia,serif;
   font-weight: 400;
   color: #d2f16a;
@@ -935,7 +935,7 @@ a {
   color: #8e9b90;
 }
 
-.auth-card h2 {
+.auth-card h1 {
   font: 600 37px Manrope,sans-serif;
   letter-spacing: -2px;
   margin: 12px 0 6px;
@@ -978,15 +978,6 @@ a {
   color: #89958d;
   font-size: 11px;
   margin: 22px 0;
-}
-
-.switch-mode button {
-  border: 0;
-  background: none;
-  color: #537b62;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 0 0 0 3px;
 }
 
 .auth-note {
@@ -1043,18 +1034,6 @@ a {
     height: 70px;
     grid-template-columns: 1fr auto;
   }
-  .main-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 57px;
-    z-index: 10;
-    background: #fbfaf6;
-    border-top: 1px solid #e5e4dc;
-    justify-content: center;
-    gap: 36px;
-  }
   .nav-item {
     height: 100%;
   }
@@ -1064,19 +1043,10 @@ a {
   .event-cover {
     height: 145px;
   }
-  .footer {
-    padding-bottom: 77px;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .footer>span:nth-child(2) {
-    order: 3;
-    flex-basis: 100%;
-  }
   .page-section {
     padding: 40px 0 90px;
   }
-  .section-title h2 {
+  .section-title h1 {
     font-size: 29px;
   }
   .booking-row {
@@ -1132,11 +1102,11 @@ a {
     width: min(380px,100%);
     margin: 0 auto 35px;
   }
-  .auth-card h2 {
+  .auth-card h1 {
     font-size: 33px;
   }
   .toast {
-    bottom: 72px;
+    bottom: 20px;
     right: 16px;
   }
 }
@@ -1213,7 +1183,7 @@ body {
   color: #617263;
 }
 
-.app-shell.theme-light .section-title h2 {
+.app-shell.theme-light .section-title h1 {
   color: #1e2c22;
 }
 
@@ -1285,11 +1255,7 @@ body {
   background: #111526;
 }
 
-.app-shell.theme-dark .filter-panel input::placeholder {
-  color: #8e94aa;
-}
-
-.app-shell.theme-dark .section-title h2,
+.app-shell.theme-dark .section-title h1,
 .app-shell.theme-dark .admin-form h3,
 .app-shell.theme-dark .manage-row strong,
 .app-shell.theme-dark .booking-top h3 {
@@ -1318,11 +1284,6 @@ body {
   color: #8991a8;
 }
 
-.app-shell.theme-dark .main-nav {
-  background: #080b17;
-  border-color: #252a3b;
-}
-
 .theme-dark .empty-state h3,
 .theme-dark .empty-state p {
   color: #dce4f7;
@@ -1342,7 +1303,7 @@ body {
   background: #0b0e1c;
 }
 
-.auth-wrap.theme-dark .auth-card h2 {
+.auth-wrap.theme-dark .auth-card h1 {
   color: #eef2ff;
 }
 
@@ -1364,10 +1325,6 @@ body {
   background: #121729;
   color: #f0f3ff;
   border-color: #30374c;
-}
-
-.auth-wrap.theme-dark .switch-mode button {
-  color: #8ce6ff;
 }
 
 .auth-wrap.theme-dark .button-dark {

@@ -19,28 +19,34 @@ function savedSession() {
 
 export default function useSession() {
   const [session, setSession] = useState(savedSession);
-  const [message, setMessage] = useState('');
+  const [sessionFeedback, setSessionFeedback] = useState(null);
 
   useEffect(() => {
     writeLocal(STORAGE_KEY, session ? JSON.stringify(session) : null);
   }, [session]);
 
-  const signOut = useCallback((reason = '') => {
-    setMessage(reason);
+  useEffect(() => {
+    if (sessionFeedback?.type !== 'success') return;
+    const timeout = setTimeout(() => setSessionFeedback(null), 4500);
+    return () => clearTimeout(timeout);
+  }, [sessionFeedback]);
+
+  const signOut = useCallback((feedback = { type: 'success', message: 'You’ve signed out.' }) => {
+    setSessionFeedback(feedback);
     setSession(null);
   }, []);
 
   const handleUnauthorized = useCallback((error) => {
     if (error.status !== 401) return false;
-    signOut('Your session expired. Please sign in again.');
+    signOut({ type: 'error', message: 'Your session expired. Please sign in again.' });
     return true;
   }, [signOut]);
 
-  function startSession(value) {
+  function startSession(value, registering) {
     if (!isSession(value)) throw new Error('The server returned an invalid session. Please try again.');
-    setMessage('');
+    setSessionFeedback({ type: 'success', message: registering ? 'Your account is ready.' : 'You’re signed in.' });
     setSession(value);
   }
 
-  return { session, message, startSession, signOut, handleUnauthorized };
+  return { session, sessionFeedback, startSession, signOut, handleUnauthorized };
 }
