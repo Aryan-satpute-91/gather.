@@ -42,7 +42,7 @@ export default function DiscoverPage({ events, filters, changeFilter, resetFilte
           {/* The red and green channels bend the sampled photo inward along the pill's rim. */}
           <feImage href={categoryRefraction} x="0" y="0" width="1" height="1"
             preserveAspectRatio="none" result="lens"/>
-          <feDisplacementMap in="SourceGraphic" in2="lens" scale=".22" xChannelSelector="R" yChannelSelector="G"/>
+          <feDisplacementMap in="SourceGraphic" in2="lens" scale=".30" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
       </svg>
       <EventCarousel events={events.data} theme={theme}/>

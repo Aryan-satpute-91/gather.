@@ -415,7 +415,7 @@
     var(--badge-tint);
   box-shadow: 0 3px 10px #090e172e;
   backdrop-filter: blur(2px) saturate(140%);
-  backdrop-filter: url("#category-glass-refraction") blur(1.5px) saturate(140%);
+  backdrop-filter: url("#category-glass-refraction") blur(.9px) saturate(140%);
 }
 .manual-events .cover-mark {
   padding: 2px 7px;
