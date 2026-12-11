@@ -38,6 +38,9 @@ class EventService:
         self.events = events
         self.bookings = bookings
 
+    def get(self, event_id: str) -> dict:
+        return dict(require_event(self.events, event_id))
+
     def search(
         self, *, q=None, name=None, venue=None, category=None,
         from_date=None, to_date=None, min_price=None, max_price=None,

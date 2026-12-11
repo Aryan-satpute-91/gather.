@@ -28,7 +28,7 @@ function BookingRow({ booking, onCancel, busy }) {
         </div>
         <div className="booking-bottom">
           <span>Total <strong>{formatPrice(booking.totalPrice)}</strong></span>
-          {confirmed && !hasStarted(booking.startsAt) && (
+          {onCancel && confirmed && !hasStarted(booking.startsAt) && (
             <button className="text-button danger-text" onClick={() => onCancel(booking.id)} disabled={busy}>
               Cancel booking
             </button>
@@ -39,10 +39,11 @@ function BookingRow({ booking, onCancel, busy }) {
   );
 }
 
-export default function BookingsPage({ bookings, onCancel, busy }) {
+export default function BookingsPage({ bookings, onCancel, busy, readOnly }) {
   return (
     <section className="page-section">
       <PageTitle eyebrow="YOUR PLANS" title="My bookings." description="Everything you’re looking forward to, all in one place."/>
+      {readOnly && <p className="demo-mode-notice">Demo mode · Read-only preview</p>}
       <ResourceStatus resource={bookings} label="bookings"/>
       <div className="booking-list">
         {bookings.data.map((booking) => <BookingRow key={booking.id} booking={booking} busy={busy} onCancel={onCancel}/>)}

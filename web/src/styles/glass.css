@@ -72,7 +72,7 @@
 
 .button { border-radius: var(--radius-pill); min-height: 44px; font-size: var(--text-meta); }
 :is(.text-button, .toast button) { border-radius: var(--radius-compact); }
-.button-icon, .topbar .icon-button, .manual-events .quantity button, .reel-controls .button-icon {
+.button-icon, .topbar .icon-button, .reel-controls .button-icon {
   display: inline-grid;
   place-items: center;
   width: 44px;
@@ -124,7 +124,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(button, .button, .quantity button, .reel-controls button),
+  :is(button, .button),
   :is(button, .button):not(:disabled):is(:hover, :active) {
     translate: none;
     scale: none;

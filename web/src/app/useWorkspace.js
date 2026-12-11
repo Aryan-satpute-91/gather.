@@ -21,12 +21,28 @@ export default function useWorkspace(token, page, onUnauthorized) {
     adminEvents.reload();
   }
 
-  function book(eventId, tickets) {
-    return run(async () => {
-      await bookingApi.book(token, eventId, tickets);
+  async function book(eventId, tickets) {
+    try {
+      const booking = await bookingApi.book(token, eventId, tickets);
       refreshEvents();
       bookings.reload();
-    }, 'You’re all set. Your booking is confirmed.');
+      return booking;
+    } catch (error) {
+      onUnauthorized(error);
+      if (error.status === 404) refreshEvents();
+      throw error;
+    }
+  }
+
+  async function refreshBookingEvent(eventId) {
+    try {
+      return await eventApi.get(token, eventId);
+    } catch (error) {
+      onUnauthorized(error);
+      throw error;
+    } finally {
+      refreshEvents();
+    }
   }
 
   function cancelBooking(bookingId) {
@@ -62,6 +78,6 @@ export default function useWorkspace(token, page, onUnauthorized) {
     events, adminEvents, bookings, filters, busy, feedback, clearFeedback,
     changeFilter: (key, value) => setFilters((current) => ({ ...current, [key]: value })),
     resetFilters: () => setFilters(EMPTY_FILTERS),
-    book, cancelBooking, saveEvent, deleteEvent, addSeats,
+    book, refreshBookingEvent, cancelBooking, saveEvent, deleteEvent, addSeats,
   };
 }

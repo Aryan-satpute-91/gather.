@@ -70,6 +70,7 @@ npm run dev --workspace web
 | `SEED_DEMO_EVENTS` | `true` adds the sample catalog at startup. `false` skips it. |
 | `WEB_ORIGIN` | Comma-separated list of allowed browser origins for cross-origin API requests. |
 | `VITE_API_URL` | Public API base URL, set when building the frontend. Default `/api`. |
+| `VITE_DEMO_MODE` | Set to `true` before starting or building the frontend to preview the signed-in app in read-only mode. Sign in with an existing account. Default `false`. |
 | `API_PROXY_TARGET` | Backend address used by the Vite development proxy. Default `http://127.0.0.1:4000`. |
 | `VITE_SUPPORT_EMAIL`, `VITE_SUPPORT_PHONE` | Optional public contact details for the footer. Set real contact details before building or restart Vite after editing `.env`. |
 
@@ -100,6 +101,7 @@ All event and booking endpoints require `Authorization: Bearer <token>`. Admin-o
 | `POST` | `/api/auth/login` | Public | Sign in and return a session |
 | `GET` | `/api/events` | Signed in | List upcoming events |
 | `GET` | `/api/events/search` | Signed in | Filter with `q`, `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` |
+| `GET` | `/api/events/:id` | Signed in | Read current event details and available seats, including when an event has started |
 | `POST` | `/api/events` | Admin | Create an event |
 | `PUT` | `/api/events/:id` | Admin | Update event details |
 | `DELETE` | `/api/events/:id` | Admin | Delete an event without booking history |

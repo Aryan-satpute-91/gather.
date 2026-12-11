@@ -438,18 +438,7 @@
 .manual-events .seats.low { color: var(--text-danger); }
 .manual-events .event-bottom { margin-top: auto; border-color: var(--catalog-line); }
 .manual-events .event-bottom strong { color: var(--text-default); font-size: var(--text-body); }
-.manual-events .event-actions { flex-wrap: wrap; align-items: stretch; gap: 9px; }
-.manual-events .event-actions .button { min-height: 48px; min-width: 115px; }
-.manual-events .quantity { border-color: var(--catalog-line); }
-.manual-events .quantity {
-  display: grid;
-  grid-template-columns: 44px minmax(3ch, auto) 44px;
-  min-width: 0;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-pill);
-}
-.manual-events .quantity span { text-align: center; font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
+.manual-events .event-actions .button { min-height: 48px; }
 .theme-dark .manual-events .button-accent:disabled { background: #252e40; color: var(--catalog-muted); }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -543,16 +532,6 @@
 
 .discover-shell.theme-dark .event-venue { margin-bottom: 4px; }
 .discover-shell.theme-dark .event-code { margin: 0 0 15px; color: var(--text-muted); font-size: var(--text-label); }
-.discover-shell.theme-dark .event-actions { gap: clamp(12px, 1.2vw, 16px); }
-.discover-shell.theme-dark .quantity button:disabled {
-  background: transparent;
-  border-color: var(--catalog-line);
-  color: var(--text-muted);
-  opacity: .6;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-.discover-shell.theme-dark .quantity button:disabled::before { content: none; }
 .discover-shell.theme-dark .event-actions .button-accent:not(:disabled),
 .discover-shell.theme-dark .reel-browse.button-accent { color: var(--text-default); }
 

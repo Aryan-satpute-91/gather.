@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import AppHeader from '../components/AppHeader.jsx';
 import { FeedbackToast } from '../components/Feedback.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
+import { DEMO_MODE } from '../config/env.js';
 import ManagePage from '../features/admin/ManagePage.jsx';
 import BookingsPage from '../features/bookings/BookingsPage.jsx';
 import DiscoverPage from '../features/events/DiscoverPage.jsx';
@@ -33,13 +34,14 @@ export default function Workspace({ session, page, hash, theme, toggleTheme, onU
             filters={workspace.filters}
             changeFilter={workspace.changeFilter}
             resetFilters={workspace.resetFilters}
-            busy={workspace.busy}
-            onBook={workspace.book}
+            book={workspace.book}
+            refreshBookingEvent={workspace.refreshBookingEvent}
             theme={theme}
           />
         )}
         {page === 'bookings' && (
-          <BookingsPage bookings={workspace.bookings} busy={workspace.busy} onCancel={workspace.cancelBooking}/>
+          <BookingsPage bookings={workspace.bookings} busy={workspace.busy}
+            onCancel={DEMO_MODE ? undefined : workspace.cancelBooking} readOnly={DEMO_MODE}/>
         )}
         {page === 'manage' && adminActions && (
           <ManagePage
@@ -47,6 +49,7 @@ export default function Workspace({ session, page, hash, theme, toggleTheme, onU
             onCancelEdit={() => setEditing(null)}
             onSave={workspace.saveEvent}
             busy={workspace.busy}
+            readOnly={DEMO_MODE}
             {...{ editing, adminActions }}
           />
         )}

@@ -104,6 +104,23 @@ def test_booking_snapshots_price_and_decrements_inventory(client):
     assert history[0]["totalPrice"] == 50
 
 
+def test_event_details_report_current_seats_even_after_the_event_starts(client):
+    admin = register(client, "host@example.com")
+    guest = register(client)
+    event = create_event(client, admin)
+    detail = f"/api/events/{event['id']}"
+
+    assert client.get(detail).status_code == 401
+    booked = client.post(f"{detail}/book", headers=headers(guest), json={"tickets": 3})
+    assert booked.status_code == 201
+    assert client.get(detail, headers=headers(guest)).json()["data"]["seats"] == 1
+
+    updated = client.put(detail, headers=headers(admin), json={"startsAt": future(hours=-1)})
+    assert updated.status_code == 200
+    assert client.get(detail, headers=headers(guest)).json()["data"] == updated.json()["data"]
+    assert client.get("/api/events/missing", headers=headers(guest)).status_code == 404
+
+
 @pytest.mark.parametrize("tickets,expected_status", [(0, 400), (-1, 400), (1.5, 400), ("2", 400), (5, 409)])
 def test_invalid_ticket_count_does_not_change_inventory(client, tickets, expected_status):
     admin = register(client, "host@example.com")

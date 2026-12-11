@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Icon from '../../components/Icon.jsx';
 import { formatDate, formatPrice, hasStarted } from '../../shared/format.js';
 import { eventPhoto } from './eventPhotography.js';
@@ -21,12 +21,10 @@ function EventCover({ event, index, compactMetadata }) {
   );
 }
 
-export default function EventCard({ event, index, onBook, busy, compactMetadata = false }) {
-  const [quantity, setQuantity] = useState(1);
+export default function EventCard({ event, index, onBook, demoMode, compactMetadata = false }) {
   const started = hasStarted(event.startsAt);
-  const max = Math.max(1, event.seats);
-  const tickets = Math.min(max, quantity);
-  const unavailable = busy || event.seats < 1 || started;
+  const soldOut = event.seats < 1;
+  const unavailable = started || soldOut || demoMode;
 
   return (
     <article className="event-card" id={`event-${event.id}`} tabIndex={-1}>
@@ -43,13 +41,10 @@ export default function EventCard({ event, index, onBook, busy, compactMetadata 
           </span>
         </div>
         <div className="event-actions">
-          <div className="quantity">
-            <button className="button-icon" type="button" aria-label="Remove one ticket" disabled={unavailable || tickets <= 1} onClick={() => setQuantity(tickets - 1)}>−</button>
-            <span aria-live="polite" aria-atomic="true">{tickets}</span>
-            <button className="button-icon" type="button" aria-label="Add one ticket" disabled={unavailable || tickets >= max} onClick={() => setQuantity(tickets + 1)}>+</button>
-          </div>
-          <button className="button button-accent" disabled={unavailable} onClick={() => onBook(event.id, tickets)}>
-            {started ? 'Started' : event.seats < 1 ? 'Sold out' : 'Book tickets'}<Icon name="arrow" size={15}/>
+          <button className="button button-accent" type="button" aria-haspopup="dialog" disabled={unavailable}
+            onClick={(click) => onBook(click.currentTarget)}>
+            {started ? 'Event started' : soldOut ? 'Sold out' : demoMode ? 'Demo mode' : 'Book tickets'}
+            {!unavailable && <Icon name="arrow" size={15}/>}
           </button>
         </div>
       </div>

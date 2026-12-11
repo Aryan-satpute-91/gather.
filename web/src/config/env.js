@@ -1,6 +1,7 @@
 const configuredUrl = import.meta.env.VITE_API_URL?.trim();
 
 export const API_BASE_URL = (configuredUrl || '/api').replace(/\/+$/, '');
+export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 
 const email = import.meta.env.VITE_SUPPORT_EMAIL?.trim() ?? '';
 const phone = import.meta.env.VITE_SUPPORT_PHONE?.trim() ?? '';

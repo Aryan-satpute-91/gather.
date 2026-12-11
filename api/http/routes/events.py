@@ -32,6 +32,11 @@ def search_events(
     return {"data": [dict(row) for row in rows]}
 
 
+@router.get("/{event_id}", response_model=Envelope[EventResponse])
+def get_event(event_id: str, _user: CurrentUser, events: Events):
+    return {"data": events.get(event_id)}
+
+
 @router.post("", status_code=201, response_model=Envelope[EventResponse])
 def create_event(body: EventCreate, _admin: AdminUser, events: Events):
     return {"data": events.create(body.model_dump())}

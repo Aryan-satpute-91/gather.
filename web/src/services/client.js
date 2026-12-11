@@ -1,4 +1,4 @@
-import { API_BASE_URL } from '../config/env.js';
+import { API_BASE_URL, DEMO_MODE } from '../config/env.js';
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -15,6 +15,10 @@ export function errorMessage(error) {
 }
 
 export async function request(path, { method = 'GET', token, body, signal } = {}) {
+  if (DEMO_MODE && method !== 'GET' && path !== '/auth/login') {
+    throw new ApiError('Demo mode is read-only.', 403);
+  }
+
   const controller = new AbortController();
   const cancel = () => controller.abort();
   if (signal?.aborted) cancel();
