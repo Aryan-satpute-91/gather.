@@ -4,25 +4,42 @@ import reelArt from './assets/event-reel.jpg';
 const wrap = (value, length) => ((value % length) + length) % length;
 // Each panel in the artwork sheet is 384 × 512 pixels.
 const POSTER_RATIO = 3 / 4;
+const ARC_SAMPLES_PER_CARD = 16;
+
+function arcHeight(x, { centerHeight, halfWidth, radius }) {
+  const distance = Math.min(Math.abs(x), halfWidth);
+  const rise = distance ** 2 / (radius + Math.sqrt(radius ** 2 - distance ** 2));
+  return centerHeight + 2 * rise;
+}
 
 function measureReel(stage) {
   const height = stage.clientHeight;
   const width = Math.min(stage.clientWidth, height * 7.5);
   const gap = Math.min(14, Math.max(6, width * 0.008));
-  const outerWidth = height * 0.94 * POSTER_RATIO;
-  const centerWidth = Math.min(outerWidth * 0.55, 66 + width * 0.05);
-  const pitch = centerWidth + gap;
-  const bend = Math.max(0.95, width / (6 * pitch));
-  return { width, height, gap, centerWidth, pitch, bend, spread: outerWidth - centerWidth };
+  const outerHeight = height * 0.94;
+  const centerHeight = Math.min(outerHeight * 0.55, (66 + width * 0.05) / POSTER_RATIO);
+  const halfWidth = width / 2;
+  const rise = Math.min(halfWidth * 0.65, (outerHeight - centerHeight) / 2);
+  const radius = rise > 0 ? (halfWidth ** 2 + rise ** 2) / (2 * rise) : Infinity;
+  const arc = { centerHeight, halfWidth, radius };
+
+  // Sample the spacing once per resize. A taller part of the arc gets a
+  // wider lane so its cards still fill the available space.
+  const samples = [0];
+  let x = 0;
+  while (x <= halfWidth) {
+    const step = (arcHeight(x, arc) * POSTER_RATIO + gap) / ARC_SAMPLES_PER_CARD;
+    x += (arcHeight(x + step / 2, arc) * POSTER_RATIO + gap) / ARC_SAMPLES_PER_CARD;
+    samples.push(x);
+  }
+  return { width, height, gap, pitch: centerHeight * POSTER_RATIO + gap, arc, samples };
 }
 
-function laneEdge(offset, { centerWidth, pitch, bend, spread }) {
-  const distance = offset / bend;
-  const depth = 1 - 1 / (1 + distance ** 2);
-  return {
-    x: pitch * offset + spread * (offset - bend * Math.atan(distance)),
-    height: (centerWidth + spread * depth) / POSTER_RATIO,
-  };
+function laneEdge(offset, { arc, samples }) {
+  const step = Math.abs(offset) * ARC_SAMPLES_PER_CARD;
+  const index = Math.min(Math.floor(step), samples.length - 2);
+  const x = samples[index] + (samples[index + 1] - samples[index]) * (step - index);
+  return { x: Math.sign(offset) * x, height: arcHeight(x, arc) };
 }
 
 function placeCards(cards, phase, layout) {
@@ -52,10 +69,13 @@ function placeCards(cards, phase, layout) {
     const heightSum = leftHeight + rightHeight;
     const tilt = (leftHeight - rightHeight) / heightSum;
     const verticalScale = 2 * leftHeight * rightHeight / (heightSum * cardHeight);
+    const edgeFade = Math.max(0, Math.min(1, (Math.abs(center) / layout.arc.halfWidth - 0.5) * 2));
+    const blur = Math.min(2.8, 1 + width / 850) * edgeFade ** 1.6;
 
     card.style.width = `${cardWidth}px`;
     card.style.height = `${cardHeight}px`;
     card.style.setProperty('--poster-radius', `${Math.min(24, cardWidth * 0.11)}px`);
+    card.style.setProperty('--poster-blur', `${blur.toFixed(2)}px`);
     card.style.transform = `translateX(${center}px) translate(-50%, -50%)
       matrix3d(1,0,0,${2 * tilt / cardWidth}, 0,${verticalScale},0,0, 0,0,1,0, ${cardWidth * tilt / 2},0,0,1)`;
   }
