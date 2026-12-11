@@ -317,8 +317,9 @@
 
 .manual-events .filter-panel {
   display: grid;
-  grid-template-columns: minmax(180px, 1.6fr) repeat(5, minmax(126px, 1fr));
-  gap: 8px 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 15rem) auto;
+  align-items: end;
+  gap: 12px;
   padding: 10px;
 }
 
@@ -436,14 +437,10 @@
 
 @media (max-width: 1020px) {
   .manual-events .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .manual-events .filter-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .manual-events .search-box { grid-column: 1 / -1; }
 }
 
 @media (max-width: 640px) {
   .manual-events .event-grid { grid-template-columns: minmax(0, 1fr); }
-  .manual-events .filter-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .manual-events .filter-category { grid-column: 1 / -1; }
 }
 
 .discover-shell .footer { margin-top: 0; padding-inline: 8px; }
@@ -458,16 +455,6 @@
 .discover-shell .resource-status { color: var(--text-muted); }
 .discover-shell .resource-error { color: var(--text-danger); }
 .discover-shell .toast-success { color: var(--text-on-dark); }
-
-/* The dark catalog keeps criteria grouped and booking cards quiet. */
-.discover-shell.theme-dark .filter-panel-grouped {
-  grid-template-columns: minmax(0, 1fr) minmax(10rem, 15rem) auto;
-  align-items: end;
-  gap: 12px;
-}
-
-.filter-panel-grouped .search-box,
-.filter-panel-grouped .filter-category { grid-column: auto; }
 
 .filter-panel-grouped .filter-clear {
   align-self: end;
@@ -509,7 +496,21 @@
   color: var(--text-muted);
   pointer-events: none;
 }
-.discover-shell.theme-dark .manual-events .filter-price-input input { padding-inline-start: 25px; }
+.discover-shell .manual-events .filter-price-input input { padding-inline-start: 25px; }
+
+.discover-shell.theme-light .topbar .nav-item[aria-current="page"] {
+  font-weight: 750;
+  text-decoration: underline 2px;
+  text-underline-offset: .3em;
+}
+
+.discover-shell.theme-light :is(.event-cover, .avatar, .theme-icon, .empty-state h3) { color: var(--text-default); }
+.discover-shell.theme-light .empty-state p { color: var(--text-muted); }
+.discover-shell.theme-light .toast-error { color: var(--text-danger); }
+.discover-shell.theme-light :is(.footer .brand-mark, .toast) { border-radius: var(--radius-compact); }
+.discover-shell.theme-light :is(.avatar, .empty-icon) { border-radius: var(--radius-pill); }
+.discover-shell.theme-light .filter-ranges { max-inline-size: 44rem; }
+.discover-shell.theme-light .filter-field > span:first-child { font-size: var(--text-meta); }
 
 .discover-shell.theme-dark .event-venue { margin-bottom: 4px; }
 .discover-shell.theme-dark .event-code { margin: 0 0 15px; color: var(--text-muted); font-size: var(--text-label); }
@@ -535,9 +536,7 @@
 .discover-shell.theme-dark .toast-success { color: var(--text-success); }
 
 @media (max-width: 640px) {
-  .discover-shell.theme-dark .filter-panel-grouped {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
+  .manual-events .filter-panel { grid-template-columns: minmax(0, 1fr) auto; }
   .filter-panel-grouped .search-box { grid-column: 1 / -1; }
   .filter-ranges { grid-template-columns: minmax(0, 1fr); }
 }

@@ -17,7 +17,7 @@ export default function DiscoverPage({ events, filters, changeFilter, resetFilte
             {count} {count === 1 ? 'event' : 'events'}
           </span>
         </div>
-        <EventFilters filters={filters} onChange={changeFilter} onReset={resetFilters} grouped={dark}/>
+        <EventFilters filters={filters} onChange={changeFilter} onReset={resetFilters}/>
         <ResourceStatus resource={events} label="events"/>
         {count > 0 && (
           <div className="event-grid">
