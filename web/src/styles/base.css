@@ -26,7 +26,6 @@
 :root {
   font-family: "DM Sans",sans-serif;
   color: #142f2b;
-  background: #f6f5f0;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -41,6 +40,7 @@
 body {
   margin: 0;
   min-width: 0;
+  min-height: 100svh;
 }
 
 button,
@@ -64,10 +64,15 @@ a {
 }
 
 .app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   max-width: 1440px;
   margin: auto;
   padding: 0 6.1%;
 }
+
+.app-shell > main { flex: 1; min-width: 0; }
 
 .topbar {
   height: 88px;
@@ -449,10 +454,6 @@ a {
   font-size: 11px;
   padding: 11px 15px;
   transition: background .16s,transform .16s;
-}
-
-.button:not(:disabled):hover {
-  transform: translateY(-1px);
 }
 
 .button-dark {
@@ -1118,6 +1119,7 @@ a {
   --ink: #17231d;
   --muted: #758078;
   --line: #dce1d7;
+  background: var(--surface);
   transition: background-color .65s ease,color .65s ease;
 }
 

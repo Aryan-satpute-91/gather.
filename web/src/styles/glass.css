@@ -43,27 +43,45 @@
   background: var(--glass-surface);
   box-shadow: var(--glass-shadow);
   backdrop-filter: blur(9px) saturate(130%);
+  transition: translate .22s ease, scale .22s ease, box-shadow .22s ease, filter .22s ease;
 }
 
 .reel-controls button { border-color: var(--glass-edge); opacity: 1; }
+.button { border-radius: 10px; min-height: 44px; font-size: 12px; }
 :is(.text-button, .quantity button, .toast button) { border-radius: 7px; }
 .reel-browse span, .theme-dark .reel-browse span { color: var(--reel-ink); }
 .button.button-dark, .auth-wrap.theme-dark .button-dark { background: var(--glass-primary); color: #fff; }
 .button.button-accent:not(:disabled) { background: var(--glass-accent); color: #213321; }
 .button.button-accent:disabled { box-shadow: none; backdrop-filter: none; }
 
+:is(button, .button, .nav-item):focus-visible { outline: 2px solid #7ab3bd; outline-offset: 3px; }
+:is(button, .button):not(:disabled):active { translate: 0 1px; scale: .97; }
+
+.theme-dark :is(.form-grid, .auth-form) label { color: #b7c6dc; }
+.theme-dark :is(.form-grid, .auth-form) :is(input, select) { color-scheme: dark; border-color: #8498bc59; }
+
 @media (hover: hover) {
   :is(button, .button):not(:disabled):hover, .reel-browse:hover span {
     box-shadow: var(--glass-hover);
   }
+  :is(button, .button):not(:disabled):hover:not(:active) { translate: 0 -2px; filter: brightness(1.045); }
 }
 
 @media (max-width: 800px) {
-  .topbar .main-nav[data-open=true],
-  .app-shell.theme-dark .topbar .main-nav[data-open=true] {
+  .topbar #main-navigation,
+  .app-shell.theme-dark .topbar #main-navigation {
     background: var(--glass-surface);
     border-color: var(--glass-edge);
     backdrop-filter: blur(16px) saturate(145%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(button, .button, .quantity button, .card-admin button, .reel-controls button),
+  :is(button, .button):not(:disabled):is(:hover, :active) {
+    translate: none;
+    scale: none;
+    transition: none;
   }
 }
 
@@ -71,8 +89,8 @@
   :is(.topbar, .reel-controls, .filter-panel, button, .button, .reel-browse span),
   .discover-shell .topbar,
   .discover-shell .manual-events .filter-panel,
-  .topbar .main-nav[data-open=true],
-  .app-shell.theme-dark .topbar .main-nav[data-open=true] {
+  .topbar #main-navigation,
+  .app-shell.theme-dark .topbar #main-navigation {
     background-color: var(--glass-base);
     backdrop-filter: none;
   }

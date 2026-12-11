@@ -13,7 +13,8 @@
   z-index: 4;
   top: 10px;
   inset-inline: clamp(25px, 4vw, 72px);
-  height: 66px;
+  height: var(--header-height);
+  margin-block-start: 0;
   border: 0;
 }
 
@@ -410,12 +411,23 @@
 .manual-events :is(.event-date svg, .event-venue svg, .seats.low, .card-admin button:last-child) { color: var(--catalog-icon); }
 .manual-events .event-bottom { margin-top: auto; border-color: var(--catalog-line); }
 .manual-events .event-bottom strong { color: var(--catalog-ink); }
-.manual-events .event-actions { flex-wrap: wrap; }
-.manual-events .event-actions .button { min-height: 44px; min-width: 115px; }
+.manual-events .event-actions { flex-wrap: wrap; align-items: stretch; gap: 9px; }
+.manual-events .event-actions .button { min-height: 48px; min-width: 115px; }
 .manual-events .quantity, .manual-events .card-admin { border-color: var(--catalog-line); }
-.manual-events .quantity button { width: 33px; height: 42px; }
-.manual-events .card-admin { flex-wrap: wrap; }
+.manual-events .quantity {
+  display: grid;
+  grid-template-columns: 39px minmax(3ch, auto) 39px;
+  min-width: 0;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+}
+.manual-events .quantity button { width: 39px; height: 40px; padding: 0; }
+.manual-events .quantity span { text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.manual-events .card-admin { flex-wrap: wrap; align-items: end; }
+.manual-events .card-admin button { min-height: 34px; padding: 5px 8px; }
 .manual-events .card-admin input { border-color: var(--catalog-line); background: transparent; color: var(--catalog-ink); }
+.manual-events .card-admin input { min-height: 34px; border-radius: 7px; }
 .theme-dark .manual-events .button-accent:disabled { background: #252e40; color: var(--catalog-muted); }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -448,7 +460,7 @@
 
 @media (max-width: 640px) {
   .discover-shell { padding-top: 6px; }
-  .discover-shell .topbar { top: 6px; inset-inline: 20px; height: 59px; }
+  .discover-shell .topbar { top: 6px; inset-inline: 20px; }
   .discovery-reel {
     min-height: calc(100svh - 12px);
     margin: 0 6px 6px;
@@ -477,7 +489,6 @@
 }
 
 @media (min-width: 641px) and (max-height: 480px) {
-  .discover-shell .topbar { height: 52px; }
   .discovery-reel { padding-top: 62px; }
   .reel-intro h1 br { display: none; }
   .reel-intro h1 { margin: 4px 0 6px; }
