@@ -141,9 +141,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background-image: var(--art);
-  background-size: 400% 200%;
-  background-position: var(--tile-x) var(--tile-y);
+  background: var(--glass-base) var(--event-photo) center / cover no-repeat;
   transition: filter .65s ease, box-shadow .65s ease;
 }
 
@@ -371,8 +369,18 @@
 
 .manual-events .event-card:hover { transform: none; box-shadow: var(--catalog-raised-shadow); }
 .manual-events .event-card:target { outline: 2px solid #d87b57; outline-offset: 3px; }
-.manual-events .event-cover { height: clamp(146px, 41cqi, 280px); box-shadow: inset 0 -1px var(--catalog-line); }
-.manual-events .cover-glyph { font-size: clamp(96px, 28cqi, 178px); }
+.manual-events .event-cover {
+  height: clamp(146px, 52cqi, 300px);
+  background: var(--glass-base);
+  box-shadow: inset 0 -1px var(--catalog-line);
+}
+.event-cover-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .manual-events .category-pill, .manual-events .cover-caption {
   padding: 4px 7px;
   border-radius: var(--radius-pill);
@@ -383,16 +391,13 @@
 }
 .manual-events .cover-caption { background: none; padding: 0; }
 .manual-events .cover-caption span { padding: 2px 6px; border-radius: var(--radius-compact); background: var(--catalog-surface); }
-.manual-events .cover-mark, .manual-events .cover-mark span { color: var(--text-default); font-size: var(--text-body); }
-.theme-dark .manual-events .event-cover {
-  background: linear-gradient(145deg, #ffffff14, transparent 70%), var(--catalog-cover);
-  color: var(--text-default);
+.manual-events .cover-mark {
+  padding: 1px 6px;
+  border-radius: var(--radius-compact);
+  background: var(--catalog-surface);
+  font-size: var(--text-body);
 }
-.theme-dark .manual-events .cover-plum { --catalog-cover: #382d48; }
-.theme-dark .manual-events .cover-amber { --catalog-cover: #423623; }
-.theme-dark .manual-events .cover-green { --catalog-cover: #263d36; }
-.theme-dark .manual-events .cover-blue { --catalog-cover: #253751; }
-.theme-dark .manual-events .cover-rose { --catalog-cover: #473031; }
+.manual-events .cover-mark, .manual-events .cover-mark span { color: var(--text-default); }
 
 .manual-events .event-content {
   display: flex;
@@ -504,7 +509,7 @@
   text-underline-offset: .3em;
 }
 
-.discover-shell.theme-light :is(.event-cover, .avatar, .theme-icon, .empty-state h3) { color: var(--text-default); }
+.discover-shell.theme-light :is(.avatar, .theme-icon, .empty-state h3) { color: var(--text-default); }
 .discover-shell.theme-light .empty-state p { color: var(--text-muted); }
 .discover-shell.theme-light .toast-error { color: var(--text-danger); }
 .discover-shell.theme-light :is(.footer .brand-mark, .toast) { border-radius: var(--radius-compact); }

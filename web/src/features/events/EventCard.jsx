@@ -1,24 +1,16 @@
 import React, { useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { formatDate, formatPrice, hasStarted } from '../../shared/format.js';
-
-const COVERS = [
-  { color: 'plum', glyph: '✳' },
-  { color: 'amber', glyph: '◉' },
-  { color: 'green', glyph: '✦' },
-  { color: 'blue', glyph: '〰' },
-  { color: 'rose', glyph: '✷' },
-];
+import { eventPhoto } from './eventPhotography.js';
 
 function EventCover({ event, index, compactMetadata }) {
-  const { color, glyph } = COVERS[index % COVERS.length];
   return (
-    <div className={`event-cover cover-${color}`}>
+    <div className="event-cover">
+      <img className="event-cover-photo" src={eventPhoto(event)} alt="" loading="lazy" decoding="async"/>
       <div className="cover-top">
         <span className="category-pill">{event.category.toUpperCase()}</span>
         <span className="cover-mark">G<span>.</span></span>
       </div>
-      <div className="cover-glyph" aria-hidden="true">{glyph}</div>
       {!compactMetadata && (
         <div className="cover-caption">
           <span>GATHERING NO. {String(index + 1).padStart(2, '0')}</span>

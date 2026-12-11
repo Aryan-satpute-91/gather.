@@ -1,5 +1,5 @@
 export const wrap = (value, length) => ((value % length) + length) % length;
-// Each panel in the artwork sheet is 384 × 512 pixels.
+// The reel crops photos to a portrait format.
 const POSTER_RATIO = 3 / 4;
 const ARC_SAMPLES_PER_CARD = 16;
 

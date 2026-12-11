@@ -273,31 +273,6 @@ a {
   padding: 14px 16px;
 }
 
-.cover-plum {
-  background: #e8d9dc;
-  color: #603a50;
-}
-
-.cover-amber {
-  background: #e9dfc1;
-  color: #715822;
-}
-
-.cover-green {
-  background: #dce7cf;
-  color: #42613e;
-}
-
-.cover-blue {
-  background: #d6e1e4;
-  color: #395766;
-}
-
-.cover-rose {
-  background: #ecd6c9;
-  color: #754d42;
-}
-
 .cover-top,
 .cover-caption {
   position: relative;
@@ -322,15 +297,6 @@ a {
 
 .cover-mark span {
   color: #df7453;
-}
-
-.cover-glyph {
-  position: absolute;
-  left: 50%;
-  top: 43%;
-  transform: translate(-50%,-50%);
-  font: 120px Georgia,serif;
-  opacity: .17;
 }
 
 .cover-caption {
