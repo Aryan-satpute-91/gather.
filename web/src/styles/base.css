@@ -2,7 +2,7 @@
 
 .resource-status {
   margin: 0 0 16px;
-  color: var(--glass-muted, var(--muted));
+  color: var(--catalog-muted, var(--muted));
   font-size: 13px;
 }
 

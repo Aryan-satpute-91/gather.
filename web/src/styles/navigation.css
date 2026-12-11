@@ -60,8 +60,8 @@ body, #root { min-inline-size: 0; }
 
 .filter-field { display: grid; min-width: 0; gap: 2px; }
 .search-box .filter-field { flex: 1; }
-.manual-events .filter-field > span { color: var(--glass-muted); font-size: 10px; font-weight: 700; }
-.manual-events .filter-field input { min-height: 24px; border-bottom: 1px solid var(--glass-line); }
+.manual-events .filter-field > span { color: var(--catalog-muted); font-size: 10px; font-weight: 700; }
+.manual-events .filter-field input { min-height: 24px; border-bottom: 1px solid var(--catalog-line); }
 .manual-events .search-box .filter-field input { width: 100%; }
 .seat-control { display: grid; min-width: 0; gap: 3px; align-self: end; font-size: 10px; }
 .manage-actions { flex-wrap: wrap; align-items: end; }

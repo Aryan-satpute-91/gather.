@@ -1,0 +1,79 @@
+/* Glass is reserved for the navigation, filter and control surfaces. */
+:root {
+  --glass-base: #f5f8ef;
+  --glass-surface: linear-gradient(145deg, #fffc, #edf4e381);
+  --glass-edge: #7d917554;
+  --glass-shadow: inset 0 1px #fff9, 0 5px 18px #233d221a;
+  --glass-hover: inset 0 1px #fff, 0 7px 21px #203c2830;
+  --glass-primary: linear-gradient(140deg, #264a40e0, #18322df2);
+  --glass-accent: linear-gradient(140deg, #eaffbfe0, #c8e75ae8);
+}
+
+:root[data-theme=dark], .theme-dark {
+  --glass-base: #171f34;
+  --glass-surface: linear-gradient(145deg, #384666a8, #111a2caa);
+  --glass-edge: #c9d9ff47;
+  --glass-shadow: inset 0 1px #e2eaff29, 0 5px 18px #0004;
+  --glass-hover: inset 0 1px #e2eaff69, 0 7px 21px #0006;
+  --glass-primary: linear-gradient(140deg, #3a5976ed, #1c2c44ef);
+  --glass-accent: linear-gradient(140deg, #edffbbea, #b5da56e8);
+}
+
+.topbar,
+.discover-shell .topbar,
+.discover-shell .manual-events .filter-panel,
+.reel-controls {
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(16px) saturate(145%);
+}
+
+.topbar { padding-inline: clamp(9px, 1.25vw, 18px); }
+.discover-shell .manual-events .filter-panel { color: var(--catalog-ink); }
+.reel-controls { border-radius: 999px; }
+
+:is(button, .button),
+.quantity button,
+.card-admin button,
+.reel-controls button,
+.reel-browse span {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(9px) saturate(130%);
+}
+
+.reel-controls button { border-color: var(--glass-edge); opacity: 1; }
+:is(.text-button, .quantity button, .toast button) { border-radius: 7px; }
+.reel-browse span, .theme-dark .reel-browse span { color: var(--reel-ink); }
+.button.button-dark, .auth-wrap.theme-dark .button-dark { background: var(--glass-primary); color: #fff; }
+.button.button-accent:not(:disabled) { background: var(--glass-accent); color: #213321; }
+.button.button-accent:disabled { box-shadow: none; backdrop-filter: none; }
+
+@media (hover: hover) {
+  :is(button, .button):not(:disabled):hover, .reel-browse:hover span {
+    box-shadow: var(--glass-hover);
+  }
+}
+
+@media (max-width: 800px) {
+  .topbar .main-nav[data-open=true],
+  .app-shell.theme-dark .topbar .main-nav[data-open=true] {
+    background: var(--glass-surface);
+    border-color: var(--glass-edge);
+    backdrop-filter: blur(16px) saturate(145%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :is(.topbar, .reel-controls, .filter-panel, button, .button, .reel-browse span),
+  .discover-shell .topbar,
+  .discover-shell .manual-events .filter-panel,
+  .topbar .main-nav[data-open=true],
+  .app-shell.theme-dark .topbar .main-nav[data-open=true] {
+    background-color: var(--glass-base);
+    backdrop-filter: none;
+  }
+}
