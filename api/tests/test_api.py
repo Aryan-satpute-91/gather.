@@ -78,6 +78,7 @@ def test_protected_admin_routes_and_duplicate_event_codes(client):
     admin = register(client, "host@example.com")
     guest = register(client)
     assert client.get("/api/events").status_code == 401
+    assert client.get("/api/events", headers={"Authorization": "Bearer malformed.token.value"}).status_code == 401
     assert client.post("/api/events", headers=headers(guest), json=event_payload()).status_code == 403
 
     create_event(client, admin)

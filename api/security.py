@@ -58,8 +58,10 @@ def decode_access_token(token: str, secret: str) -> dict:
         header, payload, signature = token.split(".")
         header_data = json.loads(_unb64url(header))
         claims = json.loads(_unb64url(payload))
-        if header_data.get("alg") != "HS256":
+        if not isinstance(header_data, dict) or header_data.get("alg") != "HS256":
             raise ValueError("unsupported algorithm")
+        if not isinstance(claims, dict):
+            raise ValueError("invalid claims")
         expected = hmac.new(secret.encode(), f"{header}.{payload}".encode("ascii"), hashlib.sha256).digest()
         if not hmac.compare_digest(expected, _unb64url(signature)):
             raise ValueError("invalid signature")
