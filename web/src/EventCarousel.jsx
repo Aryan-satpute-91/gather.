@@ -4,45 +4,60 @@ import reelArt from './assets/event-reel.jpg';
 const wrap = (value, length) => ((value % length) + length) % length;
 // Each panel in the artwork sheet is 384 × 512 pixels.
 const POSTER_RATIO = 3 / 4;
-const MAX_TILT = 0.15;
 
 function measureReel(stage) {
   const height = stage.clientHeight;
   const width = Math.min(stage.clientWidth, height * 7.5);
   const gap = Math.min(14, Math.max(6, width * 0.008));
-  const outerWidth = height * 0.92 * (1 - MAX_TILT) * POSTER_RATIO;
-  const centerWidth = Math.min(outerWidth * 0.66, 66 + width * 0.05);
-  return { width, height, gap, outerWidth, pitch: centerWidth + gap, spread: outerWidth - centerWidth };
+  const outerWidth = height * 0.94 * POSTER_RATIO;
+  const centerWidth = Math.min(outerWidth * 0.55, 66 + width * 0.05);
+  const pitch = centerWidth + gap;
+  const bend = Math.max(0.95, width / (6 * pitch));
+  return { width, height, gap, centerWidth, pitch, bend, spread: outerWidth - centerWidth };
 }
 
-function laneEdge(offset, pitch, spread) {
-  // Spacing increases toward the sides, then levels out at the height limit.
-  return pitch * offset + spread * (offset - 2 * Math.atan(offset / 2));
+function laneEdge(offset, { centerWidth, pitch, bend, spread }) {
+  const distance = offset / bend;
+  const depth = 1 - 1 / (1 + distance ** 2);
+  return {
+    x: pitch * offset + spread * (offset - bend * Math.atan(distance)),
+    height: (centerWidth + spread * depth) / POSTER_RATIO,
+  };
 }
 
-function placeCards(cards, phase, { width, height, gap, outerWidth, pitch, spread }) {
+function placeCards(cards, phase, layout) {
+  const { width, height, gap } = layout;
   const count = cards.length;
 
   for (let index = 0; index < count; index += 1) {
     const card = cards[index];
     const offset = wrap(index - phase + count / 2, count) - count / 2;
-    const left = laneEdge(offset - 0.5, pitch, spread) + gap / 2;
-    const right = laneEdge(offset + 0.5, pitch, spread) - gap / 2;
+    const leftEdge = laneEdge(offset - 0.5, layout);
+    const rightEdge = laneEdge(offset + 0.5, layout);
+    const left = leftEdge.x + gap / 2;
+    const right = rightEdge.x - gap / 2;
     const visible = left < width / 2 && right > -width / 2;
     card.style.visibility = visible ? 'visible' : 'hidden';
     if (!visible) continue;
 
-    // Scale both dimensions together while the projection keeps lane gaps fixed.
     const cardWidth = count === 1
       ? Math.min(width * 0.64, height * 0.68 * POSTER_RATIO)
-      : Math.min(outerWidth, right - left);
-    const tilt = -MAX_TILT * Math.tanh(offset / 2.7);
+      : right - left;
+    const cardHeight = cardWidth / POSTER_RATIO;
     const center = count === 1 ? 0 : (left + right) / 2;
+    // Adjacent faces share one edge height on either side of their gap.
+    // Project the flat poster onto those two heights without shifting its x edges.
+    const leftHeight = count === 1 ? cardHeight : leftEdge.height;
+    const rightHeight = count === 1 ? cardHeight : rightEdge.height;
+    const heightSum = leftHeight + rightHeight;
+    const tilt = (leftHeight - rightHeight) / heightSum;
+    const verticalScale = 2 * leftHeight * rightHeight / (heightSum * cardHeight);
+
     card.style.width = `${cardWidth}px`;
-    card.style.height = `${cardWidth / POSTER_RATIO}px`;
+    card.style.height = `${cardHeight}px`;
     card.style.setProperty('--poster-radius', `${Math.min(24, cardWidth * 0.11)}px`);
     card.style.transform = `translateX(${center}px) translate(-50%, -50%)
-      matrix3d(1,0,0,${2 * tilt / cardWidth}, 0,1,0,0, 0,0,1,0, ${cardWidth * tilt / 2},0,0,1)`;
+      matrix3d(1,0,0,${2 * tilt / cardWidth}, 0,${verticalScale},0,0, 0,0,1,0, ${cardWidth * tilt / 2},0,0,1)`;
   }
 }
 
