@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import Brand from '../../components/Brand.jsx';
 import concert from '../../assets/auth/live-concert.webp';
@@ -11,12 +11,32 @@ const TICKETS = [
   { photo: concert, venue: 'Greenhouse Hall', title: 'Live Concert', detail: 'Main Stage Pass' },
 ];
 
+const SHUFFLE_INTERVAL_MS = 2000;
+const nextTicket = (index) => (index + 1) % TICKETS.length;
+
 export default function AuthTicketStage({ registering, dark }) {
   const [front, setFront] = useState(dark ? 0 : 2);
   const [floating, setFloating] = useState(true);
+  const ticketRig = useRef(null);
+
+  useEffect(() => {
+    if (!floating) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hover = window.matchMedia('(hover: hover)');
+    // Leave a full interval after each manual shuffle.
+    const interval = window.setInterval(() => {
+      const rig = ticketRig.current;
+      if (reducedMotion.matches || document.hidden || !rig || rig.querySelector(':focus-visible')) return;
+      if (hover.matches && rig.matches(':hover')) return;
+      setFront(nextTicket);
+    }, SHUFFLE_INTERVAL_MS);
+
+    return () => window.clearInterval(interval);
+  }, [floating, front]);
 
   function shuffle() {
-    setFront((index) => (index + 1) % TICKETS.length);
+    setFront(nextTicket);
   }
 
   function tilt(event) {
@@ -38,7 +58,7 @@ export default function AuthTicketStage({ registering, dark }) {
         <div className="auth-stage-brand"><Brand size={13}/></div>
         <div className="auth-stage-controls" role="group" aria-label="Ticket preview controls">
           <button className="auth-float-toggle" type="button" aria-pressed={floating}
-            onClick={() => setFloating(true)}>Slow float</button>
+            onClick={() => setFloating(true)}>Auto shuffle</button>
           <button className="auth-float-toggle" type="button" aria-pressed={!floating}
             onClick={() => setFloating(false)}>Pause</button>
           <button type="button" onClick={shuffle}>Shuffle</button>
@@ -46,7 +66,7 @@ export default function AuthTicketStage({ registering, dark }) {
       </div>
       <div className="auth-ticket-scene"
         onPointerMove={tilt} onPointerLeave={resetTilt}>
-        <div className="auth-ticket-rig">
+        <div className="auth-ticket-rig" ref={ticketRig}>
           {TICKETS.map(({ photo, venue, title, detail }, index) => (
             <div className="auth-ticket-slot" key={title}
               data-position={(index - front + TICKETS.length) % TICKETS.length}>
@@ -54,8 +74,7 @@ export default function AuthTicketStage({ registering, dark }) {
                 <button className="auth-ticket" type="button" tabIndex={index === front ? undefined : -1}
                   aria-label={`Shuffle ticket preview. ${title}, ${detail}`}
                   onClick={(event) => {
-                    const next = (front + 1) % TICKETS.length;
-                    setFront(next);
+                    shuffle();
                     if (event.detail === 0) {
                       event.currentTarget.closest('.auth-ticket-rig').querySelector('[data-position="1"] button').focus();
                     }
