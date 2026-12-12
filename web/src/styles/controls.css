@@ -1,7 +1,16 @@
 .interactive-hover-button {
   --interactive-fill: #29292c;
+  --interactive-origin: 14px 50%;
+  --interactive-enter: translateX(30%);
+  --interactive-exit: translateX(50%);
   isolation: isolate;
   overflow: hidden;
+}
+
+.interactive-hover-button[data-direction="down"] {
+  --interactive-origin: 50% 8px;
+  --interactive-enter: translateY(-65%);
+  --interactive-exit: translateY(85%);
 }
 
 .theme-dark .interactive-hover-button { --interactive-fill: #ddff8b; }
@@ -28,7 +37,7 @@
     inset: 0;
     border-radius: inherit;
     background: var(--interactive-fill);
-    clip-path: circle(3px at 14px 50%);
+    clip-path: circle(3px at var(--interactive-origin));
     transition: clip-path .3s cubic-bezier(.2, .7, .3, 1);
     content: '';
     pointer-events: none;
@@ -39,16 +48,17 @@
     inset: 0;
     display: inline-flex;
     opacity: 0;
-    transform: translateX(30%);
+    transform: var(--interactive-enter);
     color: var(--text-on-primary);
     pointer-events: none;
   }
 
   .interactive-hover-label,
   .interactive-hover-reveal { transition: opacity .25s ease, transform .3s cubic-bezier(.2, .7, .3, 1); }
-  .interactive-hover-button:not(:disabled):is(:hover, :focus-visible)::after { clip-path: circle(150% at 14px 50%); }
-  .interactive-hover-button:not(:disabled):is(:hover, :focus-visible) .interactive-hover-label { opacity: 0; transform: translateX(50%); }
+  .interactive-hover-button:not(:disabled):is(:hover, :focus-visible)::after { clip-path: circle(150% at var(--interactive-origin)); }
+  .interactive-hover-button:not(:disabled):is(:hover, :focus-visible) .interactive-hover-label { opacity: 0; transform: var(--interactive-exit); }
   .interactive-hover-button:not(:disabled):is(:hover, :focus-visible) .interactive-hover-reveal { opacity: 1; transform: none; }
+  .interactive-hover-button[data-direction="down"]:not(:disabled):hover:not(:active) { translate: 0 2px; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: reduce) {

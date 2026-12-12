@@ -6,7 +6,7 @@ export default function InteractiveHoverButton({ as: Element = 'button', type = 
 
   return (
     <Element className={`button button-accent interactive-hover-button ${className}`}
-      type={Element === 'button' ? type : undefined} {...props}>
+      type={Element === 'button' ? type : undefined} data-direction={direction} {...props}>
       <span className="interactive-hover-label">
         {children}{direction === 'down' && <Arrow size={16} aria-hidden="true"/>}
       </span>
