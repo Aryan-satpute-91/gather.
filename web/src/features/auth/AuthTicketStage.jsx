@@ -49,7 +49,7 @@ function moveIntoPlace(ticket, start, end) {
   });
 }
 
-export default function AuthTicketStage({ registering, dark }) {
+export default function AuthTicketStage({ dark }) {
   const [front, setFront] = useState(dark ? 0 : 2);
   const [floating, setFloating] = useState(true);
   const ticketRig = useRef(null);
@@ -140,9 +140,7 @@ export default function AuthTicketStage({ registering, dark }) {
         </div>
       </div>
       <div className="auth-stage-footer">
-        <p className="auth-stage-headline">
-          {registering ? 'Your front row to the city.' : 'Step into live moments.'}
-        </p>
+        <p className="auth-stage-headline">Step into live moments.</p>
         {dark ? (
           <p className="auth-stage-hint">
             <span className="auth-stage-pointer-hint">Hover to tilt the stack. </span>

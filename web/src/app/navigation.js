@@ -40,7 +40,7 @@ export function usePageReveal(view) {
   }, [view]);
 }
 
-export function navigate(path, { replace = false } = {}) {
+export function navigate(path, { replace = false, preserveScroll = false } = {}) {
   const destination = new URL(path, window.location.href);
   const changed = destination.href !== window.location.href;
   if (changed) {
@@ -48,6 +48,7 @@ export function navigate(path, { replace = false } = {}) {
     else window.history.pushState(null, '', destination);
     window.dispatchEvent(new PopStateEvent('popstate'));
   }
+  if (preserveScroll) return;
   if (!destination.hash) window.scrollTo({ top: 0, behavior: 'instant' });
   else if (!changed) anchorTarget(destination.hash)?.scrollIntoView({ block: 'start' });
 }

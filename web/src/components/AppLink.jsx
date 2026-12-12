@@ -1,7 +1,7 @@
 import React from 'react';
 import { navigate } from '../app/navigation.js';
 
-export default function AppLink({ to, onClick, ...props }) {
+export default function AppLink({ to, onClick, preserveScroll = false, ...props }) {
   return (
     <a
       href={to}
@@ -11,7 +11,7 @@ export default function AppLink({ to, onClick, ...props }) {
         if (event.defaultPrevented || props.target || event.button !== 0 || event.metaKey ||
             event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        navigate(to);
+        navigate(to, { preserveScroll });
       }}
     />
   );

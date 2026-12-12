@@ -25,7 +25,7 @@ export default function App() {
     : session && authPage ? destination : '';
 
   usePageMetadata(view, appearance.theme);
-  usePageReveal(view);
+  usePageReveal(view === 'signIn' || view === 'register' ? 'auth' : view);
   useEffect(() => {
     if (redirect) navigate(redirect, { replace: true });
   }, [redirect]);
@@ -37,10 +37,10 @@ export default function App() {
   if (!session || authPage) {
     return (
       <AuthPage
-        key={view}
         {...appearance}
         registering={view === 'register'}
-        alternatePath={authPath(view === 'register' ? 'signIn' : 'register', destination)}
+        signInPath={authPath('signIn', destination)}
+        signUpPath={authPath('register', destination)}
         onSession={startSession}
         sessionFeedback={sessionFeedback}
       />

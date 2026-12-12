@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../services/client.js';
 
 export default function useAction(onError) {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const pending = useRef(false);
+  const clearFeedback = useCallback(() => setFeedback(null), []);
 
   useEffect(() => {
     if (feedback?.type !== 'success') return;
@@ -30,5 +31,5 @@ export default function useAction(onError) {
     }
   }
 
-  return { busy, feedback, run, clearFeedback: () => setFeedback(null) };
+  return { busy, feedback, run, clearFeedback };
 }
