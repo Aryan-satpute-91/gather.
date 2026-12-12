@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 
 function subscribe(onChange) {
   window.addEventListener('popstate', onChange);
@@ -21,6 +21,23 @@ function anchorTarget(hash) {
 
 export function useLocation() {
   return new URL(useSyncExternalStore(subscribe, getLocation));
+}
+
+export function usePageReveal(view) {
+  const previousView = useRef(view);
+
+  useLayoutEffect(() => {
+    const changed = previousView.current !== view;
+    previousView.current = view;
+    if (!changed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const content = document.getElementById('main-content');
+    const reveal = content?.animate?.(
+      [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }],
+      { duration: 380, easing: 'cubic-bezier(.22, .75, .25, 1)' },
+    );
+    return () => reveal?.cancel();
+  }, [view]);
 }
 
 export function navigate(path, { replace = false } = {}) {

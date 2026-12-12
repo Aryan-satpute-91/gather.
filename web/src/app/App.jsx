@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import AuthPage from '../features/auth/AuthPage.jsx';
 import StatusPage from './StatusPage.jsx';
-import { navigate, useLocation } from './navigation.js';
+import { navigate, useLocation, usePageReveal } from './navigation.js';
 import { PAGES, authPath, pageForPath, returnPath } from './routes.js';
 import usePageMetadata from './usePageMetadata.js';
 import useSession from './useSession.js';
@@ -25,6 +25,7 @@ export default function App() {
     : session && authPage ? destination : '';
 
   usePageMetadata(view, appearance.theme);
+  usePageReveal(view);
   useEffect(() => {
     if (redirect) navigate(redirect, { replace: true });
   }, [redirect]);
