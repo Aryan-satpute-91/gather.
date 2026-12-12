@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import Brand from '../../components/Brand.jsx';
 import concert from '../../assets/auth/live-concert.webp';
@@ -19,6 +19,24 @@ export default function AuthTicketStage({ registering, dark }) {
   const [floating, setFloating] = useState(true);
   const ticketRig = useRef(null);
 
+  const shuffle = useCallback(() => {
+    const outgoing = ticketRig.current?.querySelector('[data-position="0"]');
+    if (outgoing?.animate && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const lift = outgoing.getAnimations().find((animation) => animation.id === 'auth-ticket-lift');
+      const start = getComputedStyle(outgoing).translate;
+      lift?.cancel();
+
+      // Animate the lift independently so the slot can still glide to the back.
+      outgoing.animate([
+        { translate: start, easing: 'ease-out' },
+        { translate: '0 calc(-1 * var(--ticket-lift)) 30px', offset: .28, easing: 'ease-in-out' },
+        { translate: '0 calc(-.75 * var(--ticket-lift)) 12px', offset: .64, easing: 'ease-in-out' },
+        { translate: 'none' },
+      ], { duration: 1100 }).id = 'auth-ticket-lift';
+    }
+    setFront(nextTicket);
+  }, []);
+
   useEffect(() => {
     if (!floating) return;
 
@@ -29,15 +47,11 @@ export default function AuthTicketStage({ registering, dark }) {
       const rig = ticketRig.current;
       if (reducedMotion.matches || document.hidden || !rig || rig.querySelector(':focus-visible')) return;
       if (hover.matches && rig.matches(':hover')) return;
-      setFront(nextTicket);
+      shuffle();
     }, SHUFFLE_INTERVAL_MS);
 
     return () => window.clearInterval(interval);
-  }, [floating, front]);
-
-  function shuffle() {
-    setFront(nextTicket);
-  }
+  }, [floating, front, shuffle]);
 
   function tilt(event) {
     if (event.pointerType !== 'mouse' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;

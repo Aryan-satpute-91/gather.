@@ -152,6 +152,8 @@ html:has(.auth-shell.theme-dark) {
   background: radial-gradient(ellipse at 49% 45%, #19191b, var(--auth-canvas) 67%);
 }
 .auth-stage-header {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -206,6 +208,7 @@ html:has(.auth-shell.theme-dark) {
   --ticket-width: clamp(210px, 33vw, 360px);
   --ticket-offset-x: clamp(29px, 5.3vw, 60px);
   --ticket-offset-y: clamp(38px, 7.3svh, 62px);
+  --ticket-lift: clamp(30px, 6svh, 48px);
   display: grid;
   place-items: center;
   perspective: 900px;
@@ -346,6 +349,8 @@ html:has(.auth-shell.theme-dark) {
 .auth-stage-next:hover { background: #323237; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .auth-ticket-slot:is([data-position="0"], [data-position="1"]) { transition-delay: .12s; }
+  .auth-ticket-slot[data-position="2"] { transition-duration: 1.05s; }
   .auth-ticket-floater { animation: auth-ticket-float 7s ease-in-out var(--ticket-delay) infinite; }
   .auth-ticket-stage[data-floating="false"] .auth-ticket-floater { animation-play-state: paused; }
   @keyframes auth-ticket-float { 50% { transform: translateY(-8px) rotate(.7deg); } }
@@ -381,6 +386,7 @@ html:has(.auth-shell.theme-dark) {
   .auth-ticket-scene {
     --ticket-width: clamp(170px, 53vw, 300px);
     --ticket-offset-y: 29px;
+    --ticket-lift: 28px;
   }
   .auth-stage-footer { text-align: center; padding: 0; }
   .auth-stage-headline { max-width: unset; text-align: center; }
@@ -496,6 +502,7 @@ html:has(.auth-shell.theme-dark) {
   .bright-auth .auth-ticket-scene {
     --ticket-width: clamp(170px, 62vw, 281px);
     --ticket-offset-y: 39px;
+    --ticket-lift: 32px;
   }
   .bright-auth .auth-stage-footer { text-align: center; }
   .bright-auth .auth-stage-headline { max-width: unset; }
