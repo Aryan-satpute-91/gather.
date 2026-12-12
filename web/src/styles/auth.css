@@ -461,6 +461,8 @@ html:has(.auth-shell.theme-dark) {
 .bright-auth .auth-stage-controls button { min-height: 28px; padding-inline: 11px; font-size: .75rem; }
 .bright-auth .auth-ticket-scene {
   --ticket-width: clamp(245px, 31vw, 322px);
+  --ticket-offset-x: clamp(33px, 5.9vw, 68px);
+  --ticket-offset-y: clamp(44px, 8.25svh, 70px);
   background: radial-gradient(ellipse 44% 11% at 46% 78%, rgb(17 17 17 / .17), transparent);
   perspective: 1300px;
 }
@@ -496,7 +498,7 @@ html:has(.auth-shell.theme-dark) {
   .bright-auth .auth-stage-brand { display: none; }
   .bright-auth .auth-ticket-scene {
     --ticket-width: clamp(170px, 62vw, 281px);
-    --ticket-offset-y: 33px;
+    --ticket-offset-y: 39px;
   }
   .bright-auth .auth-stage-footer { text-align: center; }
   .bright-auth .auth-stage-headline { max-width: unset; }
