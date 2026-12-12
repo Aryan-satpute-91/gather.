@@ -40,6 +40,19 @@
 }
 
 .topbar { padding-inline: clamp(9px, 1.1vw, 13px); }
+
+.theme-dark .topbar {
+  border-color: rgb(255 255 255 / 17%);
+  background: rgb(28 28 31 / 68%);
+  box-shadow: 0 8px 28px #0004;
+  backdrop-filter: blur(18px);
+}
+
+.theme-dark .brand-mark {
+  background: var(--accent);
+  color: var(--text-on-primary);
+}
+
 .reel-controls {
   border: 0;
   border-radius: var(--radius-pill);
@@ -136,6 +149,7 @@
 @media (prefers-reduced-transparency: reduce) {
   :is(.topbar, .reel-controls, button, .button),
   .discover-shell .topbar,
+  .theme-dark .topbar,
   .topbar #main-navigation,
   .app-shell.theme-dark .topbar #main-navigation {
     background-color: var(--glass-base);

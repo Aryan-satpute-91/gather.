@@ -51,7 +51,10 @@
 }
 
 .theme-dark .discovery-reel::before {
-  background: radial-gradient(ellipse 70% 62% at 50% 24%, var(--hero-glow), transparent 75%);
+  background: radial-gradient(
+    ellipse clamp(16rem, 28vw, 44rem) clamp(13rem, 40svh, 28rem) at 50% 24%,
+    var(--hero-glow), transparent
+  );
 }
 
 .reel-intro {
@@ -104,6 +107,16 @@
   mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
   overflow: hidden;
 }
+
+.theme-dark .reel-stage {
+  --reel-edge-fade: clamp(24px, 6vw, 112px);
+  --reel-edge-mask: linear-gradient(
+    90deg, transparent, #000 var(--reel-edge-fade),
+    #000 calc(100% - var(--reel-edge-fade)), transparent
+  );
+}
+
+.theme-dark :is(.reel-track, .reel-pool) { mask-image: var(--reel-edge-mask); }
 
 .reel-slide {
   position: absolute;
