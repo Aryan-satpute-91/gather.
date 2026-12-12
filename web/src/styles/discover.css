@@ -146,9 +146,10 @@
 }
 
 .reel-poster::before {
+  --studio-light: linear-gradient(112deg, var(--studio-highlight), transparent 46%, transparent 58%, var(--studio-shade));
   position: absolute;
   inset: 0;
-  background: linear-gradient(112deg, var(--studio-highlight), transparent 46%, transparent 58%, var(--studio-shade));
+  background: var(--studio-light);
   box-shadow: inset 2px 0 6px -3px var(--studio-highlight);
   pointer-events: none;
   content: "";
@@ -472,6 +473,36 @@
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .manual-events .event-card:hover { transform: translateY(-5px); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (not (prefers-reduced-transparency: reduce)) {
+  .theme-dark .spotlight-card {
+    --spotlight-origin: var(--spotlight-x, 50%) var(--spotlight-y, 50%);
+    --spotlight-wash: radial-gradient(circle 180px at var(--spotlight-origin), color-mix(in srgb, var(--accent) 15%, transparent), transparent);
+  }
+
+  .theme-dark .event-card.spotlight-card { position: relative; }
+  .theme-dark .event-card.spotlight-card:hover { background-image: var(--spotlight-wash); }
+  .theme-dark .reel-poster.spotlight-card:hover::before { background-image: var(--spotlight-wash), var(--studio-light); }
+
+  @supports (mask-composite: exclude) {
+    .theme-dark .spotlight-card::after {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      padding: 2px;
+      border-radius: inherit;
+      background: radial-gradient(circle 140px at var(--spotlight-origin), #f3ffcc, var(--accent) 38%, transparent 100%);
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity .16s ease;
+      pointer-events: none;
+      content: '';
+    }
+
+    .theme-dark .spotlight-card:hover::after { opacity: .88; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { cardSpotlightHandlers } from '../cardSpotlight.js';
 import { eventPhoto } from '../eventPhotography.js';
 import useReelMotion from './useReelMotion.js';
 
@@ -32,11 +33,12 @@ export default function EventCarousel({ events }) {
             >
               <div className="reel-ground-shadow" aria-hidden="true"/>
               <a
-                className="reel-poster"
+                className="reel-poster spotlight-card"
                 href={`#event-${event.id}`}
                 aria-label={`View ${event.name}`}
                 draggable={false}
                 onClick={followPoster}
+                {...cardSpotlightHandlers}
               >
                 <span>{event.name}</span>
               </a>

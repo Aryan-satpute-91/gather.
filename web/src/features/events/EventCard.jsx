@@ -2,6 +2,7 @@ import React from 'react';
 import Icon from '../../components/Icon.jsx';
 import RollingNumber from '../../components/RollingNumber.jsx';
 import { formatDate, formatPrice, hasStarted } from '../../shared/format.js';
+import { cardSpotlightHandlers } from './cardSpotlight.js';
 import { eventPhoto } from './eventPhotography.js';
 
 function EventCover({ event }) {
@@ -22,7 +23,7 @@ export default function EventCard({ event, onBook, demoMode }) {
   const unavailable = started || soldOut || demoMode;
 
   return (
-    <article className="event-card" id={`event-${event.id}`} tabIndex={-1}>
+    <article className="event-card spotlight-card" id={`event-${event.id}`} tabIndex={-1} {...cardSpotlightHandlers}>
       <EventCover event={event}/>
       <div className="event-content">
         <div className="event-date"><Icon name="calendar" size={15}/><span>{formatDate(event.startsAt)}</span></div>
