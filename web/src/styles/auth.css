@@ -217,24 +217,21 @@ html:has(.auth-shell.theme-dark) {
   aspect-ratio: 2.1;
   transform-style: preserve-3d;
   transform: rotateX(var(--ticket-tilt-x, 0deg)) rotateY(var(--ticket-tilt-y, 0deg));
-  transition: transform .3s ease-out;
+  transition: transform .4s ease-out;
 }
 .auth-ticket-slot {
   position: absolute;
   inset: 0;
   filter: drop-shadow(0 12px 17px rgb(0 0 0 / .6));
-  transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+  transition: transform .9s cubic-bezier(.45, 0, .25, 1);
 }
 .auth-ticket-slot[data-position="0"] {
-  z-index: 3;
   transform: translate3d(calc(-1 * var(--ticket-offset-x)), var(--ticket-offset-y), 65px) rotateY(-16deg) rotateX(8deg) rotateZ(-5deg);
 }
 .auth-ticket-slot[data-position="1"] {
-  z-index: 2;
   transform: translate3d(6px, -4px, 28px) rotateY(-16deg) rotateX(8deg) rotateZ(-5deg);
 }
 .auth-ticket-slot[data-position="2"] {
-  z-index: 1;
   transform: translate3d(var(--ticket-offset-x), calc(-1 * var(--ticket-offset-y)), -10px) rotateY(-16deg) rotateX(8deg) rotateZ(-5deg);
 }
 .auth-ticket-floater { height: 100%; }
