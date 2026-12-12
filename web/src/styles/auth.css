@@ -16,12 +16,12 @@ html:has(.auth-shell.theme-dark) {
   --auth-accent: #c6f63b;
   --auth-accent-hover: #d4ff67;
   --auth-selected: #27272b;
-  --auth-form-radius: var(--radius-control);
 }
 
 .auth-wrap {
   --auth-brand: #c6f63b;
   --auth-control-height: 37px;
+  --auth-form-radius: var(--radius-card);
   /* Leave room for the stage controls, headline, and site footer. */
   --auth-ticket-limit: max(136px, calc((100svh - 232px) / 1.76));
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
@@ -121,7 +121,7 @@ html:has(.auth-shell.theme-dark) {
   min-height: var(--auth-control-height);
   padding: 7px 12px;
   border: 1px solid var(--auth-input-line, var(--auth-line));
-  border-radius: var(--auth-form-radius, 8px);
+  border-radius: var(--auth-form-radius);
   background: var(--auth-input);
   color: var(--auth-ink);
   font-size: clamp(.75rem, 1.55vw, .875rem);
@@ -154,7 +154,7 @@ html:has(.auth-shell.theme-dark) {
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: var(--auth-form-radius, 10px);
+  border-radius: var(--auth-form-radius);
   background: transparent;
   color: var(--auth-muted);
 }
@@ -164,7 +164,7 @@ html:has(.auth-shell.theme-dark) {
   padding: 7px 14px;
   margin-top: 5px;
   border: 0;
-  border-radius: var(--auth-form-radius, 8px);
+  border-radius: var(--auth-form-radius);
   background: var(--auth-accent);
   color: var(--auth-canvas);
   box-shadow: none;
@@ -419,7 +419,7 @@ html:has(.auth-shell.theme-dark) {
 .bright-auth .auth-subtitle { font-size: .875rem; }
 .bright-auth .auth-form { margin-top: 22px; gap: 16px; }
 .bright-auth .auth-form label { gap: 7px; font-size: .8125rem; }
-.bright-auth .auth-form input:not([type="checkbox"]) { border-radius: 10px; padding-inline-start: 14px; }
+.bright-auth .auth-form input:not([type="checkbox"]) { padding-inline-start: 14px; }
 .bright-auth .auth-form input:not([type="checkbox"]):focus {
   border-color: var(--auth-accent);
   outline: 2px solid var(--auth-accent);
@@ -429,7 +429,7 @@ html:has(.auth-shell.theme-dark) {
 .bright-auth .auth-password { gap: 7px; }
 .bright-auth .auth-modes { --auth-mode-inset: 4px; --auth-mode-radius: 999px; border-radius: 999px; }
 .bright-auth .auth-modes > * { min-height: 35px; border-radius: inherit; font-size: .8125rem; }
-.auth-wrap.bright-auth .auth-form .button-dark { border-radius: 10px; font-size: .875rem; }
+.auth-wrap.bright-auth .auth-form .button-dark { font-size: .875rem; }
 .auth-wrap.bright-auth .auth-form .button-dark:hover:not(:disabled) { background: var(--auth-accent-hover); }
 
 .bright-auth .auth-ticket-stage {
