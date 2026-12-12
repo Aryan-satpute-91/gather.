@@ -11,8 +11,8 @@ const TICKETS = [
   { photo: concert, venue: 'Greenhouse Hall', title: 'Live Concert', detail: 'Main Stage Pass' },
 ];
 
-export default function AuthTicketStage({ registering }) {
-  const [front, setFront] = useState(0);
+export default function AuthTicketStage({ registering, dark }) {
+  const [front, setFront] = useState(dark ? 0 : 2);
   const [floating, setFloating] = useState(true);
 
   function shuffle() {
@@ -33,7 +33,7 @@ export default function AuthTicketStage({ registering }) {
   }
 
   return (
-    <section className="auth-ticket-stage" aria-label="Gather ticket preview">
+    <section className="auth-ticket-stage" aria-label="Gather ticket preview" data-floating={floating}>
       <div className="auth-stage-header">
         <div className="auth-stage-brand"><Brand size={13}/></div>
         <div className="auth-stage-controls" role="group" aria-label="Ticket preview controls">
@@ -44,7 +44,7 @@ export default function AuthTicketStage({ registering }) {
           <button type="button" onClick={shuffle}>Shuffle</button>
         </div>
       </div>
-      <div className="auth-ticket-scene" data-floating={floating}
+      <div className="auth-ticket-scene"
         onPointerMove={tilt} onPointerLeave={resetTilt}>
         <div className="auth-ticket-rig">
           {TICKETS.map(({ photo, venue, title, detail }, index) => (
@@ -79,13 +79,17 @@ export default function AuthTicketStage({ registering }) {
         <p className="auth-stage-headline">
           {registering ? 'Your front row to the city.' : 'Step into live moments.'}
         </p>
-        <p className="auth-stage-hint">
-          <span className="auth-stage-pointer-hint">Hover to tilt the stack. </span>
-          Select a ticket to shuffle.
-        </p>
-        <a className="auth-stage-next" href="#auth-page-footer" aria-label="Go to footer">
-          <ArrowDown size={15} aria-hidden="true"/>
-        </a>
+        {dark ? (
+          <>
+            <p className="auth-stage-hint">
+              <span className="auth-stage-pointer-hint">Hover to tilt the stack. </span>
+              Select a ticket to shuffle.
+            </p>
+            <a className="auth-stage-next" href="#auth-page-footer" aria-label="Go to footer">
+              <ArrowDown size={15} aria-hidden="true"/>
+            </a>
+          </>
+        ) : <p className="auth-stage-description">Discover concerts, workshops, and more.</p>}
       </div>
     </section>
   );

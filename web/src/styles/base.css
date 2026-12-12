@@ -458,39 +458,6 @@ a {
   grid-template-columns: 1fr 1fr;
 }
 
-.auth-story {
-  position: relative;
-  overflow: hidden;
-  background: #173d33;
-  color: #f1f8f2;
-  padding: 42px 10%;
-  display: flex;
-  flex-direction: column;
-}
-
-.brand-light {
-  position: relative;
-  z-index: 2;
-  color: #f6f4eb;
-}
-
-.story-copy {
-  margin-block: auto;
-}
-
-.story-copy .story-headline {
-  font: 600 clamp(47px,6vw,76px)/1.04 Manrope,sans-serif;
-  letter-spacing: -4px;
-  margin: 23px 0 14px;
-}
-
-.story-copy p {
-  max-width: 300px;
-  color: #c3d2c8;
-  font-size: 13px;
-  line-height: 1.75;
-}
-
 .auth-panel {
   display: grid;
   place-items: center;
@@ -535,13 +502,6 @@ a {
   margin-top: 3px;
 }
 
-.switch-mode {
-  text-align: center;
-  color: #89958d;
-  font-size: 11px;
-  margin: 22px 0;
-}
-
 .auth-mobile-brand {
   display: none;
 }
@@ -558,9 +518,6 @@ a {
 @media (max-width:980px) {
   .app-shell {
     padding: 0 4%;
-  }
-  .auth-story {
-    padding: 42px 8%;
   }
   .auth-panel {
     padding: 35px;
@@ -592,9 +549,6 @@ a {
   }
   .auth-wrap {
     grid-template-columns: 1fr;
-  }
-  .auth-story {
-    display: none;
   }
   .auth-panel {
     min-height: 100vh;
@@ -665,32 +619,12 @@ body {
 .app-shell.theme-light .section-title h1,
 .app-shell.theme-light .nav-item.active,
 .theme-light .footer .brand,
-.footer.theme-light .brand,
-.auth-wrap.theme-light :is(.auth-card h1, .brand-light) {
+.footer.theme-light .brand {
   color: var(--text-default);
 }
 
-.app-shell.theme-light :is(.nav-item, .user-greeting, .section-title p),
-.auth-wrap.theme-light :is(.auth-subtitle, .switch-mode, .auth-form label, .story-copy p) {
+.app-shell.theme-light :is(.nav-item, .user-greeting, .section-title p) {
   color: var(--text-muted);
-}
-
-.auth-wrap.theme-light .auth-story {
-  background: var(--panel-surface);
-  border-inline-end: 1px solid var(--panel-edge);
-  color: var(--text-default);
-}
-
-.auth-wrap.theme-light .auth-form input {
-  background: var(--panel-surface);
-  border-color: var(--panel-edge);
-  color: var(--text-default);
-  box-shadow: var(--panel-shadow);
-}
-
-.auth-wrap.theme-light .auth-form input:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 .app-shell.theme-dark .footer {

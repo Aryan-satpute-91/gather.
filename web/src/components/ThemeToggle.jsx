@@ -4,10 +4,11 @@ import { Moon, Sun } from 'lucide-react';
 export default function ThemeToggle({ theme, onToggle, compact = false }) {
   const dark = theme === 'dark';
   const label = `Switch to ${dark ? 'light' : 'dark'} mode`;
+  const CompactIcon = dark ? Sun : Moon;
   return (
     <button className="theme-toggle button-secondary" type="button" data-state={theme}
       onClick={onToggle} aria-label={label} title={label}>
-      {compact ? <Sun size={14} aria-hidden="true"/> : <span className="theme-sky" aria-hidden="true">
+      {compact ? <CompactIcon size={14} aria-hidden="true"/> : <span className="theme-sky" aria-hidden="true">
         <span className="theme-sky-night"/>
         <span className="theme-sky-day"/>
         <span className="theme-body theme-moon"><Moon size={15} fill="currentColor"/></span>
