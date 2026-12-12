@@ -112,7 +112,11 @@
 }
 .button-danger { color: var(--text-danger); }
 .topbar .icon-button { width: var(--header-control); height: var(--header-control); }
-.topbar .theme-toggle { min-height: var(--header-control); padding: 3px 10px; font-size: var(--text-label); }
+.topbar .theme-toggle, .auth-theme-toggle .theme-toggle {
+  min-height: var(--header-control, 36px);
+  padding: 3px 10px;
+  font-size: var(--text-label);
+}
 .button.button-dark, .auth-wrap.theme-dark .button-dark { background: var(--lens-sheen) var(--lens-primary); color: var(--text-on-dark); }
 .button.button-accent:not(:disabled) { background: var(--lens-sheen) var(--lens-accent); color: var(--lens-accent-text); }
 .button.button-accent:disabled { box-shadow: none; backdrop-filter: none; }

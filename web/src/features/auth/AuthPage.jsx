@@ -47,7 +47,7 @@ export default function AuthPage({ onSession, sessionFeedback, registering, sign
   return (
     <div className={`auth-shell theme-${theme}`}>
       <main className={`auth-wrap theme-${theme} ${dark ? 'dark-auth' : 'bright-auth'}`} id="main-content">
-        <div className="auth-theme-toggle"><ThemeToggle theme={theme} onToggle={toggleTheme} compact/></div>
+        <div className="auth-theme-toggle"><ThemeToggle theme={theme} onToggle={toggleTheme}/></div>
         <section className="auth-panel">
           <div className="auth-mobile-brand"><Brand/></div>
           <div className="auth-card">
