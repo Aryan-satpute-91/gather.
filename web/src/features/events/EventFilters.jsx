@@ -41,7 +41,7 @@ export default function EventFilters({ filters, onChange, onReset, onSearch }) {
             <input ref={searchInput} value={filters.q} onChange={change('q')} type="search"/>
           </span>
         </label>
-        <button className="button-secondary filter-search-submit" type="submit">Search</button>
+        <button className="button button-accent filter-search-submit" type="submit">Search</button>
       </form>
       <label className="filter-field filter-category">
         <span>Category</span>

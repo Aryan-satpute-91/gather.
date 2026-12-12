@@ -504,7 +504,7 @@
 .discover-shell .resource-error { color: var(--text-danger); }
 .discover-shell .toast-success { color: var(--text-on-dark); }
 
-.manual-events .filter-panel :is(.filter-disclosure, .filter-clear, .filter-search-submit) {
+.manual-events .filter-panel :is(.filter-disclosure, .filter-clear) {
   padding-inline: 10px;
   border: 1px solid var(--catalog-line);
   border-radius: var(--radius-compact);
@@ -513,12 +513,14 @@
   backdrop-filter: none;
   white-space: nowrap;
 }
-.manual-events .filter-panel :is(.filter-disclosure, .filter-clear, .filter-search-submit):hover { box-shadow: none; }
-.filter-panel :is(.filter-disclosure, .filter-clear, .filter-search-submit)::before { content: none; }
+.manual-events .filter-panel :is(.filter-disclosure, .filter-clear):hover { box-shadow: none; }
+.filter-panel :is(.filter-disclosure, .filter-clear)::before { content: none; }
 .manual-events .filter-panel .filter-search-submit {
-  padding-inline: 14px;
-  border-radius: var(--radius-pill);
+  min-inline-size: 5.5rem;
+  padding-block: 6px;
+  font-weight: 700;
 }
+.manual-events .filter-panel .filter-search-submit:focus-visible { outline-color: var(--text-muted); }
 .filter-disclosure {
   display: inline-flex;
   align-items: center;
