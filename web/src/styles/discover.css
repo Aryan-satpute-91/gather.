@@ -317,7 +317,6 @@
   --filter-columns: minmax(0, 1fr) minmax(9rem, 13rem) auto;
   display: grid;
   grid-template-columns: var(--filter-columns);
-  max-inline-size: 54rem;
   align-items: end;
   gap: 10px;
   padding: 10px;
@@ -349,8 +348,19 @@
 
 .manual-events .filter-field > span:first-child { color: var(--text-muted); font-size: var(--text-label); font-weight: 700; }
 .filter-search-input { position: relative; }
-.filter-search-input svg { position: absolute; inset: 50% auto auto 9px; translate: 0 -50%; color: var(--text-muted); pointer-events: none; }
-.discover-shell .manual-events .filter-search-input input { padding-inline-start: 34px; }
+.filter-search-input svg {
+  position: absolute;
+  inset: 50% auto auto 14px;
+  translate: 0 -50%;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.discover-shell .manual-events .filter-search-input input {
+  padding-inline: 42px 14px;
+  border-color: color-mix(in srgb, var(--text-muted) 38%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--catalog-surface) 94%, var(--text-default));
+}
 .manual-events .filter-panel input:focus-visible, .manual-events .filter-panel select:focus-visible {
   outline: 2px solid #738e74;
   outline-offset: 2px;
