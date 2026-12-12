@@ -39,7 +39,7 @@ export default function Workspace({ session, page, hash, theme, toggleTheme, onU
           />
         )}
         {page === 'bookings' && (
-          <BookingsPage bookings={workspace.bookings} busy={workspace.busy}
+          <BookingsPage bookings={workspace.bookings} busy={workspace.busy} dark={theme === 'dark'} hash={hash}
             onCancel={DEMO_MODE ? undefined : workspace.cancelBooking} readOnly={DEMO_MODE}/>
         )}
         {page === 'manage' && adminActions && (

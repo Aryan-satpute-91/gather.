@@ -38,7 +38,7 @@ class BookingService:
                 "status": "confirmed",
             }
             self.bookings.insert(booking)
-            return {**booking, "event_name": event["name"], "venue": event["venue"], "starts_at": event["starts_at"]}
+            return dict(self.bookings.get(booking["id"]))
 
     def for_user(self, user_id: str):
         return self.bookings.for_user(user_id)

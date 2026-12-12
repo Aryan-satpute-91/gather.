@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 
 const HOLD_MS = 650;
 
-export default function CancelBookingDialog({ selection, onCancel, onClose }) {
+export default function CancelBookingDialog({ selection, onCancel, onClose, successFocus }) {
   const dialog = useRef(null);
   const keepButton = useRef(null);
   const hold = useRef(null);
@@ -21,10 +21,12 @@ export default function CancelBookingDialog({ selection, onCancel, onClose }) {
       node.close();
       const { trigger } = selection;
       const row = document.getElementById(`booking-${selection.booking.id}`);
-      const target = cancelled.current || !trigger.isConnected || trigger.disabled ? row : trigger;
+      const target = cancelled.current
+        ? successFocus?.current ?? row
+        : !trigger.isConnected || trigger.disabled ? row : trigger;
       target?.focus({ preventScroll: true });
     };
-  }, [selection]);
+  }, [selection, successFocus]);
 
   function stopHolding() {
     clearTimeout(hold.current);

@@ -89,6 +89,9 @@ class BookingResponse(ApiModel):
     user_id: str
     event_id: str
     event_name: str
+    event_code: str
+    event_category: str
+    event_image_key: str | None = None
     venue: str
     starts_at: str
     tickets: int

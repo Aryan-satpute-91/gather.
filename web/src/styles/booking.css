@@ -381,3 +381,166 @@ html:has(.booking-dialog[open]) { overflow-y: hidden; }
 @media (prefers-reduced-transparency: reduce) {
   .booking-confirmation { background: var(--glass-base); backdrop-filter: none; }
 }
+
+.bookings-page-dark .booking-list { gap: clamp(14px, 2vw, 24px); }
+
+.booking-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-block-end: clamp(16px, 3vw, 28px);
+  padding: 4px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-control);
+  background: var(--panel-surface);
+}
+.booking-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding: 4px clamp(8px, 1.5vw, 12px);
+  border: 1px solid transparent;
+  border-radius: var(--radius-compact);
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+  backdrop-filter: none;
+  font-size: var(--text-meta);
+}
+.booking-filters button::before, .booking-pass-cancel::before { content: none; }
+.booking-filters button[aria-pressed="true"] {
+  border-color: var(--panel-edge);
+  background: var(--surface);
+  color: var(--text-default);
+}
+.booking-filters button:hover { color: var(--text-default); }
+.booking-filters button span {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 22px;
+  padding-inline: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--panel-edge);
+  color: var(--accent);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.booking-row.booking-pass {
+  --pass-notch: 14px;
+  grid-template: none;
+  grid-template-columns: minmax(0, 1fr) clamp(138px, 21%, 176px);
+  gap: 0;
+  padding: 0;
+  overflow: clip;
+}
+.booking-pass-body {
+  display: grid;
+  grid-template-columns: clamp(92px, 20vw, 172px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 2.5vw, 22px);
+  padding: clamp(14px, 2.5vw, 24px);
+  min-inline-size: 0;
+}
+.booking-pass-photo {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-control);
+  object-fit: cover;
+  background: var(--surface);
+}
+.booking-pass-details { display: grid; gap: 12px; min-inline-size: 0; }
+.booking-pass-details h2 {
+  font: 750 clamp(1.125rem, 2.2vw, 1.6rem)/1.2 Manrope, sans-serif;
+  overflow-wrap: anywhere;
+}
+.booking-pass-badges { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.booking-pass .booking-status,
+.booking-pass-count {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: var(--text-label);
+}
+.booking-pass .booking-status::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.booking-pass-count { color: var(--text-muted); font-weight: 650; }
+.booking-pass-count svg { flex: none; }
+
+.booking-pass-stub {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 18px 13px;
+  border-inline-start: 1px dashed var(--text-muted);
+  min-inline-size: 0;
+}
+.booking-pass-stub::before,
+.booking-pass-stub::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--pass-notch) - 1px);
+  inline-size: calc(2 * var(--pass-notch));
+  block-size: calc(2 * var(--pass-notch));
+  border: 1px solid var(--panel-edge);
+  border-radius: 50%;
+  background: var(--surface);
+  pointer-events: none;
+}
+.booking-pass-stub::before { inset-block-start: calc(-1 * var(--pass-notch) - 1px); }
+.booking-pass-stub::after { inset-block-end: calc(-1 * var(--pass-notch) - 1px); }
+.booking-pass-qr {
+  inline-size: fit-content;
+  padding: 8px;
+  border-radius: var(--radius-compact);
+  background: #fff;
+}
+.booking-pass-qr[data-large="true"] { justify-self: center; padding: 24px; }
+.booking-pass-icon { display: grid; place-items: center; color: var(--text-muted); }
+.booking-pass-actions { display: grid; justify-items: stretch; gap: 4px; width: 100%; }
+.booking-pass-actions :is(.button, .button-secondary) { border-radius: var(--radius-control); }
+.booking-pass-cancel {
+  min-block-size: 36px;
+  border: 0;
+  border-radius: var(--radius-compact);
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+  backdrop-filter: none;
+  font-size: var(--text-label);
+}
+.booking-pass-cancel:not(:disabled):hover { color: var(--text-danger); background: transparent; box-shadow: none; }
+.booking-pass-dialog[open] { display: grid; gap: 16px; }
+.booking-pass-reference { display: grid; gap: 4px; color: var(--text-muted); font-size: var(--text-meta); overflow-wrap: anywhere; }
+.booking-pass-reference code { color: var(--text-default); }
+
+@media (max-width: 640px) {
+  .booking-row.booking-pass { --pass-notch: 11px; grid-template: auto auto / minmax(0, 1fr); }
+  .booking-pass-body { grid-template-columns: clamp(66px, 20vw, 110px) minmax(0, 1fr); align-items: start; }
+  .booking-pass-details { gap: 8px; }
+  .booking-pass-stub {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    border-inline-start: 0;
+    border-block-start: 1px dashed var(--text-muted);
+    padding: 12px 16px;
+  }
+  .booking-pass-stub::after {
+    inset-inline: auto calc(-1 * var(--pass-notch) - 1px);
+    inset-block: calc(-1 * var(--pass-notch) - 1px) auto;
+  }
+}

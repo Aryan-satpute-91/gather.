@@ -2,8 +2,10 @@ from sqlite3 import Connection
 
 
 BOOKING_WITH_EVENT = """
-    SELECT b.*, e.name AS event_name, e.venue, e.starts_at
+    SELECT b.*, e.name AS event_name, e.venue, e.starts_at,
+           e.code AS event_code, e.category AS event_category, i.image_key AS event_image_key
     FROM bookings b JOIN events e ON e.id = b.event_id
+    LEFT JOIN event_images i ON i.event_id = e.id
 """
 
 
