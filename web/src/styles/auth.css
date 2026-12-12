@@ -16,6 +16,7 @@ html:has(.auth-shell.theme-dark) {
   --auth-accent: #c6f63b;
   --auth-accent-hover: #d4ff67;
   --auth-selected: #27272b;
+  --auth-form-radius: var(--radius-control);
 }
 
 .auth-wrap {
@@ -84,6 +85,10 @@ html:has(.auth-shell.theme-dark) {
   border-radius: 9px;
   background: var(--auth-segment, var(--auth-input));
 }
+.dark-auth .auth-modes {
+  --auth-mode-radius: calc(var(--auth-form-radius) - var(--auth-mode-inset));
+  border-radius: var(--auth-form-radius);
+}
 .auth-modes:has(> a:nth-child(2))::before {
   content: "";
   position: absolute;
@@ -116,7 +121,7 @@ html:has(.auth-shell.theme-dark) {
   min-height: var(--auth-control-height);
   padding: 7px 12px;
   border: 1px solid var(--auth-input-line, var(--auth-line));
-  border-radius: 8px;
+  border-radius: var(--auth-form-radius, 8px);
   background: var(--auth-input);
   color: var(--auth-ink);
   font-size: clamp(.75rem, 1.55vw, .875rem);
@@ -149,7 +154,7 @@ html:has(.auth-shell.theme-dark) {
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--auth-form-radius, 10px);
   background: transparent;
   color: var(--auth-muted);
 }
@@ -159,7 +164,7 @@ html:has(.auth-shell.theme-dark) {
   padding: 7px 14px;
   margin-top: 5px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--auth-form-radius, 8px);
   background: var(--auth-accent);
   color: var(--auth-canvas);
   box-shadow: none;
