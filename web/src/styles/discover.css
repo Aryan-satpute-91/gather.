@@ -317,6 +317,7 @@
   --filter-columns: minmax(0, 1fr) minmax(9rem, 13rem) auto;
   display: grid;
   grid-template-columns: var(--filter-columns);
+  max-inline-size: 54rem;
   align-items: end;
   gap: 10px;
   padding: 10px;
