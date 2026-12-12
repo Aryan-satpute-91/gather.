@@ -25,7 +25,7 @@ export default function AuthPage({ onSession, sessionFeedback, registering, sign
 
     const transition = formPanel.current?.animate?.(
       [{ opacity: .65, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' },
+      { duration: 400, easing: 'cubic-bezier(.3, .15, .25, 1)' },
     );
     return () => transition?.cancel();
   }, [registering, clearFeedback]);
