@@ -1,9 +1,12 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import CategorySelect from '../events/CategorySelect.jsx';
 import { eventDraft } from '../events/eventFields.js';
+import EventImageField from './EventImageField.jsx';
 
 export default function EventForm({ event, busy, onSave, onCancel }) {
   const [draft, setDraft] = useState(() => eventDraft(event));
+  const [imageError, setImageError] = useState('');
+  const heading = useRef(null);
   const feedbackId = useId();
   const invalidPrice = draft.price !== '' && Number(draft.price) < 0;
   const invalidSeats = draft.seats !== '' && (!Number.isSafeInteger(Number(draft.seats)) || Number(draft.seats) < 0);
@@ -13,8 +16,16 @@ export default function EventForm({ event, busy, onSave, onCancel }) {
     onChange: (input) => change(key, input.target.value),
   });
 
+  useEffect(() => { if (event) heading.current?.focus(); }, [event]);
+
+  function changeImage(image, error = '') {
+    change('image', image);
+    setImageError(error);
+  }
+
   async function submit(submission) {
     submission.preventDefault();
+    if (imageError || invalidPrice || invalidSeats) return;
     if (await onSave(event?.id, draft)) {
       if (event) onCancel();
       else setDraft(eventDraft());
@@ -24,10 +35,8 @@ export default function EventForm({ event, busy, onSave, onCancel }) {
   return (
     <form className="admin-form" onSubmit={submit}>
       <div className="admin-form-head">
-        <div>
-          <h3>{event ? 'Edit event' : 'Create an event'}</h3>
-        </div>
-        {event && <button type="button" className="text-button" disabled={busy} onClick={onCancel}>Cancel edit</button>}
+        <h2 ref={heading} tabIndex={-1}>{event ? 'Edit event' : 'Create an event'}</h2>
+        {event && <button type="button" className="button-secondary" disabled={busy} onClick={onCancel}>Cancel edit</button>}
       </div>
       <fieldset className="form-grid" disabled={busy}>
         <label>Event name<input required {...field('name')}/></label>
@@ -47,8 +56,9 @@ export default function EventForm({ event, busy, onSave, onCancel }) {
             aria-describedby={invalidSeats ? `${feedbackId}-seats` : undefined} {...field('seats')}/>
           {invalidSeats && <span className="input-feedback" id={`${feedbackId}-seats`}>Enter zero or a positive whole number.</span>}
         </label>
+        <EventImageField draft={draft} event={event} error={imageError} onChange={changeImage}/>
       </fieldset>
-      <button className="button button-dark" disabled={busy}>
+      <button className="button button-dark" disabled={busy || Boolean(imageError)}>
         {event ? 'Save changes' : 'Publish event'}
       </button>
     </form>

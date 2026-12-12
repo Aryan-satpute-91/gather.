@@ -8,6 +8,7 @@ import './styles/discover.css';
 import './styles/navigation.css';
 import './styles/glass.css';
 import './styles/booking.css';
+import './styles/manage.css';
 import './styles/motion.css';
 
 createRoot(document.getElementById('root')).render(

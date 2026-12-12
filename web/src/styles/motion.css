@@ -45,36 +45,6 @@
   border-radius: var(--radius-pill);
 }
 
-.input-feedback { color: var(--text-danger); font-size: var(--text-meta); }
-.form-grid input[aria-invalid="true"] { border-color: var(--text-danger); }
-
-.manage-list-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.manage-list-heading h3 { font: 650 15px Manrope, sans-serif; }
-.manage-list-heading h3 span { margin-inline-start: 5px; color: var(--text-muted); font-size: var(--text-label); }
-.manage-row > .manage-row-info { display: flex; align-items: center; gap: 8px; }
-.manage-row-summary { display: grid; gap: 4px; }
-.manage-row[data-selected="true"] { background: color-mix(in srgb, var(--text-default) 5%, transparent); }
-.manage-select-hit {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 auto;
-  cursor: pointer;
-}
-.manage-select-hit input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--text-success);
-}
-
 .event-selection-bar {
   position: fixed;
   z-index: 10;

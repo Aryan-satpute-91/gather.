@@ -55,7 +55,7 @@ export default function useWorkspace(token, page, onUnauthorized) {
 
   function saveEvent(eventId, draft) {
     return run(async () => {
-      await eventApi.save(token, eventId, eventPayload(draft));
+      await eventApi.save(token, eventId, await eventPayload(draft));
       refreshEvents();
     }, eventId ? 'Event details updated.' : 'Event published.');
   }

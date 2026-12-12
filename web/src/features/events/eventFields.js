@@ -1,3 +1,5 @@
+import { encodeEventImage } from './eventImageFile.js';
+
 export const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre', 'workshop'];
 export const EMPTY_FILTERS = { q: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' };
 const EMPTY_EVENT = { code: '', name: '', venue: '', category: 'concert', startsAt: '', price: '', seats: '' };
@@ -19,7 +21,7 @@ export function eventDraft(event) {
   return { code, name, venue, category, price, seats, startsAt: localTime };
 }
 
-export function eventPayload(draft) {
+export async function eventPayload(draft) {
   const startsAt = new Date(draft.startsAt);
   const price = Number(draft.price);
   const seats = Number(draft.seats);
@@ -28,5 +30,8 @@ export function eventPayload(draft) {
   if (draft.seats === '' || !Number.isSafeInteger(seats) || seats < 0) {
     throw new Error('Available seats must be a whole number of zero or more.');
   }
-  return { ...draft, startsAt: startsAt.toISOString(), price, seats };
+  const { image, ...fields } = draft;
+  const payload = { ...fields, startsAt: startsAt.toISOString(), price, seats };
+  if (image !== undefined) payload.image = image === null ? null : await encodeEventImage(image);
+  return payload;
 }

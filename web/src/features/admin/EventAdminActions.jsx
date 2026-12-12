@@ -12,7 +12,7 @@ export default function EventAdminActions({ event, busy, onAddSeats, onEdit, onD
 
   return (
     <form className="manage-actions" onSubmit={submit}>
-      <label className="seat-control">
+      <label className="manage-seat-control">
         <span>Seats to add</span>
         <input
           type="number" min="1" step="1" aria-label={`Add seats to ${event.name}`}
@@ -21,7 +21,7 @@ export default function EventAdminActions({ event, busy, onAddSeats, onEdit, onD
           onChange={(input) => setSeatInput(input.target.value)}
         />
       </label>
-      <button className="button-secondary" disabled={busy || !valid}>Add</button>
+      <button className="button-secondary" disabled={busy || !valid}>Add seats</button>
       <button type="button" className="button-secondary" disabled={busy} onClick={() => onEdit(event)}>Edit</button>
       <button
         type="button" className="button-danger" disabled={busy}

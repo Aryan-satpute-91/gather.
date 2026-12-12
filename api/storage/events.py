@@ -2,6 +2,10 @@ from sqlite3 import Connection, IntegrityError
 
 
 SQLITE_MAX_INTEGER = 2**63 - 1
+EVENT_WITH_IMAGE = """
+    SELECT events.*, event_images.image_key
+    FROM events LEFT JOIN event_images ON event_images.event_id = events.id
+"""
 
 
 class EventRepository:
@@ -9,7 +13,7 @@ class EventRepository:
         self.connection = connection
 
     def get(self, event_id: str):
-        return self.connection.execute("SELECT * FROM events WHERE id = ?", (event_id,)).fetchone()
+        return self.connection.execute(f"{EVENT_WITH_IMAGE} WHERE events.id = ?", (event_id,)).fetchone()
 
     def search(
         self, *, after: str, query: str = "", name: str = "", venue: str = "", category: str = "",
@@ -35,8 +39,24 @@ class EventRepository:
                 parameters.append(value)
         where = " AND ".join(conditions)
         return self.connection.execute(
-            f"SELECT * FROM events WHERE {where} ORDER BY starts_at, id", parameters,
+            f"{EVENT_WITH_IMAGE} WHERE {where} ORDER BY starts_at, events.id", parameters,
         ).fetchall()
+
+    def get_image(self, image_key: str) -> bytes | None:
+        row = self.connection.execute(
+            "SELECT content FROM event_images WHERE image_key = ?", (image_key,),
+        ).fetchone()
+        return row["content"] if row else None
+
+    def set_image(self, event_id: str, image_key: str, content: bytes) -> None:
+        self.connection.execute(
+            """INSERT INTO event_images (event_id, image_key, content) VALUES (?, ?, ?)
+               ON CONFLICT(event_id) DO UPDATE SET image_key = excluded.image_key, content = excluded.content""",
+            (event_id, image_key, content),
+        )
+
+    def remove_image(self, event_id: str) -> None:
+        self.connection.execute("DELETE FROM event_images WHERE event_id = ?", (event_id,))
 
     def insert(self, event: dict) -> bool:
         return bool(self.connection.execute(

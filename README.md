@@ -102,6 +102,7 @@ All event and booking endpoints require `Authorization: Bearer <token>`. Admin-o
 | `GET` | `/api/events` | Signed in | List upcoming events |
 | `GET` | `/api/events/search` | Signed in | Filter with `q`, `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` |
 | `GET` | `/api/events/:id` | Signed in | Read current event details and available seats, including when an event has started |
+| `GET` | `/api/events/images/:imageKey` | Image link | Read a WebP cover by its opaque key from an event response |
 | `POST` | `/api/events` | Admin | Create an event |
 | `PUT` | `/api/events/:id` | Admin | Update event details |
 | `DELETE` | `/api/events/:id` | Admin | Delete an event without booking history |
@@ -110,7 +111,9 @@ All event and booking endpoints require `Authorization: Bearer <token>`. Admin-o
 | `GET` | `/api/bookings/me` | Signed in | List the current user's bookings |
 | `POST` | `/api/bookings/:id/cancel` | Booking owner | Cancel before the event starts |
 
-Successful responses use a `{ "data": ... }` envelope. Successful deletes return `204` with no body. Errors use `{ "error": "..." }` and the corresponding HTTP status. `/api/health` reports liveness and `/docs` provides interactive API documentation.
+Manage events accepts an optional JPG, PNG, or WebP cover. Uploads are limited to 5 MB and 24 megapixels, then resized and stored as WebP in the SQLite database. Event creation and updates accept a base64 string in the `image` field. Omit the field on update to preserve the cover, or send `null` to remove it. The event response includes `imageKey` for the uploaded cover.
+
+Successful JSON responses use a `{ "data": ... }` envelope. Image responses return WebP bytes. Successful deletes return `204` with no body. Errors use `{ "error": "..." }` and the corresponding HTTP status. `/api/health` reports liveness and `/docs` provides interactive API documentation.
 
 ## Design and business rules
 

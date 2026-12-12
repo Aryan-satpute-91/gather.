@@ -12,6 +12,9 @@
   --text-on-dark: #fff;
   --text-danger: #963f30;
   --text-success: #285b40;
+  --panel-surface: #fff;
+  --panel-edge: #243d2918;
+  --panel-shadow: 0 3px 10px #203c2810;
 
   --radius-compact: 8px;
   --radius-control: 12px;
@@ -25,4 +28,7 @@
   --text-muted: #b7c4d8;
   --text-danger: #ffaf94;
   --text-success: #cef3d4;
+  --panel-surface: #151d2c;
+  --panel-edge: #c9d9ff22;
+  --panel-shadow: 0 3px 10px #0003;
 }

@@ -32,6 +32,7 @@ class EventCreate(BaseModel):
     starts_at: str = Field(validation_alias=AliasChoices("startsAt", "starts_at"))
     price: Price
     seats: Seats
+    image: str | None = None
 
 
 class EventUpdate(BaseModel):
@@ -42,6 +43,7 @@ class EventUpdate(BaseModel):
     starts_at: str | None = Field(default=None, validation_alias=AliasChoices("startsAt", "starts_at"))
     price: Price | None = None
     seats: Seats | None = None
+    image: str | None = None
 
 
 class BookRequest(BaseModel):
@@ -79,6 +81,7 @@ class EventResponse(ApiModel):
     price: float
     seats: int
     created_at: str
+    image_key: str | None = None
 
 
 class BookingResponse(ApiModel):

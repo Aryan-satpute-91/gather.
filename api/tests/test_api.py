@@ -1,12 +1,16 @@
+from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import hashlib
+from io import BytesIO
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from api.main import create_app
 from api.core.security import verify_password
+from api.services.event_images import MAX_ENCODED_LENGTH
 
 
 @pytest.fixture()
@@ -54,6 +58,65 @@ def create_event(client, admin, **overrides):
     response = client.post("/api/events", headers=headers(admin), json=event_payload(**overrides))
     assert response.status_code == 201
     return response.json()["data"]
+
+
+def cover_image(size, color):
+    with Image.new("RGB", size, color) as image, BytesIO() as output:
+        image.save(output, format="PNG")
+        return b64encode(output.getvalue()).decode("ascii")
+
+
+def test_event_cover_can_be_published_replaced_and_removed(client):
+    admin = register(client, "host@example.com")
+    guest = register(client)
+    admin_headers = headers(admin)
+    event_payload_image = cover_image((2000, 1000), "green")
+    event = create_event(client, admin, image=event_payload_image)
+    event_url = f"/api/events/{event['id']}"
+    image_url = f"/api/events/images/{event['imageKey']}"
+
+    catalog = client.get("/api/events/search?q=Jazz", headers=headers(guest)).json()["data"]
+    assert catalog[0]["imageKey"] == event["imageKey"]
+    assert "image" not in catalog[0]
+    cover = client.get(image_url)
+    assert cover.status_code == 200
+    assert cover.headers["content-type"] == "image/webp"
+    with Image.open(BytesIO(cover.content)) as image:
+        assert image.size == (1600, 800)
+
+    assert client.put(event_url, headers=headers(guest), json={"image": None}).status_code == 403
+    preserved = client.put(event_url, headers=admin_headers, json={"venue": "New Hall"}).json()["data"]
+    assert preserved["imageKey"] == event["imageKey"]
+
+    replacement = client.put(event_url, headers=admin_headers, json={"image": cover_image((4, 6), "red")})
+    assert replacement.status_code == 200
+    replacement_url = f"/api/events/images/{replacement.json()['data']['imageKey']}"
+    assert client.get(image_url).status_code == 404
+    with Image.open(BytesIO(client.get(replacement_url).content)) as image:
+        assert image.size == (4, 6)
+
+    removed = client.put(event_url, headers=admin_headers, json={"image": None})
+    assert removed.json()["data"]["imageKey"] is None
+    assert client.get(replacement_url).status_code == 404
+
+    covered = client.put(event_url, headers=admin_headers, json={"image": event_payload_image}).json()["data"]
+    assert client.delete(event_url, headers=admin_headers).status_code == 204
+    assert client.get(f"/api/events/images/{covered['imageKey']}").status_code == 404
+
+
+def test_invalid_event_cover_leaves_event_and_image_unchanged(client):
+    admin = register(client, "host@example.com")
+    admin_headers = headers(admin)
+    event = create_event(client, admin, image=cover_image((4, 6), "blue"))
+    event_url = f"/api/events/{event['id']}"
+
+    invalid = b64encode(b"This is text, not an image.").decode("ascii")
+    response = client.put(event_url, headers=admin_headers, json={"name": "Changed", "image": invalid})
+    assert response.status_code == 400
+    assert response.json() == {"error": "Choose a valid JPG, PNG, or WebP image."}
+    oversized = client.post("/api/events", headers=admin_headers, json=event_payload(code="BIG", image="A" * (MAX_ENCODED_LENGTH + 4)))
+    assert oversized.status_code == 413
+    assert client.get("/api/events", headers=admin_headers).json()["data"] == [event]
 
 
 def test_registration_uses_admin_allowlist_and_login_checks_password(client):

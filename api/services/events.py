@@ -3,6 +3,7 @@ from uuid import uuid4
 
 from api.core.dates import as_utc, search_boundary, utc_now
 from api.core.errors import DomainError
+from api.services.event_images import prepare_event_image
 from api.storage.bookings import BookingRepository
 from api.storage.database import transaction
 from api.storage.events import EventRepository, SQLITE_MAX_INTEGER
@@ -41,6 +42,12 @@ class EventService:
     def get(self, event_id: str) -> dict:
         return dict(require_event(self.events, event_id))
 
+    def get_image(self, image_key: str) -> bytes:
+        content = self.events.get_image(image_key)
+        if content is None:
+            raise DomainError("Event image not found.", 404)
+        return content
+
     def search(
         self, *, q=None, name=None, venue=None, category=None,
         from_date=None, to_date=None, min_price=None, max_price=None,
@@ -69,11 +76,16 @@ class EventService:
 
     def create(self, values: dict) -> dict:
         event = {"id": str(uuid4()), **event_fields(values), "created_at": utc_now().isoformat()}
-        if not self.events.insert(event):
-            raise DomainError("Event code must be unique.", 409)
+        image = prepare_event_image(values["image"]) if values.get("image") is not None else None
+        with transaction(self.events.connection):
+            if not self.events.insert(event):
+                raise DomainError("Event code must be unique.", 409)
+            if image is not None:
+                event["image_key"] = self._save_image(event["id"], image)
         return event
 
     def update(self, event_id: str, updates: dict) -> dict:
+        image = prepare_event_image(updates["image"]) if updates.get("image") is not None else None
         with transaction(self.events.connection):
             current = dict(require_event(self.events, event_id))
             event = {**current, **event_fields({**current, **updates})}
@@ -83,7 +95,17 @@ class EventService:
                     raise DomainError(f"Available seats cannot be lower than {booked}, the number already booked.", 409)
             if not self.events.update(event):
                 raise DomainError("Event code must be unique.", 409)
+            if image is not None:
+                event["image_key"] = self._save_image(event_id, image)
+            elif "image" in updates:
+                self.events.remove_image(event_id)
+                event["image_key"] = None
             return event
+
+    def _save_image(self, event_id: str, image: bytes) -> str:
+        image_key = uuid4().hex
+        self.events.set_image(event_id, image_key, image)
+        return image_key
 
     def delete(self, event_id: str) -> None:
         with transaction(self.events.connection):

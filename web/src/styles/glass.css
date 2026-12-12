@@ -105,8 +105,8 @@
 :is(button, .button, .nav-item):focus-visible { outline: 2px solid #7ab3bd; outline-offset: 3px; }
 :is(button, .button):not(:disabled):active { translate: 0 1px; scale: .97; }
 
-.theme-dark :is(.form-grid, .auth-form) label { color: #b7c6dc; }
-.theme-dark :is(.form-grid, .auth-form) :is(input, select) { color-scheme: dark; border-color: #8498bc59; }
+.theme-dark .auth-form label { color: #b7c6dc; }
+.theme-dark .auth-form input { color-scheme: dark; border-color: #8498bc59; }
 
 @media (hover: hover) {
   :is(button, .button):not(:disabled):hover {

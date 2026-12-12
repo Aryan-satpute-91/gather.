@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../config/env.js';
 import afterHours from '../../assets/events/after-hours.webp';
 import cityLights from '../../assets/events/city-lights-10k.webp';
 import clayAndCabernet from '../../assets/events/clay-and-cabernet.webp';
@@ -35,5 +36,6 @@ const CATEGORY_PHOTOS = new Map([
 ]);
 
 export function eventPhoto(event) {
+  if (event.imageKey) return `${API_BASE_URL}/events/images/${encodeURIComponent(event.imageKey)}`;
   return DEMO_PHOTOS.get(event.code) ?? CATEGORY_PHOTOS.get(event.category) ?? afterHours;
 }

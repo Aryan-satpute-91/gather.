@@ -32,6 +32,15 @@ def search_events(
     return {"data": [dict(row) for row in rows]}
 
 
+@router.get("/images/{image_key}", response_class=Response)
+def get_event_image(image_key: str, events: Events):
+    return Response(
+        events.get_image(image_key),
+        media_type="image/webp",
+        headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"},
+    )
+
+
 @router.get("/{event_id}", response_model=Envelope[EventResponse])
 def get_event(event_id: str, _user: CurrentUser, events: Events):
     return {"data": events.get(event_id)}

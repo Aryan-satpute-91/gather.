@@ -34,14 +34,14 @@ export default function ManagePage({ events, editing, onCancelEdit, onSave, busy
   }
 
   return (
-    <section className="page-section">
+    <section className="page-section manage-section">
       <PageTitle title="Manage events" description="Create events, update listings, and manage ticket availability."/>
       {readOnly ? <p className="demo-mode-notice">This demo is read-only.</p> : (
         <EventForm key={editing?.id || 'new'} event={editing} busy={busy} onSave={onSave} onCancel={onCancelEdit}/>
       )}
       <div className="manage-list">
         <div className="manage-list-heading">
-          <h3>Events <span>{events.data.length}</span></h3>
+          <h2>Events <span>{events.data.length}</span></h2>
           {!readOnly && events.data.length > 0 && (
             <button ref={selectButton} className="button-secondary" type="button" aria-pressed={selecting}
               onClick={() => { setSelecting((active) => !active); clearSelection(); }}>Select events</button>
@@ -50,7 +50,7 @@ export default function ManagePage({ events, editing, onCancelEdit, onSave, busy
         <ResourceStatus resource={events} label="events"/>
         {!events.data.length && events.status === 'ready' && <p className="resource-status">There are no upcoming events.</p>}
         {events.data.map((event) => (
-          <div className="manage-row" key={event.id} data-selected={selecting && selection.includes(event.id)}>
+          <article className="manage-row" key={event.id} data-selected={selecting && selection.includes(event.id)}>
             <div className="manage-row-info">
               {selecting && (
                 <label className="manage-select-hit">
@@ -58,10 +58,15 @@ export default function ManagePage({ events, editing, onCancelEdit, onSave, busy
                     onChange={() => selectEvent(event.id)}/>
                 </label>
               )}
-              <div className="manage-row-summary"><strong>{event.name}</strong><span>{formatDate(event.startsAt)}, {event.seats} seats available</span></div>
+              <img className="manage-cover" src={eventPhoto(event)} alt="" loading="lazy" decoding="async"/>
+              <div className="manage-row-summary">
+                <h3>{event.name}</h3>
+                <time dateTime={event.startsAt}>{formatDate(event.startsAt)}</time>
+                <span>{event.seats} {event.seats === 1 ? 'seat' : 'seats'} available</span>
+              </div>
             </div>
             {!readOnly && <EventAdminActions event={event} busy={busy} {...adminActions}/>}
-          </div>
+          </article>
         ))}
       </div>
       {selecting && selectedEvents.length > 0 && (
