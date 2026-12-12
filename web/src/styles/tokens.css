@@ -15,6 +15,7 @@
   --panel-surface: #fff;
   --panel-edge: #243d2918;
   --panel-shadow: 0 3px 10px #203c2810;
+  --focus-ring: #7ab3bd;
 
   --radius-compact: 8px;
   --radius-control: 12px;
@@ -25,11 +26,22 @@
 }
 
 :root[data-theme="dark"], .theme-dark {
-  --text-default: #eef3ff;
-  --text-muted: #b7c4d8;
+  --surface: #09090b;
+  --hero-glow: #18181b;
+  --text-default: #fafafa;
+  --text-muted: #b8b8c0;
+  --text-on-primary: #09090b;
   --text-danger: #ffaf94;
   --text-success: #cef3d4;
-  --panel-surface: #151d2c;
-  --panel-edge: #c9d9ff22;
+  --ink: var(--text-default);
+  --muted: var(--text-muted);
+  --line: var(--panel-edge);
+  --panel-surface: #141416;
+  --panel-edge: #26262a;
   --panel-shadow: 0 3px 10px #0003;
+  --accent: #c6f63b;
+  --ticket-button: #fafafa;
+  --focus-ring: var(--accent);
+  --dialog-scrim: #0009;
+  color-scheme: dark;
 }

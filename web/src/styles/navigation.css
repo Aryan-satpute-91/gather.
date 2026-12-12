@@ -2,7 +2,7 @@ html { overflow-x: clip; }
 body, #root { min-inline-size: 0; }
 
 body { background-color: #1d211e; }
-:root[data-theme="dark"] body { background-color: #111725; }
+:root[data-theme="dark"] body { background-color: var(--surface); }
 
 #root {
   --page-inset: 10px;
@@ -126,11 +126,11 @@ body { background-color: #1d211e; }
 .status-page h1 { max-width: 22ch; font: 800 clamp(31px, 6vw, 64px)/1.05 Manrope, sans-serif; letter-spacing: -.05em; }
 .status-page p { max-width: 44ch; color: var(--muted); }
 .status-page .status-code { font: 750 clamp(24px, 5vw, 52px)/1 Manrope, sans-serif; color: #648154; }
-.theme-dark .status-code { color: #91caaf; }
+.theme-dark .status-page .status-code { color: var(--accent); }
 .status-page .button { margin-top: 10px; min-height: 42px; }
 
 .switch-mode a { color: #537b62; font-weight: 700; }
-.theme-dark .switch-mode a { color: #8ce6ff; }
+.theme-dark .switch-mode a { color: var(--accent); }
 .switch-mode [aria-disabled=true] { opacity: .55; }
 .field-hint { font-size: .8125rem; font-weight: 400; color: var(--muted); }
 .alert-success { color: #1b4135; border-color: #c1ddba; background: #edf8e7; }
@@ -166,7 +166,6 @@ body { background-color: #1d211e; }
     transform-origin: top center;
     transition: opacity .2s ease, transform .26s cubic-bezier(.2,.8,.2,1), visibility 0s linear .26s;
   }
-  .app-shell.theme-dark .topbar .main-nav { background: #111728; }
   .topbar .main-nav[data-open=true] {
     opacity: 1;
     visibility: visible;
