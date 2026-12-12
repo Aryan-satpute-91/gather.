@@ -31,7 +31,6 @@
 
 .topbar,
 .discover-shell .topbar,
-.discover-shell .manual-events .filter-panel,
 .reel-controls {
   border: 1px solid var(--glass-edge);
   border-radius: var(--radius-card);
@@ -41,7 +40,12 @@
 }
 
 .topbar { padding-inline: clamp(9px, 1.1vw, 13px); }
-.discover-shell .manual-events .filter-panel { color: var(--catalog-ink); }
+.discover-shell .manual-events .filter-panel {
+  color: var(--catalog-ink);
+  border: 1px solid var(--catalog-line);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--catalog-surface) 78%, transparent);
+}
 .reel-controls {
   border: 0;
   border-radius: var(--radius-pill);

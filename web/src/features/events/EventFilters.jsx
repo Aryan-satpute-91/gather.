@@ -29,7 +29,7 @@ export default function EventFilters({ filters, onChange, onReset }) {
   ));
 
   return (
-    <section className="filter-panel filter-panel-grouped" aria-label="Event filters" data-filtered={hasFilters}>
+    <section className="filter-panel" aria-label="Event filters" data-filtered={hasFilters}>
       <label className="filter-field search-box">
         <span>Search events</span>
         <span className="filter-search-input">
@@ -47,7 +47,13 @@ export default function EventFilters({ filters, onChange, onReset }) {
       >
         Dates &amp; price{rangeCount > 0 && <span>({rangeCount})</span>} <Icon name="chevron-down" size={14}/>
       </button>
-      <div className="filter-ranges" id={rangesId} data-open={rangesOpen}>
+      {hasFilters && (
+        <button className="button-secondary filter-clear" type="button" onClick={() => {
+          onReset();
+          searchInput.current?.focus();
+        }}>Clear filters</button>
+      )}
+      <div className="filter-ranges" id={rangesId} hidden={!rangesOpen}>
         <fieldset className="filter-range">
           <legend>Dates</legend>
           <div className="filter-range-fields">{dates}</div>
@@ -57,10 +63,6 @@ export default function EventFilters({ filters, onChange, onReset }) {
           <div className="filter-range-fields">{prices}</div>
         </fieldset>
       </div>
-      <button className="button-secondary filter-clear" type="button" onClick={() => {
-        onReset();
-        searchInput.current?.focus();
-      }}>Clear filters</button>
     </section>
   );
 }
