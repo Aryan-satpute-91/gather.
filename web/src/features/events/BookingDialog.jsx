@@ -1,14 +1,47 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { PAGES } from '../../app/routes.js';
 import AppLink from '../../components/AppLink.jsx';
+import RollingNumber from '../../components/RollingNumber.jsx';
 import { formatDate, formatPrice, hasStarted } from '../../shared/format.js';
+import { eventPhoto } from './eventPhotography.js';
 import useBookingReview from './useBookingReview.js';
+
+function animateBookingPhoto(dialog, photo, from) {
+  if (!from || from.top < 0 || from.bottom > window.innerHeight || !photo.animate) return;
+
+  const to = photo.getBoundingClientRect();
+  const flight = photo.cloneNode();
+  flight.className = 'booking-photo-flight';
+  flight.setAttribute('aria-hidden', 'true');
+  dialog.append(flight);
+  photo.style.visibility = 'hidden';
+
+  const frames = [from, to].map(({ left, top, width, height }, index) => ({
+    left: `${left}px`,
+    top: `${top}px`,
+    width: `${width}px`,
+    height: `${height}px`,
+    borderRadius: index === 0 ? '0px' : getComputedStyle(photo).borderRadius,
+  }));
+  const move = flight.animate(frames, { duration: 310, easing: 'cubic-bezier(.2, .8, .25, 1)', fill: 'both' });
+  function revealPhoto() {
+    flight.remove();
+    photo.style.removeProperty('visibility');
+  }
+  move.addEventListener('finish', revealPhoto, { once: true });
+  return () => {
+    move.cancel();
+    revealPhoto();
+  };
+}
 
 export default function BookingDialog({ selection, book, refreshEvent, onClose, onBooked }) {
   const { event, tickets, pending, phase, problem, blocked, unavailable, changeTickets, confirm, refreshAvailability } =
     useBookingReview(selection.event, { book, refreshEvent, onBooked });
   const dialog = useRef(null);
+  const form = useRef(null);
   const title = useRef(null);
+  const photo = useRef(null);
   const started = hasStarted(event.startsAt);
   const invalidQuantity = tickets > event.seats;
   const ticketLabel = tickets === 1 ? 'ticket' : 'tickets';
@@ -16,16 +49,34 @@ export default function BookingDialog({ selection, book, refreshEvent, onClose, 
 
   useLayoutEffect(() => {
     const node = dialog.current;
-    const trigger = selection.trigger;
+    const { trigger, triggerBounds, photoBounds } = selection;
     node.showModal();
     title.current.focus();
+
+    let entrance;
+    let stopPhoto;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const body = form.current;
+      const bounds = body.getBoundingClientRect();
+      const x = Math.max(0, Math.min(bounds.width, triggerBounds.left + triggerBounds.width / 2 - bounds.left));
+      const y = Math.max(0, Math.min(bounds.height, triggerBounds.top + triggerBounds.height / 2 - bounds.top));
+      const transformOrigin = `${x}px ${y}px`;
+      stopPhoto = animateBookingPhoto(node, photo.current, photoBounds);
+      entrance = body.animate?.(
+        [{ transformOrigin, transform: 'scale(.965)', opacity: .45 },
+          { transformOrigin, transform: 'scale(1)', opacity: 1 }],
+        { duration: 260, easing: 'cubic-bezier(.22, .75, .25, 1)' },
+      );
+    }
     return () => {
+      entrance?.cancel();
+      stopPhoto?.();
       node.close();
       if (trigger?.isConnected) {
         (trigger.disabled ? trigger.closest('article') : trigger)?.focus({ preventScroll: true });
       }
     };
-  }, [selection.trigger]);
+  }, [selection]);
 
   return (
     <dialog
@@ -39,11 +90,21 @@ export default function BookingDialog({ selection, book, refreshEvent, onClose, 
         if (!pending) onClose();
       }}
     >
-      <form className="grid gap-5" onSubmit={(event) => { event.preventDefault(); void confirm(); }}>
-        <header>
-          <span className="eyebrow">Review booking</span>
-          <h2 id="booking-dialog-title" ref={title} tabIndex={-1}>{event.name}</h2>
+      <form ref={form} className="grid gap-5" onSubmit={(event) => { event.preventDefault(); void confirm(); }}>
+        <header className="booking-dialog-heading">
+          <div>
+            <h2 id="booking-dialog-title" ref={title} tabIndex={-1}>{event.name}</h2>
+          </div>
+          <img className="booking-dialog-photo" ref={photo} src={eventPhoto(event)} alt=""/>
         </header>
+        <ol className="booking-steps" aria-label="Booking progress">
+          <li data-complete={phase === 'booking'} aria-current={phase !== 'booking' ? 'step' : undefined}>
+            <span aria-hidden="true">1</span> Review
+          </li>
+          <li aria-current={phase === 'booking' ? 'step' : undefined}>
+            <span aria-hidden="true">2</span> Confirm
+          </li>
+        </ol>
         <dl className="booking-details grid grid-cols-2 gap-x-4 gap-y-3">
           <div><dt>Date and time</dt><dd><time dateTime={event.startsAt}>{formatDate(event.startsAt)}</time></dd></div>
           <div><dt>Venue</dt><dd>{event.venue}</dd></div>
@@ -57,16 +118,16 @@ export default function BookingDialog({ selection, book, refreshEvent, onClose, 
               aria-label={invalidQuantity && !unavailable ? `Set quantity to ${event.seats}` : 'Remove one ticket'}
               disabled={pending || blocked || tickets <= 1} onClick={() => changeTickets(-1)}
             >−</button>
-            <span>{tickets}</span>
+            <RollingNumber value={tickets}/>
             <button className="button-icon" type="button" aria-label="Add one ticket"
               disabled={pending || blocked || tickets >= event.seats} onClick={() => changeTickets(1)}>+</button>
           </div>
           <p className="booking-total" role="status" aria-atomic="true">
-            {tickets} {ticketLabel} × {formatPrice(event.price)} = <strong>{formatPrice(tickets * event.price)}</strong>
+            {tickets} {ticketLabel} × {formatPrice(event.price)} = <strong><RollingNumber value={tickets * event.price} format={formatPrice}/></strong>
           </p>
         </div>
         {notice && <p className="booking-problem" role="alert">{notice}</p>}
-        <p role="status" className={phase === 'refreshing' ? undefined : 'sr-only'}>
+        <p role="status" className="sr-only">
           {phase === 'refreshing' ? 'Checking availability…' : phase === 'booking' ? 'Booking…' : ''}
         </p>
         {problem?.kind === 'unknown' && (
@@ -80,7 +141,8 @@ export default function BookingDialog({ selection, book, refreshEvent, onClose, 
         <div className="booking-dialog-actions">
           <button className="button-secondary" disabled={pending} type="button" onClick={onClose}>Go back</button>
           <button className="button button-accent" disabled={pending || blocked || invalidQuantity} type="submit">
-            {phase === 'booking' ? 'Booking…' : 'Confirm booking'}
+            {pending && <span className="motion-spinner" aria-hidden="true"/>}
+            <span>{phase === 'refreshing' ? 'Checking availability…' : phase === 'booking' ? 'Booking…' : 'Confirm booking'}</span>
           </button>
         </div>
       </form>

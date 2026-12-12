@@ -1,13 +1,10 @@
 /* Discovery carousel and booking grid. */
 .discover-shell {
   --catalog-gutter: clamp(12px, 1.8vw, 40px);
-  --discover-surface: #f3f7ed;
   position: relative;
   padding: 0;
-  background-color: var(--discover-surface);
+  background-color: var(--surface);
 }
-
-.discover-shell.theme-dark { --discover-surface: #050712; }
 
 .discover-shell .topbar {
   position: absolute;
@@ -23,9 +20,8 @@
 .discovery-reel {
   --reel-ink: var(--text-default);
   --reel-muted: var(--text-muted);
-  --studio-beam: #fff8df;
-  --studio-halo: #fff8df82;
-  --studio-highlight: #fff7d866;
+  --studio-beam: #ffffffbd;
+  --studio-highlight: #ffffff66;
   --studio-shade: #29231825;
   isolation: isolate;
   position: relative;
@@ -39,34 +35,22 @@
   transition: color .65s ease;
 }
 
-.discovery-reel::before,
-.discovery-reel::after {
+.discovery-reel::before {
   position: absolute;
   z-index: -1;
   inset: 0;
+  background: linear-gradient(120deg, var(--studio-beam), transparent 64%);
   mask-image: linear-gradient(#000 70%, transparent);
   pointer-events: none;
   content: "";
 }
 
-.discovery-reel::before {
-  background: radial-gradient(ellipse at 50% 12%, #17244e 0%, #080c24 46%, #040610 82%);
-  opacity: 0;
-  transition: opacity .65s ease;
-}
-
-.discovery-reel::after {
-  background: radial-gradient(ellipse 77% 82% at -7% 22%, var(--studio-beam), var(--studio-halo) 38%, transparent 82%);
-}
-
 .theme-dark .discovery-reel {
-  --studio-beam: #f1c17a65;
-  --studio-halo: #9d674b3b;
-  --studio-highlight: #ffe0aa73;
+  --studio-beam: #243963;
+  --studio-highlight: #c7dbff54;
   --studio-shade: #05061755;
 }
 
-.theme-dark .discovery-reel::before { opacity: 1; }
 
 .reel-intro {
   position: relative;
@@ -89,7 +73,6 @@
   transition: color .65s ease;
 }
 
-.reel-intro .reel-eyebrow { font-weight: 700; }
 
 .reel-browse {
   margin-top: 18px;
@@ -257,27 +240,12 @@
 .discover-shell .manual-events {
   --catalog-ink: var(--text-default);
   --catalog-muted: var(--text-muted);
-  --catalog-surface: #fcfdf8;
+  --catalog-surface: #fff;
   --catalog-line: #53715932;
   --catalog-shadow: inset 0 1px #fff9, 0 9px 26px #30563716;
   --catalog-raised-shadow: inset 0 1px #fff9, 0 16px 34px #30563726;
-  --catalog-lighting:
-    radial-gradient(ellipse at 14% 0%, #b6d6a858, transparent 55%),
-    radial-gradient(ellipse at 90% 26%, #ead8ad51, transparent 55%);
-  position: relative;
-  isolation: isolate;
   min-height: 100svh;
   padding: clamp(22px, 2.75vw, 44px) var(--catalog-gutter) 32px;
-}
-
-.manual-events::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--catalog-lighting);
-  mask-image: linear-gradient(transparent, #000 clamp(90px, 8vw, 150px));
-  pointer-events: none;
-  content: "";
 }
 
 .theme-dark .manual-events {
@@ -285,9 +253,6 @@
   --catalog-line: #a6bfe539;
   --catalog-shadow: inset 0 1px #dce7ff13, 0 9px 28px #0005;
   --catalog-raised-shadow: inset 0 1px #dce7ff29, 0 16px 38px #0008;
-  --catalog-lighting:
-    radial-gradient(ellipse at 12% 0%, #1c386156, transparent 52%),
-    radial-gradient(ellipse at 88% 24%, #39295d4d, transparent 58%);
 }
 
 .discover-shell .manual-events .event-card {
@@ -312,6 +277,9 @@
   letter-spacing: -.035em;
 }
 .manual-event-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   padding: 5px 10px;
   border: 1px solid var(--catalog-line);
   border-radius: var(--radius-pill);
@@ -320,6 +288,7 @@
   font-weight: 650;
   white-space: nowrap;
 }
+.manual-event-total .motion-spinner { margin-inline-end: 3px; }
 
 .manual-events .filter-panel {
   --filter-columns: minmax(0, 1fr) minmax(9rem, 13rem) auto;
@@ -531,6 +500,11 @@
   align-items: center;
   gap: 4px;
 }
+.manual-events .filter-panel .filter-disclosure { border-radius: var(--radius-pill); }
+.manual-events .filter-panel .filter-disclosure[aria-expanded="true"] {
+  border-radius: var(--radius-compact);
+  background: color-mix(in srgb, var(--catalog-surface) 92%, var(--text-default));
+}
 .filter-disclosure[aria-expanded="true"] svg { rotate: 180deg; }
 .manual-events .filter-panel .filter-clear {
   border-color: transparent;
@@ -642,13 +616,16 @@
 
 @media (min-width: 641px) and (max-height: 480px) {
   .discovery-reel { padding-top: 70px; }
-  .reel-intro h1 br { display: none; }
   .reel-intro h1 { margin: 4px 0 6px; }
   .reel-browse { margin-top: 8px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html:has(.discover-shell) { scroll-behavior: smooth; }
+  .manual-events .filter-panel .filter-disclosure {
+    transition: border-radius .23s ease, background-color .23s ease, translate .22s ease, scale .22s ease;
+  }
+  .filter-disclosure svg { transition: rotate .23s ease; }
 }
 
 @media (prefers-reduced-motion: reduce) {

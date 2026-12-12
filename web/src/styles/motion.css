@@ -1,0 +1,138 @@
+.rolling-number {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+}
+.rolling-number > span { display: block; }
+
+.skeleton-block {
+  --skeleton-fill: color-mix(in srgb, var(--text-default) 10%, var(--glass-base));
+  position: relative;
+  overflow: clip;
+  border-radius: var(--radius-compact);
+  background-color: var(--skeleton-fill);
+}
+.skeleton-line { width: 58%; height: .8125rem; }
+.skeleton-line:nth-child(2) { width: 78%; height: 1rem; }
+.skeleton-line:nth-child(3) { width: 45%; }
+.skeleton-action { height: 48px; border-radius: var(--radius-pill); }
+
+.event-card-skeleton .event-cover,
+.app-shell .booking-row-skeleton .booking-date { background-color: var(--skeleton-fill); }
+.event-card-skeleton .event-cover { border-radius: 0; }
+.event-card-skeleton .event-content {
+  display: grid;
+  align-content: end;
+  gap: 12px;
+  min-height: 195px;
+}
+.booking-row-skeleton .booking-date { flex-shrink: 0; }
+.booking-row-skeleton .booking-main {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-height: 86px;
+}
+
+.motion-spinner {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: .85rem;
+  height: .85rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: var(--radius-pill);
+}
+
+.input-feedback { color: var(--text-danger); font-size: var(--text-meta); }
+.form-grid input[aria-invalid="true"] { border-color: var(--text-danger); }
+
+.manage-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.manage-list-heading h3 { font: 650 15px Manrope, sans-serif; }
+.manage-list-heading h3 span { margin-inline-start: 5px; color: var(--text-muted); font-size: var(--text-label); }
+.manage-row > .manage-row-info { display: flex; align-items: center; gap: 8px; }
+.manage-row-summary { display: grid; gap: 4px; }
+.manage-row[data-selected="true"] { background: color-mix(in srgb, var(--text-default) 5%, transparent); }
+.manage-select-hit {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.manage-select-hit input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--text-success);
+}
+
+.event-selection-bar {
+  position: fixed;
+  z-index: 10;
+  inset-inline: 0;
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-card);
+  background: var(--glass-base);
+  box-shadow: var(--glass-shadow);
+  color: var(--text-default);
+  font-size: var(--text-meta);
+}
+.event-selection-stack { display: flex; padding-inline-start: 9px; }
+.event-selection-stack img {
+  width: 34px;
+  height: 34px;
+  margin-inline-start: -9px;
+  border: 2px solid var(--glass-base);
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+.event-selection-feedback { flex-basis: 100%; color: var(--text-muted); }
+
+@media (max-width: 640px) {
+  .event-card-skeleton:nth-child(n+3) { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-spinner { animation: motion-spin .75s linear infinite; }
+  .theme-toggle .theme-icon { animation: theme-icon-enter .26s cubic-bezier(.2, .75, .3, 1); }
+  .event-selection-bar, .event-selection-stack img { animation: content-enter .25s ease-out; }
+  .skeleton-block::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, #ffffff52, transparent);
+    content: "";
+    animation: skeleton-shimmer 1.35s ease-in-out infinite;
+  }
+}
+
+@keyframes motion-spin { to { transform: rotate(1turn); } }
+@keyframes theme-icon-enter {
+  from { opacity: 0; transform: rotate(-50deg) scale(.75); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
+@keyframes content-enter {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes skeleton-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}

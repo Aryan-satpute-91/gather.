@@ -1,5 +1,6 @@
 import React from 'react';
 import Icon from '../../components/Icon.jsx';
+import RollingNumber from '../../components/RollingNumber.jsx';
 import { formatDate, formatPrice, hasStarted } from '../../shared/format.js';
 import { eventPhoto } from './eventPhotography.js';
 
@@ -30,14 +31,13 @@ export default function EventCard({ event, onBook, demoMode }) {
         <div className="event-bottom">
           <div><strong>{formatPrice(event.price)}</strong><span> per ticket</span></div>
           <span className={event.seats < 5 ? 'seats low' : 'seats'}>
-            {event.seats < 1 ? 'Sold out' : `${event.seats} left`}
+            {event.seats < 1 ? 'Sold out' : <><RollingNumber value={event.seats}/> left</>}
           </span>
         </div>
         <div className="event-actions">
           <button className="button button-accent" type="button" aria-haspopup="dialog" disabled={unavailable}
             onClick={(click) => onBook(click.currentTarget)}>
             {started ? 'Event started' : soldOut ? 'Sold out' : demoMode ? 'Demo mode' : 'Book tickets'}
-            {!unavailable && <Icon name="arrow" size={15}/>}
           </button>
         </div>
       </div>

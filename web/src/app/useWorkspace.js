@@ -57,7 +57,7 @@ export default function useWorkspace(token, page, onUnauthorized) {
     return run(async () => {
       await eventApi.save(token, eventId, eventPayload(draft));
       refreshEvents();
-    }, eventId ? 'Event details updated.' : 'Your event is live.');
+    }, eventId ? 'Event details updated.' : 'Event published.');
   }
 
   function deleteEvent(eventId) {

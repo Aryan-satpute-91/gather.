@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
-import Icon from '../../components/Icon.jsx';
+import React, { useId, useState } from 'react';
 import CategorySelect from '../events/CategorySelect.jsx';
 import { eventDraft } from '../events/eventFields.js';
 
 export default function EventForm({ event, busy, onSave, onCancel }) {
   const [draft, setDraft] = useState(() => eventDraft(event));
+  const feedbackId = useId();
+  const invalidPrice = draft.price !== '' && Number(draft.price) < 0;
+  const invalidSeats = draft.seats !== '' && (!Number.isSafeInteger(Number(draft.seats)) || Number(draft.seats) < 0);
   const change = (key, value) => setDraft((current) => ({ ...current, [key]: value }));
   const field = (key) => ({
     value: draft[key],
@@ -23,7 +25,6 @@ export default function EventForm({ event, busy, onSave, onCancel }) {
     <form className="admin-form" onSubmit={submit}>
       <div className="admin-form-head">
         <div>
-          <span className="eyebrow">{event ? 'UPDATE DETAILS' : 'NEW GATHERING'}</span>
           <h3>{event ? 'Edit event' : 'Create an event'}</h3>
         </div>
         {event && <button type="button" className="text-button" disabled={busy} onClick={onCancel}>Cancel edit</button>}
@@ -36,11 +37,19 @@ export default function EventForm({ event, busy, onSave, onCancel }) {
         <label>Venue<input required {...field('venue')}/></label>
         <label>Category<CategorySelect value={draft.category} onChange={(value) => change('category', value)}/></label>
         <label>Date &amp; time<input required type="datetime-local" {...field('startsAt')}/></label>
-        <label>Ticket price<input required type="number" min="0" step="0.01" {...field('price')}/></label>
-        <label>Available seats<input required type="number" min="0" step="1" {...field('seats')}/></label>
+        <label>Ticket price
+          <input required type="number" min="0" step="0.01" aria-invalid={invalidPrice || undefined}
+            aria-describedby={invalidPrice ? `${feedbackId}-price` : undefined} {...field('price')}/>
+          {invalidPrice && <span className="input-feedback" id={`${feedbackId}-price`}>Enter a price of zero or more.</span>}
+        </label>
+        <label>Available seats
+          <input required type="number" min="0" step="1" aria-invalid={invalidSeats || undefined}
+            aria-describedby={invalidSeats ? `${feedbackId}-seats` : undefined} {...field('seats')}/>
+          {invalidSeats && <span className="input-feedback" id={`${feedbackId}-seats`}>Enter zero or a positive whole number.</span>}
+        </label>
       </fieldset>
       <button className="button button-dark" disabled={busy}>
-        {event ? 'Save changes' : 'Publish event'}<Icon name="arrow" size={16}/>
+        {event ? 'Save changes' : 'Publish event'}
       </button>
     </form>
   );

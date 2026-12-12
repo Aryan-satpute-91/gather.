@@ -1,10 +1,8 @@
 import React from 'react';
-import Icon from './Icon.jsx';
 
-export function EmptyState({ icon = 'spark', title, description, children }) {
+export function EmptyState({ title, description, children }) {
   return (
     <div className="empty-state">
-      <span className="empty-icon"><Icon name={icon} size={24}/></span>
       <h3>{title}</h3>
       {description && <p>{description}</p>}
       {children}
@@ -12,8 +10,10 @@ export function EmptyState({ icon = 'spark', title, description, children }) {
   );
 }
 
-export function ResourceStatus({ resource, label }) {
-  if (resource.status === 'loading') return <p className="resource-status" role="status">Loading {label}…</p>;
+export function ResourceStatus({ resource, label, quietLoading = false }) {
+  if (resource.status === 'loading') {
+    return <p className={quietLoading ? 'sr-only' : 'resource-status'} role="status">Loading {label}…</p>;
+  }
   if (resource.status !== 'error') return null;
   return (
     <div className="resource-error" role="alert">

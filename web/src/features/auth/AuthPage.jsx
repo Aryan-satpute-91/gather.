@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import AppLink from '../../components/AppLink.jsx';
 import Brand from '../../components/Brand.jsx';
-import Icon from '../../components/Icon.jsx';
 import SiteFooter from '../../components/SiteFooter.jsx';
 import ThemeToggle from '../../components/ThemeToggle.jsx';
 import { DEMO_MODE } from '../../config/env.js';
@@ -32,24 +31,18 @@ export default function AuthPage({ onSession, sessionFeedback, registering, alte
         <section className="auth-story">
           <Brand inverse/>
           <div className="story-copy">
-            <span className="eyebrow eyebrow-light"><Icon name="spark" size={14}/> YOUR NEXT GOOD STORY</span>
-            <div className="story-headline">Make room<br/>for <em>something</em><br/>memorable.</div>
-            <p>Thoughtful gatherings, loud rooms, and the people you came to meet.</p>
+            <div className="story-headline">Find events and book tickets.</div>
+            <p>Browse concerts and workshops, then find your tickets in My bookings.</p>
           </div>
-          <div className="story-foot"><span>GOOD THINGS HAPPEN TOGETHER</span></div>
-          <div className="story-orbit"/>
-          <div className="story-orbit orbit-two"/>
-          <div className="story-orbit orbit-three"/>
         </section>
         <section className="auth-panel">
           <div className="auth-mobile-brand"><Brand/></div>
           <div className="auth-card">
-            <span className="eyebrow">A PLACE FOR YOUR PLANS</span>
             <h1>{registering ? 'Create an account' : 'Sign in'}</h1>
             <p className="auth-subtitle">
-              {registering ? 'Create an account to find your next favorite thing.' : 'Sign in to pick up where you left off.'}
+              {registering ? 'Create an account to book tickets.' : 'Sign in to book tickets or view your bookings.'}
             </p>
-            {DEMO_MODE && <p className="demo-mode-notice">Demo mode · Sign in with an existing account to browse the read-only preview.</p>}
+            {DEMO_MODE && <p className="demo-mode-notice">Sign in with an existing account to browse the read-only demo.</p>}
             {(!DEMO_MODE || !registering) && <form onSubmit={submit} className="auth-form">
               {registering && (
                 <label>Your name
@@ -69,16 +62,15 @@ export default function AuthPage({ onSession, sessionFeedback, registering, alte
                 </div>
               )}
               <button className="button button-dark button-wide" disabled={busy}>
-                {busy ? 'One moment…' : registering ? 'Create account' : 'Sign in'}<Icon name="arrow" size={17}/>
+                {busy ? (registering ? 'Creating account…' : 'Signing in…') : registering ? 'Create account' : 'Sign in'}
               </button>
             </form>}
             {(!DEMO_MODE || registering) && <p className="switch-mode">
-              {registering ? 'Already have an account?' : 'New around here?'}{' '}
+              {registering ? 'Already have an account?' : 'Need an account?'}{' '}
               <AppLink to={alternatePath} aria-disabled={busy || undefined} onClick={(event) => { if (busy) event.preventDefault(); }}>
                 {registering ? 'Sign in' : 'Create an account'}
               </AppLink>
             </p>}
-            <div className="auth-note"><span className="tiny-dot"/> Your plans are personal and always yours.</div>
           </div>
         </section>
       </main>

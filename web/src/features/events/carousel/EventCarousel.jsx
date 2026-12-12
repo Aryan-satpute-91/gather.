@@ -12,9 +12,8 @@ export default function EventCarousel({ events, theme }) {
   return (
     <section className="discovery-reel" aria-labelledby="discovery-title">
       <div className="reel-intro">
-        <p className="reel-eyebrow">What’s on</p>
-        <h1 id="discovery-title">Make a little room<br/> for wonder.</h1>
-        <p>Find live music, workshops, and good reasons to get together.</p>
+        <h1 id="discovery-title">Find your next event.</h1>
+        <p>Browse concerts, workshops, sports, and more, and book tickets on Gather.</p>
         <a className="button button-accent reel-browse" href="#all-events">See all events <span aria-hidden="true">↓</span></a>
       </div>
       <div

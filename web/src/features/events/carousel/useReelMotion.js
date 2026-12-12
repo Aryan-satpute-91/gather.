@@ -2,12 +2,17 @@ import { useEffect, useRef } from 'react';
 import { measureReel, placeCards, wrap } from './reelLayout.js';
 
 const AUTOPLAY_SPEED = 0.00052;
+const SNAP_SPEED = 0.00022;
+const SNAP_PAUSE_MS = 950;
 
 export default function useReelMotion(count, theme) {
   const stage = useRef(null);
   const track = useRef(null);
   const layout = useRef(null);
-  const motion = useRef({ phase: 2.5, speed: 0, target: null, drag: null, hovered: false, focused: false });
+  const motion = useRef({
+    phase: 2.5, speed: 0, target: null, snapPending: false, resumeAt: 0,
+    drag: null, hovered: false, focused: false,
+  });
   const suppressClick = useRef(false);
   const canRotate = count > 1;
 
@@ -18,6 +23,7 @@ export default function useReelMotion(count, theme) {
     if (count === 1) state.phase = 0;
     state.target = null;
     state.speed = 0;
+    state.snapPending = false;
     const view = stage.current;
     const reel = track.current;
     const cards = reel.children;
@@ -35,20 +41,27 @@ export default function useReelMotion(count, theme) {
       const elapsed = lastTime === undefined ? 0 : Math.min(32, time - lastTime);
       lastTime = time;
       if (canRotate && !state.drag) {
+        if (state.snapPending && (reducedMotion.matches || state.focused || Math.abs(state.speed) < SNAP_SPEED)) {
+          state.target = Math.round(state.phase);
+          state.snapPending = false;
+        }
         if (state.target !== null) {
           const distance = state.target - state.phase;
-          if (reducedMotion.matches || Math.abs(distance) < 0.002) {
+          if (reducedMotion.matches || (Math.abs(distance) < 0.002 && Math.abs(state.speed) < 0.00005)) {
             state.phase = state.target;
             state.target = null;
+            state.speed = 0;
+            state.resumeAt = time + SNAP_PAUSE_MS;
           } else {
-            state.phase += distance * (1 - Math.exp(-elapsed / 115));
+            // A damped spring settles on the centered card with a small elastic overshoot.
+            state.speed = (state.speed + distance * 0.00046 * elapsed) * Math.exp(-elapsed / 43);
+            state.phase += state.speed * elapsed;
           }
         } else if (!reducedMotion.matches && !state.focused) {
           state.phase += state.speed * elapsed;
           state.speed *= Math.exp(-elapsed / 235);
-          if (Math.abs(state.speed) < 0.00005) {
-            state.speed = 0;
-            if (!state.hovered) state.phase += elapsed * AUTOPLAY_SPEED;
+          if (!state.snapPending && !state.hovered && time >= state.resumeAt) {
+            state.phase += elapsed * AUTOPLAY_SPEED;
           }
         }
       }
@@ -79,6 +92,7 @@ export default function useReelMotion(count, theme) {
     if (!canRotate || !layout.current?.pitch || !event.isPrimary || event.button !== 0) return;
     const state = motion.current;
     state.target = null;
+    state.snapPending = false;
     state.speed = 0;
     state.drag = { id: event.pointerId, startX: event.clientX, x: event.clientX, time: event.timeStamp };
   }
@@ -105,12 +119,14 @@ export default function useReelMotion(count, theme) {
     if (state.drag?.id !== event.pointerId) return;
     if (event.type !== 'pointerup' || event.timeStamp - state.drag.time > 90) state.speed = 0;
     state.drag = null;
+    state.snapPending = suppressClick.current;
   }
 
   function turn(direction) {
     const state = motion.current;
     state.speed = 0;
-    state.target = (state.target ?? state.phase) + direction;
+    state.snapPending = false;
+    state.target = (state.target ?? Math.round(state.phase)) + direction;
   }
 
   function enterStage(event) {
