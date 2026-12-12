@@ -111,10 +111,6 @@ html:has(.auth-shell.theme-dark) {
 .auth-modes a[aria-current] { color: var(--auth-selected-text, var(--auth-ink)); }
 .auth-modes a[aria-disabled="true"] { opacity: .55; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .auth-modes::before { transition: transform .24s cubic-bezier(.2, .7, .25, 1); }
-}
-
 .auth-wrap .auth-form input:not([type="checkbox"]) {
   width: 100%;
   min-height: var(--auth-control-height);
