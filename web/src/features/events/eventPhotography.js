@@ -1,5 +1,6 @@
 import { API_BASE_URL } from '../../config/env.js';
-import afterHours from '../../assets/events/after-hours.webp';
+import afterHours from '../../assets/events/after-hours-live-sessions.webp';
+import concertFallback from '../../assets/events/after-hours.webp';
 import cityLights from '../../assets/events/city-lights-10k.webp';
 import clayAndCabernet from '../../assets/events/clay-and-cabernet.webp';
 import creativeSummit from '../../assets/events/creative-summit.webp';
@@ -28,7 +29,7 @@ const DEMO_PHOTOS = new Map([
 ]);
 
 const CATEGORY_PHOTOS = new Map([
-  ['concert', afterHours],
+  ['concert', concertFallback],
   ['conference', creativeSummit],
   ['sports', cityLights],
   ['theatre', houseOfEchoes],
@@ -37,5 +38,5 @@ const CATEGORY_PHOTOS = new Map([
 
 export function eventPhoto(event) {
   if (event.imageKey) return `${API_BASE_URL}/events/images/${encodeURIComponent(event.imageKey)}`;
-  return DEMO_PHOTOS.get(event.code) ?? CATEGORY_PHOTOS.get(event.category) ?? afterHours;
+  return DEMO_PHOTOS.get(event.code) ?? CATEGORY_PHOTOS.get(event.category) ?? concertFallback;
 }
