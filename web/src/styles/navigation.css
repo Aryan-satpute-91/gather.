@@ -1,6 +1,25 @@
 html { overflow-x: clip; }
 body, #root { min-inline-size: 0; }
 
+body { background-color: #1d211e; }
+:root[data-theme="dark"] body { background-color: #111725; }
+
+#root {
+  --page-inset: 10px;
+  min-height: 100svh;
+  padding: var(--page-inset);
+}
+
+#root > :is(.app-shell, .auth-shell) {
+  min-height: calc(100svh - 2 * var(--page-inset));
+  border-radius: var(--radius-hero);
+  overflow: clip;
+}
+
+@media (max-width: 640px) {
+  #root { --page-inset: 6px; }
+}
+
 .topbar {
   --header-height: 52px;
   --header-control: 36px;
@@ -53,13 +72,13 @@ body, #root { min-inline-size: 0; }
 
 .skip-link {
   position: fixed;
-  inset: 8px auto auto 8px;
+  inset: calc(var(--page-inset) + 8px) auto auto calc(var(--page-inset) + 8px);
   z-index: 20;
   padding: 9px 14px;
   border-radius: var(--radius-compact);
   background: var(--ink);
   color: var(--surface);
-  transform: translateY(calc(-100% - 8px));
+  transform: translateY(calc(-100% - var(--page-inset) - 8px));
 }
 
 .skip-link:focus { transform: none; }
@@ -85,7 +104,12 @@ body, #root { min-inline-size: 0; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; min-width: 0; }
 .footer-links a { min-width: 0; overflow-wrap: anywhere; text-underline-offset: 3px; }
 .footer-links a:hover, .footer-links a:focus-visible, .switch-mode a:hover { text-decoration: underline; }
-.auth-shell { background: var(--surface); }
+.auth-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
 .auth-shell > .footer { padding-inline: clamp(16px, 5vw, 60px); margin: 0; color: var(--muted); border-color: var(--line); }
 .auth-shell > .footer.theme-dark .brand { color: var(--ink); }
 
@@ -162,7 +186,7 @@ body, #root { min-inline-size: 0; }
   .topbar .nav-item.active { background: color-mix(in srgb, var(--ink) 9%, transparent); }
   .topbar .nav-item.active::after { display: none; }
   .topbar .nav-item:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
-  .auth-wrap { grid-template-columns: minmax(0, 1fr); min-height: calc(100svh - 85px); }
+  .auth-wrap { grid-template-columns: minmax(0, 1fr); }
   .auth-story { display: none; }
   .auth-panel { min-height: auto; min-width: 0; align-content: center; padding: 80px clamp(16px, 5vw, 36px) 34px; }
   .auth-mobile-brand { display: block; width: min(380px, 100%); margin: 0 auto 28px; }

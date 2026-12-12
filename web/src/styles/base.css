@@ -693,7 +693,7 @@ a {
 }
 
 .auth-wrap {
-  min-height: 100vh;
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: #f6f5f0;
@@ -702,7 +702,6 @@ a {
 .auth-story {
   position: relative;
   overflow: hidden;
-  min-height: 100vh;
   background: #173d33;
   color: #f7f5eb;
   padding: 42px 10%;

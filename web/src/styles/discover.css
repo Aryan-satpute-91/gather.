@@ -1,19 +1,19 @@
 /* Discovery carousel and booking grid. */
 .discover-shell {
   --catalog-gutter: clamp(12px, 1.8vw, 40px);
-  --reel-top-inset: 10px;
+  --discover-surface: #f3f7ed;
   position: relative;
   max-width: none;
-  padding: var(--reel-top-inset) 0 0;
-  background-color: #1d211e;
+  padding: 0;
+  background-color: var(--discover-surface);
 }
 
-.discover-shell.theme-dark { background-color: #050712; }
+.discover-shell.theme-dark { --discover-surface: #050712; }
 
 .discover-shell .topbar {
   position: absolute;
   z-index: 4;
-  top: calc(var(--reel-top-inset) + 8px);
+  top: 8px;
   inset-inline: 0;
   inline-size: min(var(--header-width), calc(100% - clamp(64px, 14vw, 240px)));
   height: var(--header-height);
@@ -33,33 +33,31 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: calc(100svh - 20px);
-  margin: 0 10px 10px;
+  min-height: calc(100svh - 2 * var(--page-inset));
   padding: clamp(90px, 13svh, 160px) 0 clamp(22px, 4svh, 52px);
   overflow: hidden;
-  border-radius: var(--radius-hero);
-  background: #f3f7ed;
   color: var(--reel-ink);
   transition: color .65s ease;
 }
 
-.discovery-reel::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 12%, #17244e 0%, #080c24 46%, #040610 82%);
-  opacity: 0;
-  transition: opacity .65s ease;
-  content: "";
-}
-
+.discovery-reel::before,
 .discovery-reel::after {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: radial-gradient(ellipse 77% 82% at -7% 22%, var(--studio-beam), var(--studio-halo) 38%, transparent 82%);
+  mask-image: linear-gradient(#000 70%, transparent);
   pointer-events: none;
   content: "";
+}
+
+.discovery-reel::before {
+  background: radial-gradient(ellipse at 50% 12%, #17244e 0%, #080c24 46%, #040610 82%);
+  opacity: 0;
+  transition: opacity .65s ease;
+}
+
+.discovery-reel::after {
+  background: radial-gradient(ellipse 77% 82% at -7% 22%, var(--studio-beam), var(--studio-halo) 38%, transparent 82%);
 }
 
 .theme-dark .discovery-reel {
@@ -251,7 +249,10 @@
 
 .discover-shell .footer {
   width: min(100% - 40px, 1230px);
+  margin-top: 0;
   margin-inline: auto;
+  padding-inline: 8px;
+  color: var(--text-muted);
 }
 
 .discover-shell .manual-events {
@@ -261,14 +262,23 @@
   --catalog-line: #53715932;
   --catalog-shadow: inset 0 1px #fff9, 0 9px 26px #30563716;
   --catalog-raised-shadow: inset 0 1px #fff9, 0 16px 34px #30563726;
-  width: 100%;
-  min-height: 100svh;
-  padding: clamp(26px, 4vw, 62px) var(--catalog-gutter) 32px;
-  background:
+  --catalog-lighting:
     radial-gradient(ellipse at 14% 0%, #b6d6a858, transparent 55%),
-    radial-gradient(ellipse at 90% 26%, #ead8ad51, transparent 55%),
-    var(--surface);
-  transition: background-color .65s ease;
+    radial-gradient(ellipse at 90% 26%, #ead8ad51, transparent 55%);
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  padding: clamp(22px, 2.75vw, 44px) var(--catalog-gutter) 32px;
+}
+
+.manual-events::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--catalog-lighting);
+  mask-image: linear-gradient(transparent, #000 clamp(90px, 8vw, 150px));
+  pointer-events: none;
+  content: "";
 }
 
 .theme-dark .manual-events {
@@ -276,10 +286,9 @@
   --catalog-line: #a6bfe539;
   --catalog-shadow: inset 0 1px #dce7ff13, 0 9px 28px #0005;
   --catalog-raised-shadow: inset 0 1px #dce7ff29, 0 16px 38px #0008;
-  background:
+  --catalog-lighting:
     radial-gradient(ellipse at 12% 0%, #1c386156, transparent 52%),
-    radial-gradient(ellipse at 88% 24%, #39295d4d, transparent 58%),
-    var(--surface);
+    radial-gradient(ellipse at 88% 24%, #39295d4d, transparent 58%);
 }
 
 .discover-shell .manual-events .event-card {
@@ -491,10 +500,7 @@
   .manual-events .event-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-.discover-shell .footer { margin-top: 0; padding-inline: 8px; }
-.discover-shell.theme-light .footer,
-.discover-shell.theme-light .footer .brand { color: var(--text-on-dark); border-top: 0; }
-.discover-shell.theme-dark .footer { color: var(--text-muted); }
+.discover-shell.theme-light .footer .brand { color: var(--text-default); }
 .discover-shell .topbar :is(.nav-item, .user-greeting) { color: var(--text-muted); font-size: var(--text-meta); }
 .discover-shell .topbar :is(.nav-item.active, .nav-item:hover, .brand) { color: var(--text-default); }
 .discover-shell .topbar .brand { font-size: var(--text-card-title); }
@@ -589,6 +595,7 @@
 .discover-shell.theme-dark .footer {
   width: 100%;
   padding-inline: var(--catalog-gutter);
+  color: var(--text-muted);
 }
 .discover-shell.theme-dark .footer .brand { color: var(--text-default); }
 .discover-shell.theme-dark :is(.brand-period, .theme-icon, .avatar) { color: inherit; }
@@ -612,10 +619,7 @@
 }
 
 @media (max-width: 640px) {
-  .discover-shell { --reel-top-inset: 6px; }
   .discovery-reel {
-    min-height: calc(100svh - 12px);
-    margin: 0 6px 6px;
     padding: max(86px, 13svh) 0 26px;
     --text-hero: clamp(2.125rem, 9.5vw, 3.125rem);
   }
