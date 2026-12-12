@@ -34,6 +34,7 @@ export default function EventCarousel({ events }) {
               <div className="reel-ground-shadow" aria-hidden="true"/>
               <a
                 className="reel-poster spotlight-card"
+                data-category={event.category}
                 href={`#event-${event.id}`}
                 aria-label={`View ${event.name}`}
                 draggable={false}

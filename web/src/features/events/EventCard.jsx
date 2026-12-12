@@ -23,7 +23,8 @@ export default function EventCard({ event, onBook, demoMode }) {
   const unavailable = started || soldOut || demoMode;
 
   return (
-    <article className="event-card spotlight-card" id={`event-${event.id}`} tabIndex={-1} {...cardSpotlightHandlers}>
+    <article className="event-card spotlight-card" id={`event-${event.id}`} data-category={event.category}
+      tabIndex={-1} {...cardSpotlightHandlers}>
       <EventCover event={event}/>
       <div className="event-content">
         <div className="event-date"><Icon name="calendar" size={15}/><span>{formatDate(event.startsAt)}</span></div>

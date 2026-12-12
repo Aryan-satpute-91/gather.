@@ -477,9 +477,15 @@
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (not (prefers-reduced-transparency: reduce)) {
   .theme-dark .spotlight-card {
+    --spotlight-color: var(--accent);
     --spotlight-origin: var(--spotlight-x, 50%) var(--spotlight-y, 50%);
-    --spotlight-wash: radial-gradient(circle 180px at var(--spotlight-origin), color-mix(in srgb, var(--accent) 15%, transparent), transparent);
+    --spotlight-wash: radial-gradient(circle 180px at var(--spotlight-origin), color-mix(in srgb, var(--spotlight-color) 15%, transparent), transparent);
   }
+
+  .theme-dark .spotlight-card[data-category="concert" i] { --spotlight-color: #ff6475; }
+  .theme-dark .spotlight-card[data-category="conference" i] { --spotlight-color: #69b8ff; }
+  .theme-dark .spotlight-card[data-category="theatre" i] { --spotlight-color: #bf90ff; }
+  .theme-dark .spotlight-card[data-category="workshop" i] { --spotlight-color: #f9bb61; }
 
   .theme-dark .event-card.spotlight-card { position: relative; }
   .theme-dark .event-card.spotlight-card:hover { background-image: var(--spotlight-wash); }
@@ -492,7 +498,8 @@
       inset: 0;
       padding: 2px;
       border-radius: inherit;
-      background: radial-gradient(circle 140px at var(--spotlight-origin), #f3ffcc, var(--accent) 38%, transparent 100%);
+      background: radial-gradient(circle 140px at var(--spotlight-origin),
+        color-mix(in srgb, var(--spotlight-color) 35%, white), var(--spotlight-color) 38%, transparent);
       mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       mask-composite: exclude;
       opacity: 0;
