@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown } from 'lucide-react';
 import Brand from '../../components/Brand.jsx';
 import concert from '../../assets/auth/live-concert.webp';
 import gallery from '../../assets/auth/museum-gallery.webp';
@@ -63,7 +62,7 @@ export default function AuthTicketStage({ registering, dark }) {
     // Leave a full interval after each manual shuffle.
     const interval = window.setInterval(() => {
       const rig = ticketRig.current;
-      if (reducedMotion.matches || document.hidden || !rig || rig.querySelector(':focus-visible')) return;
+      if (reducedMotion.matches || document.hidden || !rig?.getClientRects().length || rig.querySelector(':focus-visible')) return;
       if (hover.matches && rig.matches(':hover')) return;
       shuffle();
     }, SHUFFLE_INTERVAL_MS);
@@ -130,15 +129,10 @@ export default function AuthTicketStage({ registering, dark }) {
           {registering ? 'Your front row to the city.' : 'Step into live moments.'}
         </p>
         {dark ? (
-          <>
-            <p className="auth-stage-hint">
-              <span className="auth-stage-pointer-hint">Hover to tilt the stack. </span>
-              Select a ticket to shuffle.
-            </p>
-            <a className="auth-stage-next" href="#auth-page-footer" aria-label="Go to footer">
-              <ArrowDown size={15} aria-hidden="true"/>
-            </a>
-          </>
+          <p className="auth-stage-hint">
+            <span className="auth-stage-pointer-hint">Hover to tilt the stack. </span>
+            Select a ticket to shuffle.
+          </p>
         ) : <p className="auth-stage-description">Discover concerts, workshops, and more.</p>}
       </div>
     </section>

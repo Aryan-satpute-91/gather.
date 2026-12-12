@@ -97,7 +97,7 @@ export default function AuthPage({ onSession, sessionFeedback, registering, alte
         </section>
         <AuthTicketStage key={theme} registering={registering} dark={dark}/>
       </main>
-      <SiteFooter theme={theme} id={dark ? 'auth-page-footer' : undefined}/>
+      <SiteFooter theme={theme}/>
     </div>
   );
 }
