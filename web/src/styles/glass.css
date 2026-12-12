@@ -1,17 +1,17 @@
 /* Glass is reserved for the navigation, filter and control surfaces. */
 :root {
-  --glass-base: #f3f8f3;
-  --glass-surface: linear-gradient(145deg, #fffc, #edf4e381);
-  --glass-edge: #7d917554;
-  --glass-shadow: inset 0 1px #fff9, 0 5px 18px #233d221a;
-  --lens-clear: #f7fdf043;
-  --lens-primary: #17382ded;
-  --lens-accent: #d5ef8790;
+  --glass-base: var(--panel-surface);
+  --glass-surface: rgb(255 255 255 / 88%);
+  --glass-edge: var(--panel-edge);
+  --glass-shadow: var(--panel-shadow), 0 6px 18px #0000000c;
+  --lens-clear: var(--panel-surface);
+  --lens-primary: var(--text-default);
+  --lens-accent: var(--text-default);
   --lens-accent-text: var(--text-on-primary);
-  --lens-sheen: linear-gradient(158deg, #ffffff68, #ffffff1a 43%, transparent 58%, #93b8ab23);
-  --lens-rim: linear-gradient(145deg, #fff 4%, #ffffffc4 31%, #6e8d7b59 63%, #fffffff0 100%);
-  --lens-shadow: inset 0 0 8px #fff7, inset 0 -3px 8px #47705826, 0 4px 10px #203c2823;
-  --lens-hover: inset 0 0 12px #fffa, inset 0 -3px 8px #47705832, 0 7px 17px #203c2830;
+  --lens-sheen: linear-gradient(158deg, #fffa, transparent 60%, #00000004);
+  --lens-rim: linear-gradient(145deg, #fff 4%, #fff9 31%, #00000010 63%, #fffe 100%);
+  --lens-shadow: var(--panel-shadow);
+  --lens-hover: 0 3px 8px #00000012;
 }
 
 :root[data-theme=dark], .theme-dark {
@@ -38,6 +38,8 @@
   box-shadow: var(--glass-shadow);
   backdrop-filter: blur(16px) saturate(145%);
 }
+
+.theme-light .reel-controls { box-shadow: var(--glass-shadow); }
 
 .topbar { padding-inline: clamp(9px, 1.1vw, 13px); }
 
@@ -171,6 +173,22 @@
 }
 
 :is(:root[data-theme="dark"], .theme-dark) .button.button-accent::before { content: none; }
+
+:is(:root[data-theme="light"], .theme-light) .button:is(.button-accent, .button-dark):not(:disabled) {
+  border-color: transparent;
+  background: var(--text-default);
+  color: var(--text-on-primary);
+  box-shadow: none;
+  backdrop-filter: none;
+  filter: none;
+}
+
+:is(:root[data-theme="light"], .theme-light) .button:is(.button-accent, .button-dark)::before { content: none; }
+.theme-light .button.button-accent:disabled {
+  border-color: var(--panel-edge);
+  background: #eeeef0;
+  color: var(--text-muted);
+}
 
 @media (forced-colors: active) {
   :is(button, .button)::before { content: none; }

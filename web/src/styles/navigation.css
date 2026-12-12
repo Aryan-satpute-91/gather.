@@ -1,9 +1,6 @@
 html { overflow-x: clip; }
 body, #root { min-inline-size: 0; }
 
-body { background-color: #1d211e; }
-:root[data-theme="dark"] body { background-color: var(--surface); }
-
 #root {
   --page-inset: 10px;
   min-height: 100svh;
@@ -130,6 +127,7 @@ body { background-color: #1d211e; }
 .status-page .button { margin-top: 10px; min-height: 42px; }
 
 .switch-mode a { color: #537b62; font-weight: 700; }
+.theme-light .switch-mode a { color: var(--text-default); text-decoration: underline; text-underline-offset: 3px; }
 .theme-dark .switch-mode a { color: var(--accent); }
 .switch-mode [aria-disabled=true] { opacity: .55; }
 .field-hint { font-size: .8125rem; font-weight: 400; color: var(--muted); }

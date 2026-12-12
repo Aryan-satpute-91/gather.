@@ -6,16 +6,16 @@
   --text-section-title: clamp(1.5rem, 2.6vw, 2.25rem);
   --text-hero: clamp(2.375rem, min(4.65vw, 8.9svh), 4.5rem);
 
-  --text-default: #172b22;
-  --text-muted: #4d6356;
-  --text-on-primary: #213321;
+  --text-default: #111111;
+  --text-muted: #6e6e73;
+  --text-on-primary: #ffffff;
   --text-on-dark: #fff;
   --text-danger: #963f30;
   --text-success: #285b40;
   --panel-surface: #fff;
-  --panel-edge: #243d2918;
-  --panel-shadow: 0 3px 10px #203c2810;
-  --focus-ring: #7ab3bd;
+  --panel-edge: #e5e5e7;
+  --panel-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  --focus-ring: #6e6e73;
 
   --radius-compact: 8px;
   --radius-control: 12px;
@@ -24,6 +24,8 @@
   --radius-pill: 999px;
   --event-cover-ratio: 16 / 9;
 }
+
+:root[data-theme="light"] { color: var(--text-default); }
 
 :root[data-theme="dark"], .theme-dark {
   --surface: #09090b;

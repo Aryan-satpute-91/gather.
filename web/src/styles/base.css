@@ -617,10 +617,10 @@ a {
 /* Themeable 3D event reel */
 
 :root {
-  --surface: #e8f2e8;
-  --ink: #17231d;
-  --muted: #526b5c;
-  --line: #cfdfd1;
+  --surface: #f8f8f8;
+  --ink: var(--text-default);
+  --muted: var(--text-muted);
+  --line: var(--panel-edge);
   background: var(--surface);
   transition: background-color .65s ease,color .65s ease;
 }
@@ -659,8 +659,38 @@ body {
   top: 26px;
 }
 
-.app-shell.theme-light .section-title h1 {
-  color: #1e2c22;
+.theme-light .brand-mark { color: var(--text-default); }
+.theme-light .brand-period { color: inherit; }
+
+.app-shell.theme-light .section-title h1,
+.app-shell.theme-light .nav-item.active,
+.theme-light .footer .brand,
+.footer.theme-light .brand,
+.auth-wrap.theme-light :is(.auth-card h1, .brand-light) {
+  color: var(--text-default);
+}
+
+.app-shell.theme-light :is(.nav-item, .user-greeting, .section-title p),
+.auth-wrap.theme-light :is(.auth-subtitle, .switch-mode, .auth-form label, .story-copy p) {
+  color: var(--text-muted);
+}
+
+.auth-wrap.theme-light .auth-story {
+  background: var(--panel-surface);
+  border-inline-end: 1px solid var(--panel-edge);
+  color: var(--text-default);
+}
+
+.auth-wrap.theme-light .auth-form input {
+  background: var(--panel-surface);
+  border-color: var(--panel-edge);
+  color: var(--text-default);
+  box-shadow: var(--panel-shadow);
+}
+
+.auth-wrap.theme-light .auth-form input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .app-shell.theme-dark .footer {

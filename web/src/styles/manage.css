@@ -1,12 +1,10 @@
 .manage-section {
-  --manage-control: #f6f9f6;
-  --manage-control-edge: #cad8cc;
+  --manage-control: var(--panel-surface);
+  --manage-control-edge: var(--panel-edge);
   color: var(--text-default);
 }
 
 .theme-dark .manage-section {
-  --manage-control: var(--panel-surface);
-  --manage-control-edge: var(--panel-edge);
   color-scheme: dark;
 }
 
@@ -68,6 +66,8 @@
   color: var(--text-default);
   font-size: var(--text-body);
 }
+
+.theme-light :is(.form-grid > label :is(input, select), .manage-seat-control input) { box-shadow: var(--panel-shadow); }
 
 .form-grid > label :is(input, select):focus-visible,
 .manage-seat-control input:focus-visible,
@@ -149,7 +149,7 @@ html:has(.image-crop-dialog[open]) { overflow-y: hidden; }
   background: #1c2531;
 }
 
-.theme-dark .event-image-field { box-shadow: inset 0 0 0 1px var(--panel-edge); }
+.event-image-field { box-shadow: inset 0 0 0 1px var(--panel-edge); }
 .theme-dark .image-crop-stage { background: var(--surface); }
 
 .image-crop-frame {

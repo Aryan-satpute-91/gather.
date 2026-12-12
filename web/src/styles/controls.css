@@ -1,5 +1,5 @@
 .interactive-hover-button {
-  --interactive-fill: #d5ef87;
+  --interactive-fill: #29292c;
   isolation: isolate;
   overflow: hidden;
 }
@@ -82,6 +82,8 @@
 .theme-body { display: grid; place-items: center; transform-origin: 50% 165%; }
 .theme-moon { rotate: 76deg; color: #fff4c9; }
 .theme-sun { rotate: -76deg; color: #9b4906; }
+.theme-light .theme-sky-day { background: linear-gradient(160deg, #fff, #eeeef0); }
+.theme-light .theme-sun { color: #4b4b50; }
 .theme-toggle[data-state="dark"] :is(.theme-sky-night, .theme-moon),
 .theme-toggle[data-state="light"] :is(.theme-sky-day, .theme-sun) { opacity: 1; rotate: 0deg; }
 
@@ -114,7 +116,7 @@
 .category-filter-value { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .category-filter-button svg { flex: none; }
 .category-filter-button[data-popup-open],
-.category-filter-button:focus-visible { outline: 2px solid var(--filter-focus-ring, #738e74); outline-offset: 2px; }
+.category-filter-button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .category-positioner { z-index: 8; }
 .category-popup {
