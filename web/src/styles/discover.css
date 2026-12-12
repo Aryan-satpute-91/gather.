@@ -372,7 +372,8 @@
 .manual-events .event-cover {
   --badge-tint: rgb(246 250 244 / 60%);
   --badge-glow: rgb(255 255 255 / 42%);
-  height: clamp(146px, 52cqi, 300px);
+  height: auto;
+  aspect-ratio: var(--event-cover-ratio);
   background: var(--glass-base);
   box-shadow: inset 0 -1px var(--catalog-line);
 }

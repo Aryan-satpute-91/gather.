@@ -21,6 +21,7 @@
   --radius-card: 16px;
   --radius-hero: 24px;
   --radius-pill: 999px;
+  --event-cover-ratio: 16 / 9;
 }
 
 :root[data-theme="dark"], .theme-dark {

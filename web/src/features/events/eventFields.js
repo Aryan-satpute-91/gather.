@@ -32,6 +32,6 @@ export async function eventPayload(draft) {
   }
   const { image, ...fields } = draft;
   const payload = { ...fields, startsAt: startsAt.toISOString(), price, seats };
-  if (image !== undefined) payload.image = image === null ? null : await encodeEventImage(image);
+  if (image !== undefined) payload.image = image === null ? null : await encodeEventImage(image.file);
   return payload;
 }

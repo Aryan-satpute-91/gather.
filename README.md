@@ -111,7 +111,7 @@ All event and booking endpoints require `Authorization: Bearer <token>`. Admin-o
 | `GET` | `/api/bookings/me` | Signed in | List the current user's bookings |
 | `POST` | `/api/bookings/:id/cancel` | Booking owner | Cancel before the event starts |
 
-Manage events accepts an optional JPG, PNG, or WebP cover. Uploads are limited to 5 MB and 24 megapixels, then resized and stored as WebP in the SQLite database. Event creation and updates accept a base64 string in the `image` field. Omit the field on update to preserve the cover, or send `null` to remove it. The event response includes `imageKey` for the uploaded cover.
+Manage events accepts an optional JPG, PNG, or WebP cover up to 5 MB and 24 megapixels. The upload editor lets hosts drag and zoom within a fixed 16:9 frame and preview the crop before saving. The API stores the resulting cover as WebP in SQLite. Event creation and updates accept a base64 string in the `image` field. Omit the field on update to preserve the cover, or send `null` to remove it. The event response includes `imageKey` for the uploaded cover.
 
 Successful JSON responses use a `{ "data": ... }` envelope. Image responses return WebP bytes. Successful deletes return `204` with no body. Errors use `{ "error": "..." }` and the corresponding HTTP status. `/api/health` reports liveness and `/docs` provides interactive API documentation.
 
