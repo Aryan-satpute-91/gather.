@@ -16,13 +16,34 @@ const LIFT_END = .35;
 const CARRY_END = .72;
 const nextTicket = (index) => (index + 1) % TICKETS.length;
 
+function easeBetween(progress, start, end) {
+  const phase = Math.min(1, Math.max(0, (progress - start) / (end - start)));
+  return phase * phase * (3 - 2 * phase);
+}
+
+const PATH_SAMPLES = 60;
+const PLACEMENT_KEYFRAMES = Array.from({ length: PATH_SAMPLES + 1 }, (_, sample) => {
+  const progress = sample / PATH_SAMPLES;
+  const pickup = easeBetween(progress, 0, LIFT_END);
+  const landing = easeBetween(progress, CARRY_END, 1);
+  // Overlapping the lift and sideways motion rounds the corners. Depth changes only at full lift.
+  const across = easeBetween(progress, .24, .84);
+  const depth = easeBetween(progress, LIFT_END, CARRY_END);
+  const raised = pickup - landing;
+  const x = `calc(${2 * across - 1} * var(--ticket-offset-x))`;
+  const y = `calc(${1 - pickup - landing} * var(--ticket-offset-y) + ${raised} * var(--ticket-carry-y))`;
+  const z = `calc(${1 - depth} * var(--ticket-front-depth) + ${depth} * var(--ticket-back-depth))`;
+  const scale = `calc(${1 - raised} * var(--ticket-resting-scale) + ${raised} * var(--ticket-lifted-scale))`;
+  return { offset: progress, transform: `translate3d(${x}, ${y}, ${z}) var(--ticket-angle) scale(${scale})` };
+});
+
 function moveIntoPlace(ticket, start, end) {
   ticket.animate([
     { transform: `var(--ticket-${start})` },
     { transform: `var(--ticket-${end})` },
   ], {
     delay: PLACEMENT_DURATION_MS * LIFT_END,
-    duration: 490,
+    duration: PLACEMENT_DURATION_MS * (CARRY_END - LIFT_END),
     easing: 'cubic-bezier(.45, 0, .25, 1)',
     fill: 'backwards',
   });
@@ -40,13 +61,7 @@ export default function AuthTicketStage({ registering, dark }) {
     const rig = ticketRig.current;
     const outgoing = rig?.querySelector('[data-position="0"]');
     if (outgoing?.animate && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-      // Change sides and depth only while this ticket is clear of the stack.
-      placement.current = outgoing.animate([
-        { transform: 'var(--ticket-front)', easing: 'ease-in-out' },
-        { transform: 'var(--ticket-lifted-front)', offset: LIFT_END, easing: 'ease-in-out' },
-        { transform: 'var(--ticket-lifted-back)', offset: CARRY_END, easing: 'ease-in-out' },
-        { transform: 'var(--ticket-back)' },
-      ], { duration: PLACEMENT_DURATION_MS });
+      placement.current = outgoing.animate(PLACEMENT_KEYFRAMES, { duration: PLACEMENT_DURATION_MS });
       moveIntoPlace(rig.querySelector('[data-position="1"]'), 'middle', 'front');
       moveIntoPlace(rig.querySelector('[data-position="2"]'), 'back', 'middle');
     }
