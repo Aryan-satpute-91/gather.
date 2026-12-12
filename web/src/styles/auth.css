@@ -143,7 +143,7 @@ html:has(.auth-shell.theme-dark) {
 .auth-ticket-stage {
   grid-area: 1 / 1;
   display: grid;
-  grid-template-rows: auto minmax(295px, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
   gap: 8px;
   padding: clamp(20px, 2.58vw, 36px) clamp(24px, 4.38vw, 60px) 25px;
   min-width: 0;
@@ -208,9 +208,18 @@ html:has(.auth-shell.theme-dark) {
   --ticket-width: clamp(210px, 33vw, 360px);
   --ticket-offset-x: clamp(29px, 5.3vw, 60px);
   --ticket-offset-y: clamp(38px, 7.3svh, 62px);
-  --ticket-lift: clamp(30px, 6svh, 48px);
+  --ticket-scene-min: 480px;
+  --ticket-carry-y: calc(-1 * var(--ticket-offset-y) - .5 * var(--ticket-width) - 12px);
+  --ticket-angle: rotateY(-16deg) rotateX(8deg) rotateZ(-5deg);
+  --ticket-front: translate3d(calc(-1 * var(--ticket-offset-x)), var(--ticket-offset-y), 65px) var(--ticket-angle);
+  --ticket-middle: translate3d(6px, -4px, 28px) var(--ticket-angle);
+  --ticket-back: translate3d(var(--ticket-offset-x), calc(-1 * var(--ticket-offset-y)), -10px) var(--ticket-angle);
+  --ticket-lifted-front: translate3d(calc(-1 * var(--ticket-offset-x)), var(--ticket-carry-y), 65px) var(--ticket-angle) scale(.74);
+  --ticket-lifted-back: translate3d(var(--ticket-offset-x), var(--ticket-carry-y), -10px) var(--ticket-angle) scale(.74);
   display: grid;
   place-items: center;
+  min-block-size: max(var(--ticket-scene-min), calc(1.4 * var(--ticket-width) + 2 * var(--ticket-offset-y) + 28px));
+  padding-block-start: 88px;
   perspective: 900px;
   background: radial-gradient(ellipse 54% 12% at 46% 75%, rgb(122 57 37 / .17), transparent);
 }
@@ -226,17 +235,10 @@ html:has(.auth-shell.theme-dark) {
   position: absolute;
   inset: 0;
   filter: drop-shadow(0 12px 17px rgb(0 0 0 / .6));
-  transition: transform .9s cubic-bezier(.45, 0, .25, 1);
 }
-.auth-ticket-slot[data-position="0"] {
-  transform: translate3d(calc(-1 * var(--ticket-offset-x)), var(--ticket-offset-y), 65px) rotateY(-16deg) rotateX(8deg) rotateZ(-5deg);
-}
-.auth-ticket-slot[data-position="1"] {
-  transform: translate3d(6px, -4px, 28px) rotateY(-16deg) rotateX(8deg) rotateZ(-5deg);
-}
-.auth-ticket-slot[data-position="2"] {
-  transform: translate3d(var(--ticket-offset-x), calc(-1 * var(--ticket-offset-y)), -10px) rotateY(-16deg) rotateX(8deg) rotateZ(-5deg);
-}
+.auth-ticket-slot[data-position="0"] { transform: var(--ticket-front); }
+.auth-ticket-slot[data-position="1"] { transform: var(--ticket-middle); }
+.auth-ticket-slot[data-position="2"] { transform: var(--ticket-back); }
 .auth-ticket-floater { height: 100%; }
 .auth-ticket {
   position: relative;
@@ -349,8 +351,6 @@ html:has(.auth-shell.theme-dark) {
 .auth-stage-next:hover { background: #323237; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .auth-ticket-slot:is([data-position="0"], [data-position="1"]) { transition-delay: .12s; }
-  .auth-ticket-slot[data-position="2"] { transition-duration: 1.05s; }
   .auth-ticket-floater { animation: auth-ticket-float 7s ease-in-out var(--ticket-delay) infinite; }
   .auth-ticket-stage[data-floating="false"] .auth-ticket-floater { animation-play-state: paused; }
   @keyframes auth-ticket-float { 50% { transform: translateY(-8px) rotate(.7deg); } }
@@ -358,7 +358,7 @@ html:has(.auth-shell.theme-dark) {
 
 @media (prefers-reduced-motion: reduce) {
   .auth-float-toggle { display: none; }
-  .auth-ticket-rig, .auth-ticket-slot { transition: none; }
+  .auth-ticket-rig { transition: none; }
 }
 
 @media (max-width: 700px) {
@@ -376,7 +376,6 @@ html:has(.auth-shell.theme-dark) {
   .auth-wrap .auth-form input { font-size: 1rem; }
   .auth-ticket-stage {
     grid-area: 2 / 1;
-    grid-template-rows: auto minmax(190px, 1fr) auto;
     padding: 14px clamp(16px, 6vw, 36px) 26px;
     border-inline-end: 0;
     border-block-start: 1px solid var(--auth-line);
@@ -386,7 +385,8 @@ html:has(.auth-shell.theme-dark) {
   .auth-ticket-scene {
     --ticket-width: clamp(170px, 53vw, 300px);
     --ticket-offset-y: 29px;
-    --ticket-lift: 28px;
+    --ticket-scene-min: 330px;
+    padding-block-start: 74px;
   }
   .auth-stage-footer { text-align: center; padding: 0; }
   .auth-stage-headline { max-width: unset; text-align: center; }
@@ -447,7 +447,6 @@ html:has(.auth-shell.theme-dark) {
 .bright-auth .auth-ticket-stage {
   position: relative;
   isolation: isolate;
-  grid-template-rows: auto minmax(330px, 1fr) auto;
   padding: 32px clamp(24px, 4vw, 44px) 40px;
   background: radial-gradient(ellipse at 48% 52%, #ecf1d8, #faf9f6 68%);
 }
@@ -492,7 +491,6 @@ html:has(.auth-shell.theme-dark) {
   .bright-auth .auth-mobile-brand { display: block; width: 100%; margin: 0 0 33px; }
   .bright-auth .auth-ticket-stage {
     grid-area: 2 / 1;
-    grid-template-rows: auto minmax(248px, 1fr) auto;
     padding: 20px clamp(16px, 6vw, 36px) 30px;
     border-inline-end: 0;
     border-block-start: 1px solid var(--auth-line);
@@ -502,7 +500,8 @@ html:has(.auth-shell.theme-dark) {
   .bright-auth .auth-ticket-scene {
     --ticket-width: clamp(170px, 62vw, 281px);
     --ticket-offset-y: 39px;
-    --ticket-lift: 32px;
+    --ticket-scene-min: 380px;
+    padding-block-start: 78px;
   }
   .bright-auth .auth-stage-footer { text-align: center; }
   .bright-auth .auth-stage-headline { max-width: unset; }

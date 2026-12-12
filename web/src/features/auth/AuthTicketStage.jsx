@@ -12,29 +12,47 @@ const TICKETS = [
 ];
 
 const SHUFFLE_INTERVAL_MS = 2000;
+const PLACEMENT_DURATION_MS = 1400;
+const LIFT_END = .35;
+const CARRY_END = .72;
 const nextTicket = (index) => (index + 1) % TICKETS.length;
+
+function moveIntoPlace(ticket, start, end) {
+  ticket.animate([
+    { transform: `var(--ticket-${start})` },
+    { transform: `var(--ticket-${end})` },
+  ], {
+    delay: PLACEMENT_DURATION_MS * LIFT_END,
+    duration: 490,
+    easing: 'cubic-bezier(.45, 0, .25, 1)',
+    fill: 'backwards',
+  });
+}
 
 export default function AuthTicketStage({ registering, dark }) {
   const [front, setFront] = useState(dark ? 0 : 2);
   const [floating, setFloating] = useState(true);
   const ticketRig = useRef(null);
+  const placement = useRef(null);
 
   const shuffle = useCallback(() => {
-    const outgoing = ticketRig.current?.querySelector('[data-position="0"]');
-    if (outgoing?.animate && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-      const lift = outgoing.getAnimations().find((animation) => animation.id === 'auth-ticket-lift');
-      const start = getComputedStyle(outgoing).translate;
-      lift?.cancel();
+    if (placement.current?.playState === 'running') return false;
 
-      // Animate the lift independently so the slot can still glide to the back.
-      outgoing.animate([
-        { translate: start, easing: 'ease-out' },
-        { translate: '0 calc(-1 * var(--ticket-lift)) 30px', offset: .28, easing: 'ease-in-out' },
-        { translate: '0 calc(-.75 * var(--ticket-lift)) 12px', offset: .64, easing: 'ease-in-out' },
-        { translate: 'none' },
-      ], { duration: 1100 }).id = 'auth-ticket-lift';
+    const rig = ticketRig.current;
+    const outgoing = rig?.querySelector('[data-position="0"]');
+    if (outgoing?.animate && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      // Change sides and depth only while this ticket is clear of the stack.
+      placement.current = outgoing.animate([
+        { transform: 'var(--ticket-front)', easing: 'ease-in-out' },
+        { transform: 'var(--ticket-lifted-front)', offset: LIFT_END, easing: 'ease-in-out' },
+        { transform: 'var(--ticket-lifted-back)', offset: CARRY_END, easing: 'ease-in-out' },
+        { transform: 'var(--ticket-back)' },
+      ], { duration: PLACEMENT_DURATION_MS });
+      moveIntoPlace(rig.querySelector('[data-position="1"]'), 'middle', 'front');
+      moveIntoPlace(rig.querySelector('[data-position="2"]'), 'back', 'middle');
     }
     setFront(nextTicket);
+    return true;
   }, []);
 
   useEffect(() => {
@@ -88,8 +106,7 @@ export default function AuthTicketStage({ registering, dark }) {
                 <button className="auth-ticket" type="button" tabIndex={index === front ? undefined : -1}
                   aria-label={`Shuffle ticket preview. ${title}, ${detail}`}
                   onClick={(event) => {
-                    shuffle();
-                    if (event.detail === 0) {
+                    if (shuffle() && event.detail === 0) {
                       event.currentTarget.closest('.auth-ticket-rig').querySelector('[data-position="1"] button').focus();
                     }
                   }}>
