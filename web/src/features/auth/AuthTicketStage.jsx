@@ -11,7 +11,7 @@ const TICKETS = [
   { photo: concert, venue: 'Greenhouse Hall', title: 'Live Concert', detail: 'Main Stage Pass' },
 ];
 
-const SHUFFLE_INTERVAL_MS = 2000;
+const SHUFFLE_INTERVAL_MS = 3000;
 const PLACEMENT_DURATION_MS = 1400;
 const LIFT_END = .35;
 const CARRY_END = .72;
