@@ -54,7 +54,7 @@ function EventCardSkeleton() {
   );
 }
 
-export default function DiscoverPage({ events, filters, changeFilter, resetFilters, theme, book, refreshBookingEvent }) {
+export default function DiscoverPage({ events, filters, changeFilter, resetFilters, book, refreshBookingEvent }) {
   const [selection, setSelection] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
   const count = events.data.length;
@@ -93,7 +93,7 @@ export default function DiscoverPage({ events, filters, changeFilter, resetFilte
           <feDisplacementMap in="SourceGraphic" in2="lens" scale=".30" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
       </svg>
-      <EventCarousel events={events.data} theme={theme}/>
+      <EventCarousel events={events.data}/>
       <section className="manual-events" id="all-events" aria-labelledby="all-events-title" tabIndex={-1}>
         <div className="manual-events-heading">
           <h2 id="all-events-title">All upcoming events</h2>

@@ -36,7 +36,6 @@ export default function Workspace({ session, page, hash, theme, toggleTheme, onU
             resetFilters={workspace.resetFilters}
             book={workspace.book}
             refreshBookingEvent={workspace.refreshBookingEvent}
-            theme={theme}
           />
         )}
         {page === 'bookings' && (

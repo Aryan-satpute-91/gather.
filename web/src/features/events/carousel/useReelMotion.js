@@ -5,7 +5,7 @@ const AUTOPLAY_SPEED = 0.00052;
 const SNAP_SPEED = 0.00022;
 const SNAP_PAUSE_MS = 950;
 
-export default function useReelMotion(count, theme) {
+export default function useReelMotion(count) {
   const stage = useRef(null);
   const track = useRef(null);
   const layout = useRef(null);
@@ -70,7 +70,6 @@ export default function useReelMotion(count, theme) {
       const bounds = layout.current;
       if (bounds.width > 0 && bounds.height > 0 && paintedPhase !== phase) {
         placeCards(cards, phase, bounds);
-        if (theme === 'dark') view.style.setProperty('--ripple-offset', `${16 * Math.sin(phase * 2 * Math.PI / count)}px`);
         paintedPhase = phase;
       }
       frame = requestAnimationFrame(animate);
@@ -85,7 +84,7 @@ export default function useReelMotion(count, theme) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [canRotate, count, theme]);
+  }, [canRotate, count]);
 
   function startDrag(event) {
     suppressClick.current = false;

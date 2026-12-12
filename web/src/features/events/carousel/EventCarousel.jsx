@@ -2,12 +2,12 @@ import React from 'react';
 import { eventPhoto } from '../eventPhotography.js';
 import useReelMotion from './useReelMotion.js';
 
-export default function EventCarousel({ events, theme }) {
+export default function EventCarousel({ events }) {
   const featured = events.slice(0, 12);
   // Repeat only as needed so the last card wraps offscreen even on ultrawide displays.
   const copies = featured.length > 1 ? Math.ceil(26 / featured.length) : 1;
   const slides = Array.from({ length: copies }, () => featured).flat();
-  const { stage, track, canRotate, turn, followPoster, stageHandlers } = useReelMotion(slides.length, theme);
+  const { stage, track, canRotate, turn, followPoster, stageHandlers } = useReelMotion(slides.length);
 
   return (
     <section className="discovery-reel" aria-labelledby="discovery-title">

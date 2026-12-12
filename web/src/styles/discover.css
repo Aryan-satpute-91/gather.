@@ -177,9 +177,7 @@
 .reel-pool {
   position: absolute;
   inset: 54% 0 -12%;
-  background: repeating-radial-gradient(ellipse at 50% 0%, transparent 0 30px, #ffffff0b 32px 33px, transparent 36px 63px),
-    radial-gradient(ellipse at 50% 0%, var(--hero-glow, #18181b), transparent 66%);
-  background-position: 0 var(--ripple-offset, 0), center;
+  background: radial-gradient(ellipse at 50% 0%, var(--hero-glow, #18181b), transparent 66%);
   filter: blur(1px);
   opacity: 0;
   pointer-events: none;
