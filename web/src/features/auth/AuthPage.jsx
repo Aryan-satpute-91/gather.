@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import AppLink from '../../components/AppLink.jsx';
 import Brand from '../../components/Brand.jsx';
 import SiteFooter from '../../components/SiteFooter.jsx';
@@ -6,10 +7,14 @@ import ThemeToggle from '../../components/ThemeToggle.jsx';
 import { DEMO_MODE } from '../../config/env.js';
 import useAction from '../../hooks/useAction.js';
 import { authApi } from '../../services/api.js';
+import AuthTicketStage from './AuthTicketStage.jsx';
 
 export default function AuthPage({ onSession, sessionFeedback, registering, alternatePath, theme, toggleTheme }) {
   const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const { busy, feedback, run } = useAction();
+  const dark = theme === 'dark';
+  const showModeSwitch = !DEMO_MODE || registering;
   const message = feedback ?? sessionFeedback;
   const change = (key) => (event) => setForm((value) => ({ ...value, [key]: event.target.value }));
 
@@ -24,20 +29,41 @@ export default function AuthPage({ onSession, sessionFeedback, registering, alte
     });
   }
 
+  const alternateLabel = registering ? 'Sign in' : 'Sign up';
+  const modeLinkProps = {
+    to: alternatePath,
+    'aria-disabled': busy || undefined,
+    onClick: (event) => { if (busy) event.preventDefault(); },
+  };
+  const passwordInput = (
+    <input id="auth-password" type={dark && passwordVisible ? 'text' : 'password'}
+      autoComplete={registering ? 'new-password' : 'current-password'}
+      value={form.password} onChange={change('password')} required minLength={registering ? 8 : undefined}
+      maxLength={1024} aria-describedby={registering ? 'password-help' : undefined}/>
+  );
+  const passwordHint = registering && <span className="field-hint" id="password-help">Use at least 8 characters.</span>;
+
   return (
     <div className={`auth-shell theme-${theme}`}>
-      <main className={`auth-wrap theme-${theme}`} id="main-content">
+      <main className={`auth-wrap theme-${theme}${dark ? ' dark-auth' : ''}`} id="main-content">
         <div className="auth-theme-toggle"><ThemeToggle theme={theme} onToggle={toggleTheme}/></div>
-        <section className="auth-story">
+        {!dark && <section className="auth-story">
           <Brand inverse/>
           <div className="story-copy">
             <div className="story-headline">Find events and book tickets.</div>
             <p>Browse concerts and workshops, then find your tickets in My bookings.</p>
           </div>
-        </section>
+        </section>}
         <section className="auth-panel">
           <div className="auth-mobile-brand"><Brand/></div>
           <div className="auth-card">
+            {dark && showModeSwitch && (
+              <nav className="dark-auth-modes" aria-label="Account access">
+                {!registering && <span aria-current="page">Sign in</span>}
+                <AppLink {...modeLinkProps}>{alternateLabel}</AppLink>
+                {registering && <span aria-current="page">Sign up</span>}
+              </nav>
+            )}
             <h1>{registering ? 'Create an account' : 'Sign in'}</h1>
             <p className="auth-subtitle">
               {registering ? 'Create an account to book tickets.' : 'Sign in to book tickets or view your bookings.'}
@@ -52,10 +78,20 @@ export default function AuthPage({ onSession, sessionFeedback, registering, alte
               <label>Email address
                 <input type="email" autoComplete="email" value={form.email} onChange={change('email')} required maxLength={254}/>
               </label>
-              <label>Password
-                <input type="password" autoComplete={registering ? 'new-password' : 'current-password'} value={form.password} onChange={change('password')} required minLength={registering ? 8 : undefined} maxLength={1024} aria-describedby={registering ? 'password-help' : undefined}/>
-                {registering && <span className="field-hint" id="password-help">Use at least 8 characters.</span>}
-              </label>
+              {dark ? (
+                <div className="dark-auth-password">
+                  <label htmlFor="auth-password">Password</label>
+                  <div className="dark-auth-password-input">
+                    {passwordInput}
+                    <button type="button" aria-controls="auth-password"
+                      aria-label={passwordVisible ? 'Hide password' : 'Show password'}
+                      onClick={() => setPasswordVisible((visible) => !visible)}>
+                      {passwordVisible ? <EyeOff size={18} aria-hidden="true"/> : <Eye size={18} aria-hidden="true"/>}
+                    </button>
+                  </div>
+                  {passwordHint}
+                </div>
+              ) : <label>Password{passwordInput}{passwordHint}</label>}
               {message && (
                 <div className={message.type === 'error' ? 'alert' : 'alert alert-success'} role={message.type === 'error' ? 'alert' : 'status'}>
                   {message.message}
@@ -65,14 +101,15 @@ export default function AuthPage({ onSession, sessionFeedback, registering, alte
                 {busy ? (registering ? 'Creating account…' : 'Signing in…') : registering ? 'Create account' : 'Sign in'}
               </button>
             </form>}
-            {(!DEMO_MODE || registering) && <p className="switch-mode">
+            {!dark && showModeSwitch && <p className="switch-mode">
               {registering ? 'Already have an account?' : 'Need an account?'}{' '}
-              <AppLink to={alternatePath} aria-disabled={busy || undefined} onClick={(event) => { if (busy) event.preventDefault(); }}>
+              <AppLink {...modeLinkProps}>
                 {registering ? 'Sign in' : 'Create an account'}
               </AppLink>
             </p>}
           </div>
         </section>
+        {dark && <AuthTicketStage registering={registering}/>}
       </main>
       <SiteFooter theme={theme}/>
     </div>

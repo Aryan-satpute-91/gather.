@@ -701,8 +701,7 @@ body {
 .app-shell.theme-dark .footer .brand,
 .app-shell.theme-dark .nav-item.active,
 .app-shell.theme-dark .section-title h1,
-.theme-dark .empty-state h3,
-.auth-wrap.theme-dark .auth-card h1 {
+.theme-dark .empty-state h3 {
   color: var(--text-default);
 }
 
@@ -710,30 +709,13 @@ body {
 .app-shell.theme-dark .user-greeting,
 .app-shell.theme-dark .section-title p,
 .app-shell.theme-dark .footer,
-.theme-dark .empty-state p,
-.auth-wrap.theme-dark .auth-subtitle,
-.auth-wrap.theme-dark .switch-mode,
-.theme-dark .auth-form label {
+.theme-dark .empty-state p {
   color: var(--text-muted);
 }
 
 .app-shell.theme-dark .avatar {
   background: var(--panel-edge);
   color: var(--text-default);
-}
-
-.auth-wrap.theme-dark .auth-panel {
-  background: var(--surface);
-}
-
-.auth-wrap.theme-dark .auth-form input {
-  background: var(--panel-surface);
-  color: var(--text-default);
-  border-color: var(--panel-edge);
-}
-
-.auth-wrap.theme-dark .auth-story {
-  background: var(--panel-surface);
 }
 
 @media (prefers-reduced-motion:reduce) {

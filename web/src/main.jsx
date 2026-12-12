@@ -11,6 +11,7 @@ import './styles/booking.css';
 import './styles/manage.css';
 import './styles/motion.css';
 import './styles/controls.css';
+import './styles/auth.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><ErrorBoundary><App/></ErrorBoundary></React.StrictMode>,
