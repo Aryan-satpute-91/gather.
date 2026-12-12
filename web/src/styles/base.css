@@ -208,17 +208,6 @@ a {
   font-size: 12px;
 }
 
-.filter-panel {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  padding: 11px;
-  background: #fff;
-  border: 1px solid #ecebe3;
-  border-radius: 4px;
-  margin-bottom: 24px;
-}
-
 .filter-panel input,
 .filter-panel select {
   border: 0;
@@ -1050,12 +1039,6 @@ body {
   color: #1e2c22;
 }
 
-.app-shell.theme-light .filter-panel {
-  background: #f8f9f4;
-  border-color: #dfe4da;
-  border-radius: 12px;
-}
-
 .app-shell.theme-dark {
   --surface: #050712;
   --ink: #e7e9f4;
@@ -1101,7 +1084,6 @@ body {
   color: #c9d8ec;
 }
 
-.app-shell.theme-dark .filter-panel,
 .app-shell.theme-dark .admin-form,
 .app-shell.theme-dark .manage-list,
 .app-shell.theme-dark .booking-row {

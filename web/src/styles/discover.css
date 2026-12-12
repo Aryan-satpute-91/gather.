@@ -319,7 +319,7 @@
   grid-template-columns: var(--filter-columns);
   align-items: end;
   gap: 10px;
-  padding: 10px;
+  margin-bottom: 24px;
 }
 
 .manual-events .filter-panel[data-filtered="true"] {

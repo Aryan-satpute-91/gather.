@@ -40,12 +40,6 @@
 }
 
 .topbar { padding-inline: clamp(9px, 1.1vw, 13px); }
-.discover-shell .manual-events .filter-panel {
-  color: var(--catalog-ink);
-  border: 1px solid var(--catalog-line);
-  border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--catalog-surface) 78%, transparent);
-}
 .reel-controls {
   border: 0;
   border-radius: var(--radius-pill);
@@ -141,9 +135,8 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :is(.topbar, .reel-controls, .filter-panel, button, .button),
+  :is(.topbar, .reel-controls, button, .button),
   .discover-shell .topbar,
-  .discover-shell .manual-events .filter-panel,
   .topbar #main-navigation,
   .app-shell.theme-dark .topbar #main-navigation {
     background-color: var(--glass-base);
