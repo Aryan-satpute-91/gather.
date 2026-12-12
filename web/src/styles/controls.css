@@ -9,6 +9,7 @@
 
 .interactive-hover-button[data-direction="down"] {
   --interactive-origin: 50% 8px;
+  --interactive-rest-radius: 0px;
   --interactive-enter: translateY(-65%);
   --interactive-exit: translateY(85%);
 }
@@ -37,7 +38,7 @@
     inset: 0;
     border-radius: inherit;
     background: var(--interactive-fill);
-    clip-path: circle(3px at var(--interactive-origin));
+    clip-path: circle(var(--interactive-rest-radius, 3px) at var(--interactive-origin));
     transition: clip-path .3s cubic-bezier(.2, .7, .3, 1);
     content: '';
     pointer-events: none;
