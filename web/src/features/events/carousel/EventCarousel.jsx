@@ -1,4 +1,5 @@
 import React from 'react';
+import InteractiveHoverButton from '../../../components/ui/InteractiveHoverButton.jsx';
 import { cardSpotlightHandlers } from '../cardSpotlight.js';
 import { eventPhoto } from '../eventPhotography.js';
 import useReelMotion from './useReelMotion.js';
@@ -15,7 +16,7 @@ export default function EventCarousel({ events }) {
       <div className="reel-intro">
         <h1 id="discovery-title">Find your next event.</h1>
         <p>Browse concerts, workshops, sports, and more, and book tickets on Gather.</p>
-        <a className="button button-accent reel-browse" href="#all-events">See all events <span aria-hidden="true">↓</span></a>
+        <InteractiveHoverButton as="a" className="reel-browse" href="#all-events" direction="down">See all events</InteractiveHoverButton>
       </div>
       <div
         className="reel-stage"

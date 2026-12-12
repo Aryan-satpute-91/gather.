@@ -1,0 +1,176 @@
+.interactive-hover-button {
+  --interactive-fill: #d5ef87;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.theme-dark .interactive-hover-button { --interactive-fill: #ddff8b; }
+.theme-dark .event-actions .interactive-hover-button { --interactive-fill: var(--accent); }
+
+.interactive-hover-label,
+.interactive-hover-reveal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.interactive-hover-label svg,
+.interactive-hover-reveal svg { flex: none; }
+.interactive-hover-reveal { display: none; }
+.interactive-hover-reveal::before { content: attr(data-label); }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .interactive-hover-button:not(:disabled)::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--interactive-fill);
+    clip-path: circle(3px at 14px 50%);
+    transition: clip-path .3s cubic-bezier(.2, .7, .3, 1);
+    content: '';
+    pointer-events: none;
+  }
+
+  .interactive-hover-button:not(:disabled) .interactive-hover-reveal {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    opacity: 0;
+    transform: translateX(30%);
+    color: var(--text-on-primary);
+    pointer-events: none;
+  }
+
+  .interactive-hover-label,
+  .interactive-hover-reveal { transition: opacity .25s ease, transform .3s cubic-bezier(.2, .7, .3, 1); }
+  .interactive-hover-button:not(:disabled):is(:hover, :focus-visible)::after { clip-path: circle(150% at 14px 50%); }
+  .interactive-hover-button:not(:disabled):is(:hover, :focus-visible) .interactive-hover-label { opacity: 0; transform: translateX(50%); }
+  .interactive-hover-button:not(:disabled):is(:hover, :focus-visible) .interactive-hover-reveal { opacity: 1; transform: none; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .theme-dark .event-actions .interactive-hover-button:is(:hover, :focus-visible) { --button-accent-background: var(--accent); }
+}
+
+.theme-sky {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  flex: 0 0 26px;
+  inline-size: 26px;
+  block-size: 26px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+
+.theme-sky-night,
+.theme-sky-day,
+.theme-body { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+
+.theme-sky-night {
+  background:
+    radial-gradient(circle at 24% 28%, #f1f3ff 0 .65px, transparent 1.2px),
+    radial-gradient(circle at 76% 23%, #f1f3ff 0 .75px, transparent 1.3px),
+    radial-gradient(circle at 78% 74%, #dae0ff 0 .5px, transparent 1.1px),
+    linear-gradient(165deg, #11162a, #293754);
+}
+
+.theme-sky-day { background: linear-gradient(160deg, #b9dffc, #e5f7ff); }
+.theme-body { display: grid; place-items: center; transform-origin: 50% 165%; }
+.theme-moon { rotate: 76deg; color: #fff4c9; }
+.theme-sun { rotate: -76deg; color: #9b4906; }
+.theme-toggle[data-state="dark"] :is(.theme-sky-night, .theme-moon),
+.theme-toggle[data-state="light"] :is(.theme-sky-day, .theme-sun) { opacity: 1; rotate: 0deg; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-sky-night, .theme-sky-day { transition: opacity .55s ease; }
+  .theme-body { transition: rotate .62s cubic-bezier(.22, .8, .25, 1), opacity .42s ease; }
+}
+
+.filter-category .filter-label { color: var(--text-muted); font-size: var(--text-label); font-weight: 700; }
+.discover-shell.theme-light .filter-category .filter-label { font-size: var(--text-meta); }
+
+.category-filter-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--catalog-line);
+  border-radius: var(--radius-compact);
+  background: var(--catalog-surface);
+  color: var(--catalog-ink);
+  box-shadow: none;
+  text-align: start;
+  backdrop-filter: none;
+}
+
+.category-filter-button::before { content: none; }
+.category-filter-value { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.category-filter-button svg { flex: none; }
+.category-filter-button[data-popup-open],
+.category-filter-button:focus-visible { outline: 2px solid var(--filter-focus-ring, #738e74); outline-offset: 2px; }
+
+.category-positioner { z-index: 8; }
+.category-popup {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(max(12rem, var(--anchor-width)), var(--available-width));
+  max-block-size: min(22rem, var(--available-height));
+  padding: 5px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-control);
+  background: var(--panel-surface);
+  box-shadow: var(--panel-shadow), 0 8px 24px #0003;
+  color: var(--text-default);
+}
+
+.category-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 9px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-compact);
+  color: var(--text-muted);
+}
+
+.category-search:focus-within { border-color: var(--focus-ring); }
+.category-search svg { flex: none; }
+.category-search input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  background: transparent;
+  color: var(--text-default);
+  font-size: var(--text-body);
+  outline: none;
+}
+
+.category-search input::placeholder { color: var(--text-muted); }
+.category-options { min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
+.category-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 6px 10px;
+  border-radius: var(--radius-compact);
+  font-size: var(--text-meta);
+  cursor: pointer;
+}
+
+.category-option[data-highlighted] { background: color-mix(in srgb, var(--text-success) 12%, var(--panel-surface)); }
+.category-option svg { color: var(--text-success); }
+.category-empty { padding: 10px; color: var(--text-muted); font-size: var(--text-meta); }
+
+@media (max-width: 360px) {
+  .category-filter-button { gap: 5px; padding-inline: 9px; font-size: var(--text-meta); }
+  .manual-events .filter-panel .filter-disclosure { padding-inline: 8px; font-size: var(--text-label); }
+}

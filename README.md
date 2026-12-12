@@ -91,6 +91,12 @@ Environment variables override values in `.env`. Keep private settings out of `V
 
 See [architecture and extension guide](docs/architecture.md) for request flow, state ownership, error handling, and where to add a feature.
 
+### Shared UI components
+
+Gather uses React JavaScript and Tailwind CSS through Vite. Shared React components live in `web/src/components`, reusable controls live in `web/src/components/ui`, and styles are imported from `web/src/styles` through `web/src/main.jsx`. Keeping reusable controls in `components/ui` gives shadcn-generated components and feature code a consistent import location.
+
+To enable TypeScript, run `npm install -D --workspace web typescript @types/react @types/react-dom` from the repository root. In `web/tsconfig.json`, set `jsx` to `react-jsx`, `module` to `ESNext`, `moduleResolution` to `Bundler`, and turn on `allowJs` and `noEmit`. Map `@/*` to `./src/*` in the TypeScript config and `@` to `web/src` in Vite. Run `npx shadcn@latest init` from `web`, point it at `src/styles/base.css`, and use `@/components/ui` for `aliases.ui`. Review the generated CSS against Gather’s existing theme tokens. [shadcn Vite setup](https://ui.shadcn.com/docs/installation/vite) and [component aliases](https://ui.shadcn.com/docs/components-json#aliasesui).
+
 ## API
 
 All event and booking endpoints require `Authorization: Bearer <token>`. Admin-only operations check the authenticated database role.

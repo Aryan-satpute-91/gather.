@@ -192,6 +192,6 @@ body { background-color: #1d211e; }
 }
 
 @media (max-width: 375px) {
-  .topbar .theme-toggle span:last-child { display: none; }
+  .topbar .theme-toggle-label { display: none; }
   .topbar .theme-toggle { min-width: var(--header-control); justify-content: center; }
 }

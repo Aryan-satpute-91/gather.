@@ -184,20 +184,12 @@ a {
   font-size: 12px;
 }
 
-.filter-panel input,
-.filter-panel select {
+.filter-panel input {
   border: 0;
   outline: none;
   background: transparent;
   color: #50645b;
   font-size: 11px;
-}
-
-.filter-panel select {
-  padding: 0 14px;
-  border-left: 1px solid #eeede7;
-  min-width: 130px;
-  text-transform: capitalize;
 }
 
 .search-box {
@@ -658,16 +650,6 @@ body {
   font-weight: 650;
   transition: background .5s,color .5s,border-color .5s;
   white-space: nowrap;
-}
-
-.theme-toggle:hover {
-  transform: translateY(-1px);
-}
-
-.theme-icon {
-  font-size: 15px;
-  line-height: 1;
-  color: #d68c5b;
 }
 
 .auth-theme-toggle {

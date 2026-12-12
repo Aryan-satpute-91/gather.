@@ -1,6 +1,7 @@
 import React, { useId, useRef, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
-import CategorySelect from './CategorySelect.jsx';
+import InteractiveHoverButton from '../../components/ui/InteractiveHoverButton.jsx';
+import CategoryFilter from './CategoryFilter.jsx';
 
 const DATE_FIELDS = [{ key: 'from', label: 'From' }, { key: 'to', label: 'To' }];
 const PRICE_FIELDS = [{ key: 'minPrice', label: 'Minimum price' }, { key: 'maxPrice', label: 'Maximum price' }];
@@ -41,12 +42,9 @@ export default function EventFilters({ filters, onChange, onReset, onSearch }) {
             <input ref={searchInput} value={filters.q} onChange={change('q')} type="search"/>
           </span>
         </label>
-        <button className="button button-accent filter-search-submit" type="submit">Search</button>
+        <InteractiveHoverButton className="filter-search-submit" type="submit">Search</InteractiveHoverButton>
       </form>
-      <label className="filter-field filter-category">
-        <span>Category</span>
-        <CategorySelect includeAll value={filters.category} onChange={(category) => onChange('category', category)}/>
-      </label>
+      <CategoryFilter value={filters.category} onChange={(category) => onChange('category', category)}/>
       <button
         className="button-secondary filter-disclosure" type="button"
         aria-expanded={rangesOpen} aria-controls={rangesId} onClick={() => setRangesOpen((open) => !open)}
