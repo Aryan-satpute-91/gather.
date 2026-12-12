@@ -4,10 +4,10 @@ import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../config/env.js';
 import AppLink from './AppLink.jsx';
 import Brand from './Brand.jsx';
 
-export default function SiteFooter({ user, theme }) {
+export default function SiteFooter({ user, theme, id }) {
   const year = String(new Date().getFullYear());
   return (
-    <footer className={`footer theme-${theme}`}>
+    <footer className={`footer theme-${theme}`} id={id}>
       <Brand size={16}/>
       <nav className="footer-links" aria-label="Footer navigation">
         <AppLink to="/#all-events">Upcoming events</AppLink>

@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
+import { ArrowDown } from 'lucide-react';
 import Brand from '../../components/Brand.jsx';
 import concert from '../../assets/auth/live-concert.webp';
 import gallery from '../../assets/auth/museum-gallery.webp';
 import vinyl from '../../assets/auth/vinyl-night.webp';
 
 const TICKETS = [
-  { photo: concert, category: 'Concert', title: 'Live Concert', detail: 'Main Stage Pass' },
-  { photo: vinyl, category: 'Listening session', title: 'Vinyl Night', detail: 'Analog Groove' },
-  { photo: gallery, category: 'Exhibition', title: 'After Hours', detail: 'Museum Gallery' },
+  { photo: vinyl, venue: 'Blue Room', title: 'Vinyl Sessions', detail: 'Analog Groove' },
+  { photo: gallery, venue: 'Meridian Museum', title: 'After Hours', detail: 'Museum Gallery' },
+  { photo: concert, venue: 'Greenhouse Hall', title: 'Live Concert', detail: 'Main Stage Pass' },
 ];
 
 export default function AuthTicketStage({ registering }) {
@@ -34,17 +35,19 @@ export default function AuthTicketStage({ registering }) {
   return (
     <section className="auth-ticket-stage" aria-label="Gather ticket preview">
       <div className="auth-stage-header">
-        <div className="auth-stage-brand"><Brand/></div>
+        <div className="auth-stage-brand"><Brand size={13}/></div>
         <div className="auth-stage-controls" role="group" aria-label="Ticket preview controls">
           <button className="auth-float-toggle" type="button" aria-pressed={floating}
-            onClick={() => setFloating((value) => !value)}>Slow float</button>
+            onClick={() => setFloating(true)}>Slow float</button>
+          <button className="auth-float-toggle" type="button" aria-pressed={!floating}
+            onClick={() => setFloating(false)}>Pause</button>
           <button type="button" onClick={shuffle}>Shuffle</button>
         </div>
       </div>
       <div className="auth-ticket-scene" data-floating={floating}
         onPointerMove={tilt} onPointerLeave={resetTilt}>
         <div className="auth-ticket-rig">
-          {TICKETS.map(({ photo, category, title, detail }, index) => (
+          {TICKETS.map(({ photo, venue, title, detail }, index) => (
             <div className="auth-ticket-slot" key={title}
               data-position={(index - front + TICKETS.length) % TICKETS.length}>
               <div className="auth-ticket-floater" style={{ '--ticket-delay': `${index * -1.4}s` }}>
@@ -59,7 +62,7 @@ export default function AuthTicketStage({ registering }) {
                   }}>
                   <img src={photo} alt="" width="768" height="432" draggable="false"/>
                   <span className="auth-ticket-copy">
-                    <span className="auth-ticket-category">{category}</span>
+                    <span className="auth-ticket-venue">{venue}</span>
                     <span>
                       <strong>{title}</strong>
                       <span>{detail}</span>
@@ -72,9 +75,18 @@ export default function AuthTicketStage({ registering }) {
           ))}
         </div>
       </div>
-      <p className="auth-stage-headline">
-        {registering ? 'Your front row to the city.' : 'Step into live moments.'}
-      </p>
+      <div className="auth-stage-footer">
+        <p className="auth-stage-headline">
+          {registering ? 'Your front row to the city.' : 'Step into live moments.'}
+        </p>
+        <p className="auth-stage-hint">
+          <span className="auth-stage-pointer-hint">Hover to tilt the stack. </span>
+          Select a ticket to shuffle.
+        </p>
+        <a className="auth-stage-next" href="#auth-page-footer" aria-label="Go to footer">
+          <ArrowDown size={15} aria-hidden="true"/>
+        </a>
+      </div>
     </section>
   );
 }

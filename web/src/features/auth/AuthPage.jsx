@@ -17,6 +17,8 @@ export default function AuthPage({ onSession, sessionFeedback, registering, alte
   const showModeSwitch = !DEMO_MODE || registering;
   const message = feedback ?? sessionFeedback;
   const change = (key) => (event) => setForm((value) => ({ ...value, [key]: event.target.value }));
+  const heading = registering ? (dark ? 'Create account' : 'Create an account') : 'Sign in';
+  const registrationLabel = dark ? 'Full name' : 'Your name';
 
   function submit(event) {
     event.preventDefault();
@@ -46,7 +48,7 @@ export default function AuthPage({ onSession, sessionFeedback, registering, alte
   return (
     <div className={`auth-shell theme-${theme}`}>
       <main className={`auth-wrap theme-${theme}${dark ? ' dark-auth' : ''}`} id="main-content">
-        <div className="auth-theme-toggle"><ThemeToggle theme={theme} onToggle={toggleTheme}/></div>
+        <div className="auth-theme-toggle"><ThemeToggle theme={theme} onToggle={toggleTheme} compact={dark}/></div>
         {!dark && <section className="auth-story">
           <Brand inverse/>
           <div className="story-copy">
@@ -64,23 +66,29 @@ export default function AuthPage({ onSession, sessionFeedback, registering, alte
                 {registering && <span aria-current="page">Sign up</span>}
               </nav>
             )}
-            <h1>{registering ? 'Create an account' : 'Sign in'}</h1>
+            <h1>{heading}</h1>
             <p className="auth-subtitle">
-              {registering ? 'Create an account to book tickets.' : 'Sign in to book tickets or view your bookings.'}
+              {registering
+                ? dark ? 'Join Gather to explore events and book tickets.' : 'Create an account to book tickets.'
+                : 'Sign in to book tickets or view your bookings.'}
             </p>
             {DEMO_MODE && <p className="demo-mode-notice">Sign in with an existing account to browse the read-only demo.</p>}
             {(!DEMO_MODE || !registering) && <form onSubmit={submit} className="auth-form">
               {registering && (
-                <label>Your name
+                <label>{registrationLabel}
                   <input autoComplete="name" value={form.name} onChange={change('name')} required minLength={2} maxLength={200}/>
                 </label>
               )}
               <label>Email address
-                <input type="email" autoComplete="email" value={form.email} onChange={change('email')} required maxLength={254}/>
+                <input type="email" autoComplete="email" value={form.email} onChange={change('email')} required
+                  maxLength={254} placeholder={dark ? 'name@example.com' : undefined}/>
               </label>
               {dark ? (
                 <div className="dark-auth-password">
-                  <label htmlFor="auth-password">Password</label>
+                  <div className="dark-auth-password-label">
+                    <label htmlFor="auth-password">Password</label>
+                    {passwordHint}
+                  </div>
                   <div className="dark-auth-password-input">
                     {passwordInput}
                     <button type="button" aria-controls="auth-password"
@@ -89,7 +97,6 @@ export default function AuthPage({ onSession, sessionFeedback, registering, alte
                       {passwordVisible ? <EyeOff size={18} aria-hidden="true"/> : <Eye size={18} aria-hidden="true"/>}
                     </button>
                   </div>
-                  {passwordHint}
                 </div>
               ) : <label>Password{passwordInput}{passwordHint}</label>}
               {message && (
@@ -111,7 +118,7 @@ export default function AuthPage({ onSession, sessionFeedback, registering, alte
         </section>
         {dark && <AuthTicketStage registering={registering}/>}
       </main>
-      <SiteFooter theme={theme}/>
+      <SiteFooter theme={theme} id={dark ? 'auth-page-footer' : undefined}/>
     </div>
   );
 }
