@@ -27,12 +27,12 @@
   gap: 12px;
   min-height: 195px;
 }
-.booking-row-skeleton .booking-date { flex-shrink: 0; }
-.booking-row-skeleton .booking-main {
+.booking-placeholder {
+  grid-area: placeholder;
   display: grid;
   align-content: center;
   gap: 10px;
-  min-height: 86px;
+  min-height: 104px;
 }
 
 .motion-spinner {

@@ -138,8 +138,7 @@ body { background-color: #1d211e; }
 
 .seat-control { display: grid; min-width: 0; gap: 3px; align-self: end; font-size: 10px; }
 .manage-actions { flex-wrap: wrap; align-items: end; }
-.booking-row, .booking-main, .booking-top > div, .manage-row > div, .form-grid label { min-width: 0; }
-.booking-main, .manage-row > div, .form-grid label { overflow-wrap: anywhere; }
+.manage-row > div, .form-grid label { min-width: 0; overflow-wrap: anywhere; }
 .form-grid { min-inline-size: 0; }
 .form-grid input, .form-grid select { min-width: 0; width: 100%; }
 
@@ -192,7 +191,6 @@ body { background-color: #1d211e; }
   .auth-mobile-brand { display: block; width: min(380px, 100%); margin: 0 auto 28px; }
   .auth-theme-toggle { right: clamp(16px, 5vw, 36px); }
   .auth-form input, .form-grid input, .form-grid select { font-size: 1rem; }
-  .booking-bottom { flex-wrap: wrap; gap: 7px; }
   .footer-links { font-size: .875rem; }
 }
 
@@ -203,5 +201,4 @@ body { background-color: #1d211e; }
 @media (max-width: 375px) {
   .topbar .theme-toggle span:last-child { display: none; }
   .topbar .theme-toggle { min-width: var(--header-control); justify-content: center; }
-  .booking-top { flex-wrap: wrap; }
 }

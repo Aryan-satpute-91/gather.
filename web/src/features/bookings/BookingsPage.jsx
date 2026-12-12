@@ -17,26 +17,22 @@ function BookingRow({ booking, requestCancel, canCancel, busy }) {
           <span>{formatMonth(booking.startsAt).toUpperCase()}</span>
           <strong>{formatDay(booking.startsAt)}</strong>
         </div>
-        <div className="booking-main">
-          <div className="booking-top">
-            <div>
-              <h3>{booking.eventName}</h3>
-            </div>
-            <span className={`status status-${confirmed ? 'confirmed' : 'cancelled'}`}>{booking.status}</span>
-          </div>
-          <div className="booking-meta">
-            <span><Icon name="calendar" size={14}/>{formatDate(booking.startsAt)}</span>
-            <span><Icon name="pin" size={14}/>{booking.venue}</span>
-            <span><Icon name="ticket" size={14}/>{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</span>
-          </div>
-          <div className="booking-bottom">
-            <span>Total <strong>{formatPrice(booking.totalPrice)}</strong></span>
-            {canCancel && (
-              <button className="text-button danger-text" type="button" onClick={askToCancel} disabled={busy}>
-                Cancel booking
-              </button>
-            )}
-          </div>
+        <div className="booking-top">
+          <h2>{booking.eventName}</h2>
+          <span className="booking-status" data-confirmed={confirmed}>{booking.status}</span>
+        </div>
+        <div className="booking-meta">
+          <span><Icon name="calendar" size={16}/><time dateTime={booking.startsAt}>{formatDate(booking.startsAt)}</time></span>
+          <span><Icon name="pin" size={16}/>{booking.venue}</span>
+          <span><Icon name="ticket" size={16}/>{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</span>
+        </div>
+        <div className="booking-bottom">
+          <span>Total <strong>{formatPrice(booking.totalPrice)}</strong></span>
+          {canCancel && (
+            <button className="button-danger booking-cancel" type="button" onClick={askToCancel} disabled={busy}>
+              Cancel booking
+            </button>
+          )}
         </div>
       </article>
     </SwipeBookingRow>
@@ -55,7 +51,7 @@ export default function BookingsPage({ bookings, onCancel, busy, readOnly }) {
         {loading && bookings.data.length === 0 && [0, 1].map((index) => (
           <div className="booking-row booking-row-skeleton" aria-hidden="true" key={index}>
             <div className="booking-date skeleton-block"/>
-            <div className="booking-main">
+            <div className="booking-placeholder">
               <div className="skeleton-line skeleton-block"/>
               <div className="skeleton-line skeleton-block"/>
               <div className="skeleton-line skeleton-block"/>
