@@ -5,7 +5,7 @@ import CategorySelect from './CategorySelect.jsx';
 const DATE_FIELDS = [{ key: 'from', label: 'From' }, { key: 'to', label: 'To' }];
 const PRICE_FIELDS = [{ key: 'minPrice', label: 'Minimum price' }, { key: 'maxPrice', label: 'Maximum price' }];
 
-export default function EventFilters({ filters, onChange, onReset }) {
+export default function EventFilters({ filters, onChange, onReset, onSearch }) {
   const [rangesOpen, setRangesOpen] = useState(false);
   const rangesId = useId();
   const searchInput = useRef(null);
@@ -30,13 +30,19 @@ export default function EventFilters({ filters, onChange, onReset }) {
 
   return (
     <section className="filter-panel" aria-label="Event filters" data-filtered={hasFilters}>
-      <label className="filter-field search-box">
-        <span>Search events</span>
-        <span className="filter-search-input">
-          <Icon name="search"/>
-          <input ref={searchInput} value={filters.q} onChange={change('q')} type="search"/>
-        </span>
-      </label>
+      <form className="search-box" role="search" aria-label="Events" onSubmit={(event) => {
+        event.preventDefault();
+        onSearch();
+      }}>
+        <label className="filter-field">
+          <span>Search events</span>
+          <span className="filter-search-input">
+            <Icon name="search"/>
+            <input ref={searchInput} value={filters.q} onChange={change('q')} type="search"/>
+          </span>
+        </label>
+        <button className="button-secondary filter-search-submit" type="submit">Search</button>
+      </form>
       <label className="filter-field filter-category">
         <span>Category</span>
         <CategorySelect includeAll value={filters.category} onChange={(category) => onChange('category', category)}/>

@@ -347,6 +347,13 @@
 }
 
 .manual-events .filter-field > span:first-child { color: var(--text-muted); font-size: var(--text-label); font-weight: 700; }
+.filter-panel .search-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  min-width: 0;
+}
 .filter-search-input { position: relative; }
 .filter-search-input svg {
   position: absolute;
@@ -497,7 +504,7 @@
 .discover-shell .resource-error { color: var(--text-danger); }
 .discover-shell .toast-success { color: var(--text-on-dark); }
 
-.manual-events .filter-panel :is(.filter-disclosure, .filter-clear) {
+.manual-events .filter-panel :is(.filter-disclosure, .filter-clear, .filter-search-submit) {
   padding-inline: 10px;
   border: 1px solid var(--catalog-line);
   border-radius: var(--radius-compact);
@@ -506,8 +513,12 @@
   backdrop-filter: none;
   white-space: nowrap;
 }
-.manual-events .filter-panel :is(.filter-disclosure, .filter-clear):hover { box-shadow: none; }
-.filter-panel :is(.filter-disclosure, .filter-clear)::before { content: none; }
+.manual-events .filter-panel :is(.filter-disclosure, .filter-clear, .filter-search-submit):hover { box-shadow: none; }
+.filter-panel :is(.filter-disclosure, .filter-clear, .filter-search-submit)::before { content: none; }
+.manual-events .filter-panel .filter-search-submit {
+  padding-inline: 14px;
+  border-radius: var(--radius-pill);
+}
 .filter-disclosure {
   display: inline-flex;
   align-items: center;
@@ -581,13 +592,16 @@
 .discover-shell.theme-dark :is(.brand-period, .theme-icon, .avatar) { color: inherit; }
 .discover-shell.theme-dark .toast-success { color: var(--text-success); }
 
-@media (max-width: 640px) {
-  .manual-events-heading { margin-bottom: 14px; }
-  .manual-event-total { padding: 0; border: 0; }
+@media (max-width: 760px) {
   .manual-events .filter-panel,
   .manual-events .filter-panel[data-filtered="true"] { grid-template-columns: minmax(0, 1fr) auto; }
   .filter-panel :is(.search-box, .filter-clear) { grid-column: 1 / -1; }
   .filter-panel .filter-clear { justify-self: end; }
+}
+
+@media (max-width: 640px) {
+  .manual-events-heading { margin-bottom: 14px; }
+  .manual-event-total { padding: 0; border: 0; }
   .filter-ranges { grid-template-columns: minmax(0, 1fr); }
 }
 

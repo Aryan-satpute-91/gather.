@@ -55,7 +55,7 @@ export default function DiscoverPage({ events, filters, changeFilter, resetFilte
         </div>
         {DEMO_MODE && <p className="demo-mode-notice">Demo mode · Read-only preview</p>}
         {confirmation && <BookingConfirmation booking={confirmation}/>}
-        <EventFilters filters={filters} onChange={changeFilter} onReset={resetFilters}/>
+        <EventFilters filters={filters} onChange={changeFilter} onReset={resetFilters} onSearch={events.reload}/>
         <ResourceStatus resource={events} label="events"/>
         {count > 0 && (
           <div className="event-grid">
