@@ -16,6 +16,11 @@
 
 .theme-dark .interactive-hover-button { --interactive-fill: #ddff8b; }
 .theme-dark .event-actions .interactive-hover-button { --interactive-fill: var(--accent); }
+.theme-light .event-actions .interactive-hover-button {
+  --interactive-fill: #c6f63b;
+  --interactive-reveal-color: #09090b;
+  --interactive-rest-radius: 0px;
+}
 
 .interactive-hover-label,
 .interactive-hover-reveal {
@@ -50,7 +55,7 @@
     display: inline-flex;
     opacity: 0;
     transform: var(--interactive-enter);
-    color: var(--text-on-primary);
+    color: var(--interactive-reveal-color, var(--text-on-primary));
     pointer-events: none;
   }
 
@@ -64,6 +69,10 @@
 
 @media (hover: hover) and (prefers-reduced-motion: reduce) {
   .theme-dark .event-actions .interactive-hover-button:is(:hover, :focus-visible) { --button-accent-background: var(--accent); }
+  .theme-light .event-actions .interactive-hover-button:not(:disabled):is(:hover, :focus-visible) {
+    background: var(--interactive-fill);
+    color: var(--interactive-reveal-color);
+  }
 }
 
 .theme-sky {
