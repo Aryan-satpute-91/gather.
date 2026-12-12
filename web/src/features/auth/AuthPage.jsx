@@ -24,8 +24,8 @@ export default function AuthPage({ onSession, sessionFeedback, registering, sign
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const transition = formPanel.current?.animate?.(
-      [{ opacity: .65, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 400, easing: 'cubic-bezier(.3, .15, .25, 1)' },
+      [{ opacity: .72, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 480, easing: 'cubic-bezier(.38, .05, .26, 1)' },
     );
     return () => transition?.cancel();
   }, [registering, clearFeedback]);
