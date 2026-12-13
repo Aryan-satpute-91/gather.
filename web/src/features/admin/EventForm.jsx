@@ -6,7 +6,9 @@ import EventImageField from './EventImageField.jsx';
 export default function EventForm({ event, busy, onSave, onCancel }) {
   const [draft, setDraft] = useState(() => eventDraft(event));
   const [imageError, setImageError] = useState('');
+  const [codeError, setCodeError] = useState('');
   const heading = useRef(null);
+  const codeInput = useRef(null);
   const feedbackId = useId();
   const invalidPrice = draft.price !== '' && Number(draft.price) < 0;
   const invalidSeats = draft.seats !== '' && (!Number.isSafeInteger(Number(draft.seats)) || Number(draft.seats) < 0);
@@ -17,6 +19,13 @@ export default function EventForm({ event, busy, onSave, onCancel }) {
   });
 
   useEffect(() => { if (event) heading.current?.focus(); }, [event]);
+  useEffect(() => { if (codeError && !busy) codeInput.current?.focus(); }, [codeError, busy]);
+
+  function handleSaveError(error) {
+    if (error.code !== 'event_code_taken') return false;
+    setCodeError(error.message);
+    return true;
+  }
 
   function changeImage(image, error = '') {
     change('image', image);
@@ -25,8 +34,8 @@ export default function EventForm({ event, busy, onSave, onCancel }) {
 
   async function submit(submission) {
     submission.preventDefault();
-    if (imageError || invalidPrice || invalidSeats) return;
-    if (await onSave(event?.id, draft)) {
+    if (imageError || codeError || invalidPrice || invalidSeats) return;
+    if (await onSave(event?.id, draft, handleSaveError)) {
       if (event) onCancel();
       else setDraft(eventDraft());
     }
@@ -41,7 +50,12 @@ export default function EventForm({ event, busy, onSave, onCancel }) {
       <fieldset className="form-grid" disabled={busy}>
         <label>Event name<input required {...field('name')}/></label>
         <label>Event code
-          <input required value={draft.code} onChange={(input) => change('code', input.target.value.toUpperCase())}/>
+          <input ref={codeInput} required value={draft.code} aria-invalid={Boolean(codeError) || undefined}
+            aria-describedby={codeError ? `${feedbackId}-code` : undefined} onChange={(input) => {
+              setCodeError('');
+              change('code', input.target.value.toUpperCase());
+            }}/>
+          {codeError && <span className="input-feedback" id={`${feedbackId}-code`} role="alert">{codeError}</span>}
         </label>
         <label>Venue<input required {...field('venue')}/></label>
         <label>Category<CategorySelect value={draft.category} onChange={(value) => change('category', value)}/></label>

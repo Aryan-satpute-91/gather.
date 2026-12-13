@@ -13,7 +13,7 @@ export default function useAction(onError) {
     return () => clearTimeout(timeout);
   }, [feedback]);
 
-  async function run(action, successMessage) {
+  async function run(action, successMessage, handleActionError) {
     if (pending.current) return false;
     pending.current = true;
     setBusy(true);
@@ -23,7 +23,9 @@ export default function useAction(onError) {
       if (successMessage) setFeedback({ type: 'success', message: successMessage });
       return true;
     } catch (error) {
-      if (!onError?.(error)) setFeedback({ type: 'error', message: errorMessage(error) });
+      if (!handleActionError?.(error) && !onError?.(error)) {
+        setFeedback({ type: 'error', message: errorMessage(error) });
+      }
       return false;
     } finally {
       pending.current = false;

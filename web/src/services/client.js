@@ -3,10 +3,11 @@ import { API_BASE_URL, DEMO_MODE } from '../config/env.js';
 const REQUEST_TIMEOUT_MS = 15_000;
 
 export class ApiError extends Error {
-  constructor(message, status = 0) {
+  constructor(message, status = 0, code = undefined) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -50,6 +51,7 @@ export async function request(path, { method = 'GET', token, body, signal, inclu
       throw new ApiError(
         typeof payload?.error === 'string' ? payload.error : `The server could not complete the request (${response.status}).`,
         response.status,
+        typeof payload?.code === 'string' ? payload.code : undefined,
       );
     }
     if (!payload || !Object.hasOwn(payload, 'data')) {

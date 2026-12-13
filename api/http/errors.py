@@ -24,15 +24,18 @@ class OmitAccessQuery(logging.Filter):
 logging.getLogger("uvicorn.access").addFilter(OmitAccessQuery())
 
 
-def error_response(status: int, message: str, headers=None) -> JSONResponse:
-    return JSONResponse(status_code=status, content={"error": message}, headers=headers)
+def error_response(status: int, message: str, headers=None, *, code: str | None = None) -> JSONResponse:
+    content = {"error": message}
+    if code is not None:
+        content["code"] = code
+    return JSONResponse(status_code=status, content=content, headers=headers)
 
 
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     async def domain_error(_request: Request, error: DomainError):
         headers = {"WWW-Authenticate": "Bearer"} if error.status == 401 else None
-        return error_response(error.status, error.message, headers)
+        return error_response(error.status, error.message, headers, code=error.code)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(_request: Request, error: RequestValidationError):

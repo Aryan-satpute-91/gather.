@@ -80,7 +80,7 @@ class EventService:
         image = prepare_event_image(values["image"]) if values.get("image") is not None else None
         with transaction(self.events.connection):
             if not self.events.insert(event):
-                raise DomainError("Event code must be unique.", 409)
+                raise DomainError("Event code must be unique.", 409, code="event_code_taken")
             if image is not None:
                 event["image_key"] = self._save_image(event["id"], image)
         return event
@@ -95,7 +95,7 @@ class EventService:
                 if event["seats"] < booked:
                     raise DomainError(f"Available seats cannot be lower than {booked}, the number already booked.", 409)
             if not self.events.update(event):
-                raise DomainError("Event code must be unique.", 409)
+                raise DomainError("Event code must be unique.", 409, code="event_code_taken")
             if image is not None:
                 event["image_key"] = self._save_image(event_id, image)
             elif "image" in updates:

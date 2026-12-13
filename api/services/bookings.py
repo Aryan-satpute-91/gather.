@@ -1,3 +1,4 @@
+from decimal import Decimal
 from math import isfinite
 from uuid import uuid4
 
@@ -30,7 +31,8 @@ class BookingService:
                 raise DomainError("The ticket price changed. Review the new total before paying.", 409)
             if tickets > event["seats"] or not self.events.take_seats(event_id, tickets):
                 raise DomainError(f"Only {event['seats']} seats remain.", 409)
-            total = event["price"] * tickets
+            # Multiply the decimal price before converting to the existing JSON and SQLite number format.
+            total = float(Decimal(str(event["price"])) * tickets)
             if not isfinite(total):
                 raise DomainError("The requested booking total is too large.")
             booking = {

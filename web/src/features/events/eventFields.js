@@ -1,7 +1,7 @@
 import { encodeEventImage } from './eventImageFile.js';
 
 export const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre', 'workshop'];
-export const EMPTY_FILTERS = { q: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' };
+export const EMPTY_FILTERS = { q: '', name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' };
 const EMPTY_EVENT = { code: '', name: '', venue: '', category: 'concert', startsAt: '', price: '', seats: '' };
 
 export function eventQuery(filters) {

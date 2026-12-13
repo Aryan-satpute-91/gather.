@@ -53,11 +53,11 @@ export default function useWorkspace(token, page, onUnauthorized) {
     }, 'Booking cancelled and seats returned.');
   }
 
-  function saveEvent(eventId, draft) {
+  function saveEvent(eventId, draft, handleError) {
     return run(async () => {
       await eventApi.save(token, eventId, await eventPayload(draft));
       refreshEvents();
-    }, eventId ? 'Event details updated.' : 'Event published.');
+    }, eventId ? 'Event details updated.' : 'Event published.', handleError);
   }
 
   function deleteEvent(eventId) {
