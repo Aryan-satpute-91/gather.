@@ -1,6 +1,6 @@
 .booking-list {
   display: grid;
-  gap: 14px;
+  gap: clamp(14px, 2vw, 24px);
 }
 
 .booking-row,
@@ -14,9 +14,6 @@
 
 .booking-row {
   display: grid;
-  grid-template: "date title" "date meta" "total total" / auto minmax(0, 1fr);
-  gap: 10px clamp(12px, 2vw, 20px);
-  padding: clamp(14px, 2.5vw, 22px);
   border: 1px solid var(--panel-edge);
   background: var(--panel-surface);
   color: var(--text-default);
@@ -24,10 +21,14 @@
 }
 
 .booking-row:focus-visible { outline: 2px solid var(--text-muted); outline-offset: -3px; }
-.booking-row-skeleton { grid-template-areas: "date placeholder"; }
+.booking-row-skeleton {
+  grid-template: "date placeholder" / auto minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 20px);
+  padding: clamp(14px, 2.5vw, 22px);
+}
+.booking-row-skeleton > .booking-date { grid-area: date; }
 
 .booking-date {
-  grid-area: date;
   align-self: start;
   display: grid;
   place-content: center;
@@ -48,23 +49,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.booking-top {
-  grid-area: title;
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-}
-
-.booking-top h2 {
-  flex: 1 1 12rem;
-  min-inline-size: 0;
-  font-size: clamp(1.0625rem, 2.1vw, 1.25rem);
-  font-weight: 750;
-  line-height: 1.3;
-}
-
 .booking-status {
   border-radius: var(--radius-pill);
   padding: 4px 10px;
@@ -76,9 +60,6 @@
 }
 
 .booking-status[data-confirmed="true"] { color: var(--text-success); }
-
-.booking-row > .booking-meta { grid-area: meta; }
-.booking-row > .booking-bottom { grid-area: total; }
 
 .booking-meta {
   display: flex;
@@ -109,25 +90,6 @@
   color: var(--text-default);
   font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
-}
-
-.booking-cancel {
-  padding-inline: 14px;
-  border: 1px solid transparent;
-  background: color-mix(in srgb, var(--text-danger) 8%, var(--panel-surface));
-  box-shadow: none;
-}
-
-.booking-cancel::before { content: none; }
-.booking-cancel:focus-visible { outline-color: currentColor; }
-
-@media (hover: hover) {
-  .booking-cancel:not(:disabled):hover {
-    background: color-mix(in srgb, var(--text-danger) 14%, var(--panel-surface));
-    box-shadow: none;
-    translate: none;
-    filter: none;
-  }
 }
 
 .booking-dialog {
@@ -327,10 +289,6 @@ html:has(.booking-dialog[open]) { overflow-y: hidden; }
 }
 
 @media (max-width: 640px) {
-  .booking-row:not(.booking-row-skeleton) { grid-template-areas: "date title" "meta meta" "total total"; }
-  .booking-top { align-self: center; }
-  .booking-top h2 { flex-basis: 10rem; }
-
   .booking-swipe {
     --swipe-action-width: 108px;
     position: relative;
@@ -383,8 +341,6 @@ html:has(.booking-dialog[open]) { overflow-y: hidden; }
   .booking-confirmation { background: var(--glass-base); backdrop-filter: none; }
 }
 
-.bookings-page-dark .booking-list { gap: clamp(14px, 2vw, 24px); }
-
 .booking-filters {
   display: flex;
   flex-wrap: wrap;
@@ -430,12 +386,33 @@ html:has(.booking-dialog[open]) { overflow-y: hidden; }
   font-variant-numeric: tabular-nums;
 }
 
+.theme-light .booking-filters {
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.theme-light .booking-filters button {
+  border-radius: var(--radius-pill);
+  padding-inline: clamp(10px, 2vw, 16px);
+}
+.theme-light .booking-filters button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--text-default);
+  color: var(--text-on-primary);
+}
+.theme-light .booking-filters button span {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+  color: inherit;
+}
+
 .booking-row.booking-pass {
   --pass-notch: 14px;
-  grid-template: none;
-  grid-template-columns: minmax(0, 1fr) clamp(156px, 22%, 182px);
-  gap: 0;
-  padding: 0;
+  grid-template-columns: minmax(0, 1fr) var(--pass-stub-width, clamp(156px, 22%, 182px));
+}
+.theme-light .booking-pass {
+  --pass-stub-width: clamp(156px, 24%, 208px);
+  --pass-perforation: #d1d1d6;
 }
 .booking-pass-body {
   display: grid;
@@ -461,6 +438,25 @@ html:has(.booking-dialog[open]) { overflow-y: hidden; }
   font: 750 clamp(1.125rem, 2.2vw, 1.6rem)/1.2 Manrope, sans-serif;
   overflow-wrap: anywhere;
 }
+.booking-pass-date {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-meta);
+}
+.booking-pass-date .booking-date {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-compact);
+  background: var(--panel-surface);
+  color: var(--text-muted);
+  box-shadow: var(--panel-shadow);
+  font-size: .6875rem;
+}
+.booking-pass-date strong { font-size: 1rem; }
+.booking-pass-date time { min-inline-size: 0; }
 .booking-pass-badges { display: flex; flex-wrap: wrap; gap: 6px 8px; }
 .booking-pass .booking-status,
 .booking-pass-count {
@@ -483,6 +479,17 @@ html:has(.booking-dialog[open]) { overflow-y: hidden; }
 .booking-pass-count { color: var(--text-muted); font-weight: 650; }
 .booking-pass-count svg { flex: none; }
 
+.theme-light .booking-pass .booking-status {
+  border-color: transparent;
+  background: color-mix(in srgb, currentColor 10%, var(--panel-surface));
+}
+.theme-light .booking-pass .booking-status[data-confirmed="true"] {
+  background: #e0f6ea;
+  color: #186747;
+}
+.theme-light .booking-pass-count { padding: 0; border: 0; font: inherit; }
+.theme-light .booking-pass .booking-bottom { border: 0; padding-block-start: 4px; }
+
 .booking-pass-stub {
   position: relative;
   display: grid;
@@ -490,7 +497,7 @@ html:has(.booking-dialog[open]) { overflow-y: hidden; }
   justify-items: center;
   gap: 12px;
   padding: 18px 13px;
-  border-inline-start: 1px dashed var(--text-muted);
+  border-inline-start: 1px dashed var(--pass-perforation, var(--text-muted));
   min-inline-size: 0;
 }
 .booking-pass-stub::before,
@@ -519,6 +526,7 @@ html:has(.booking-dialog[open]) { overflow-y: hidden; }
   border-radius: var(--radius-compact);
   background: #fff;
 }
+.theme-light .booking-pass-qr { border: 1px solid var(--panel-edge); }
 .booking-pass-qr[data-large="true"] { justify-self: center; padding: 24px; }
 .booking-pass-icon { display: grid; place-items: center; color: var(--text-muted); }
 .booking-pass-actions { display: grid; justify-items: stretch; gap: 4px; width: 100%; min-inline-size: 0; }
@@ -563,7 +571,7 @@ html:has(.booking-dialog[open]) { overflow-y: hidden; }
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     border-inline-start: 0;
-    border-block-start: 1px dashed var(--text-muted);
+    border-block-start: 1px dashed var(--pass-perforation, var(--text-muted));
     padding: 12px 16px;
   }
   .booking-pass-stub::before { clip-path: inset(0 0 0 50%); }

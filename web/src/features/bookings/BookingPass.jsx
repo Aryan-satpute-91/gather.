@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { QRCode } from 'react-qr-code';
 import Icon from '../../components/Icon.jsx';
-import { formatDate, formatPrice } from '../../shared/format.js';
+import { formatDate, formatDay, formatMonth, formatPrice } from '../../shared/format.js';
 import { eventPhoto } from '../events/eventPhotography.js';
 import DownloadTicketButton from './DownloadTicketButton.jsx';
 
@@ -14,10 +14,15 @@ export function BookingQr({ reference, large = false, qrRef }) {
   );
 }
 
-export default function BookingPass({ booking, group, canCancel, busy, onCancel, onView }) {
+export default function BookingPass({ booking, group, dark, canCancel, busy, onCancel, onView }) {
   const confirmed = booking.status === 'confirmed';
   const upcoming = group === 'upcoming';
   const qrRef = useRef(null);
+  const date = <time dateTime={booking.startsAt}>{formatDate(booking.startsAt)}</time>;
+  const status = <span className="booking-status" data-confirmed={confirmed}>{booking.status}</span>;
+  const ticketCount = (
+    <span className="booking-pass-count"><Icon name="ticket" size={15}/>{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</span>
+  );
 
   return (
     <article className="booking-row booking-pass" id={`booking-${booking.id}`} tabIndex={-1}>
@@ -28,15 +33,22 @@ export default function BookingPass({ booking, group, canCancel, busy, onCancel,
           imageKey: booking.eventImageKey,
         })} alt="" loading="lazy" decoding="async"/>
         <div className="booking-pass-details">
-          <div className="booking-pass-badges">
-            <span className="booking-status" data-confirmed={confirmed}>{booking.status}</span>
-            <span className="booking-pass-count"><Icon name="ticket" size={15}/>{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</span>
-          </div>
+          {dark ? <div className="booking-pass-badges">{status}{ticketCount}</div> : (
+            <div className="booking-pass-date">
+              <span className="booking-date" aria-hidden="true">
+                <span>{formatMonth(booking.startsAt).toUpperCase()}</span>
+                <strong>{formatDay(booking.startsAt)}</strong>
+              </span>
+              {date}
+            </div>
+          )}
           <h2>{booking.eventName}</h2>
           <div className="booking-meta">
-            <span><Icon name="calendar" size={16}/><time dateTime={booking.startsAt}>{formatDate(booking.startsAt)}</time></span>
+            {dark && <span><Icon name="calendar" size={16}/>{date}</span>}
             <span><Icon name="pin" size={16}/>{booking.venue}</span>
+            {!dark && ticketCount}
           </div>
+          {!dark && <div className="booking-pass-badges">{status}</div>}
           <div className="booking-bottom"><span>Total <strong>{formatPrice(booking.totalPrice)}</strong></span></div>
         </div>
       </div>
