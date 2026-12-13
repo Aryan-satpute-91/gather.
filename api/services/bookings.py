@@ -14,7 +14,7 @@ class BookingService:
         self.events = events
         self.bookings = bookings
 
-    def book(self, user_id: str, event_id: str, tickets: int) -> dict:
+    def book(self, user_id: str, event_id: str, tickets: int, *, expected_price: float | None = None) -> dict:
         if type(tickets) is not int or tickets < 1:
             raise DomainError("Tickets must be a whole number of at least 1.")
 
@@ -23,6 +23,8 @@ class BookingService:
             now = utc_now()
             if as_utc(event["starts_at"]) <= now:
                 raise DomainError("This event has already started or passed.", 409)
+            if expected_price is not None and expected_price != event["price"]:
+                raise DomainError("The ticket price changed. Review the new total before paying.", 409)
             if tickets > event["seats"] or not self.events.take_seats(event_id, tickets):
                 raise DomainError(f"Only {event['seats']} seats remain.", 409)
             total = event["price"] * tickets

@@ -167,6 +167,24 @@ def test_booking_snapshots_price_and_decrements_inventory(client):
     assert history[0]["totalPrice"] == 50
 
 
+def test_booking_rejects_an_outdated_checkout_price_without_using_seats(client):
+    admin = register(client, "host@example.com")
+    guest = register(client)
+    event = create_event(client, admin)
+    detail = f"/api/events/{event['id']}"
+
+    updated = client.put(detail, headers=headers(admin), json={"price": 40})
+    assert updated.status_code == 200
+    stale = client.post(f"{detail}/book", headers=headers(guest), json={"tickets": 2, "expectedPrice": event["price"]})
+    assert stale.status_code == 409
+    assert client.get(detail, headers=headers(guest)).json()["data"]["seats"] == event["seats"]
+    assert client.get("/api/bookings/me", headers=headers(guest)).json()["data"] == []
+
+    booked = client.post(f"{detail}/book", headers=headers(guest), json={"tickets": 2, "expectedPrice": 40})
+    assert booked.status_code == 201
+    assert booked.json()["data"]["totalPrice"] == 80
+
+
 def test_event_details_report_current_seats_even_after_the_event_starts(client):
     admin = register(client, "host@example.com")
     guest = register(client)

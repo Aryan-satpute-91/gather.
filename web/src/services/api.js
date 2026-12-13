@@ -36,9 +36,9 @@ export const eventApi = {
 
 export const bookingApi = {
   list: (token, signal) => requestList('/bookings/me', { token, signal }),
-  async book(token, eventId, tickets) {
+  async book(token, eventId, tickets, expectedPrice) {
     const booking = await request(`${eventPath(eventId)}/book`, {
-      token, method: 'POST', body: { tickets },
+      token, method: 'POST', body: { tickets, expectedPrice },
     });
     if (booking?.status !== 'confirmed' || booking.eventId !== eventId ||
         typeof booking.id !== 'string' || typeof booking.eventName !== 'string' ||

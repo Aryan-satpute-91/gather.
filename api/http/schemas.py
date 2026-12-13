@@ -48,6 +48,7 @@ class EventUpdate(BaseModel):
 
 class BookRequest(BaseModel):
     tickets: StrictInt
+    expected_price: Price | None = Field(default=None, validation_alias=AliasChoices("expectedPrice", "expected_price"))
 
 
 class AddSeatsRequest(BaseModel):

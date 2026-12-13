@@ -69,4 +69,4 @@ def add_seats(event_id: str, body: AddSeatsRequest, _admin: AdminUser, events: E
 
 @router.post("/{event_id}/book", status_code=201, response_model=Envelope[BookingResponse])
 def book_event(event_id: str, body: BookRequest, user: CurrentUser, bookings: Bookings):
-    return {"data": bookings.book(user["id"], event_id, body.tickets)}
+    return {"data": bookings.book(user["id"], event_id, body.tickets, expected_price=body.expected_price)}

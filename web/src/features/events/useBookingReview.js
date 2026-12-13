@@ -5,12 +5,31 @@ import { hasStarted } from '../../shared/format.js';
 export default function useBookingReview(initialEvent, { book, refreshEvent, onBooked }) {
   const [event, setEvent] = useState(initialEvent);
   const [tickets, setTickets] = useState(1);
+  const [step, setStep] = useState('review');
   const [phase, setPhase] = useState('');
   const [problem, setProblem] = useState(null);
   const inFlight = useRef(false);
   const unavailable = hasStarted(event.startsAt) || event.seats < 1 || problem?.kind === 'removed';
   const blocked = unavailable || problem?.kind === 'unknown' || problem?.kind === 'refresh';
   const pending = phase !== '';
+  const readyToBook = !blocked && !pending && tickets <= event.seats;
+
+  function canSubmit() {
+    if (!readyToBook || inFlight.current) return false;
+    if (!hasStarted(event.startsAt)) return true;
+    setProblem({ kind: 'availability', message: 'This event has already started.' });
+    return false;
+  }
+
+  function goToPayment() {
+    if (!canSubmit()) return;
+    setProblem(null);
+    setStep('payment');
+  }
+
+  function goToReview() {
+    if (!inFlight.current) setStep('review');
+  }
 
   function changeTickets(delta) {
     if (blocked || inFlight.current) return;
@@ -19,6 +38,7 @@ export default function useBookingReview(initialEvent, { book, refreshEvent, onB
   }
 
   async function loadAvailability() {
+    setStep('review');
     setPhase('refreshing');
     try {
       const latest = await refreshEvent(event.id);
@@ -29,9 +49,9 @@ export default function useBookingReview(initialEvent, { book, refreshEvent, onB
         setProblem({ kind: 'availability', message: 'This event just sold out.' });
       } else {
         const available = latest.seats === 1 ? '1 seat is' : `${latest.seats} seats are`;
-        const message = latest.seats < tickets
-          ? `Only ${available} available. Please update your quantity.`
-          : 'Availability changed. Review the updated details before confirming.';
+        let message = 'Availability changed. Review the updated details before continuing.';
+        if (latest.seats < tickets) message = `Only ${available} available. Please update your quantity.`;
+        else if (latest.price !== event.price) message = 'The ticket price changed. Review the new total before continuing.';
         setProblem({ kind: 'availability', message });
       }
     } catch (error) {
@@ -53,16 +73,12 @@ export default function useBookingReview(initialEvent, { book, refreshEvent, onB
   }
 
   async function confirm() {
-    if (blocked || inFlight.current || tickets > event.seats) return;
-    if (hasStarted(event.startsAt)) {
-      setProblem({ kind: 'availability', message: 'This event has already started.' });
-      return;
-    }
+    if (step !== 'payment' || !canSubmit()) return;
     inFlight.current = true;
     setPhase('booking');
     setProblem(null);
     try {
-      onBooked(await book(event.id, tickets));
+      onBooked(await book(event.id, tickets, event.price));
     } catch (error) {
       const status = error.status;
       if (status === 409) {
@@ -83,5 +99,8 @@ export default function useBookingReview(initialEvent, { book, refreshEvent, onB
     }
   }
 
-  return { event, tickets, pending, phase, problem, blocked, unavailable, changeTickets, confirm, refreshAvailability };
+  return {
+    event, tickets, step, pending, phase, problem, blocked, unavailable, readyToBook,
+    changeTickets, goToPayment, goToReview, confirm, refreshAvailability,
+  };
 }

@@ -21,9 +21,9 @@ export default function useWorkspace(token, page, onUnauthorized) {
     adminEvents.reload();
   }
 
-  async function book(eventId, tickets) {
+  async function book(eventId, tickets, expectedPrice) {
     try {
-      const booking = await bookingApi.book(token, eventId, tickets);
+      const booking = await bookingApi.book(token, eventId, tickets, expectedPrice);
       refreshEvents();
       bookings.reload();
       return booking;

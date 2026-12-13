@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
+import { Check, CreditCard } from 'lucide-react';
 import { PAGES } from '../../app/routes.js';
 import AppLink from '../../components/AppLink.jsx';
 import RollingNumber from '../../components/RollingNumber.jsx';
@@ -35,23 +36,49 @@ function animateBookingPhoto(dialog, photo, from) {
   };
 }
 
+function DemoPayment({ heading, tickets, ticketLabel, price }) {
+  return (
+    <section className="booking-payment" aria-labelledby="demo-payment-title">
+      <div>
+        <h3 id="demo-payment-title" ref={heading} tabIndex={-1}>Demo payment</h3>
+        <p>No money will be charged.</p>
+      </div>
+      <div className="booking-payment-method">
+        <CreditCard size={21} aria-hidden="true"/>
+        <span>Demo card</span>
+        <span className="booking-payment-card-number"><span className="sr-only">Ending in </span><span aria-hidden="true">•••• </span>4242</span>
+      </div>
+      <dl className="booking-payment-summary">
+        <div><dt>Tickets</dt><dd>{tickets} {ticketLabel} × {formatPrice(price)}</dd></div>
+        <div><dt>Total</dt><dd><strong>{formatPrice(tickets * price)}</strong></dd></div>
+      </dl>
+    </section>
+  );
+}
+
 export default function BookingDialog({ selection, book, refreshEvent, onClose, onBooked }) {
-  const { event, tickets, pending, phase, problem, blocked, unavailable, changeTickets, confirm, refreshAvailability } =
-    useBookingReview(selection.event, { book, refreshEvent, onBooked });
+  const {
+    event, tickets, step, pending, phase, problem, blocked, unavailable, readyToBook,
+    changeTickets, goToPayment, goToReview, confirm, refreshAvailability,
+  } = useBookingReview(selection.event, { book, refreshEvent, onBooked });
   const dialog = useRef(null);
   const form = useRef(null);
   const title = useRef(null);
+  const paymentTitle = useRef(null);
   const photo = useRef(null);
+  const showPayment = step === 'payment';
   const started = hasStarted(event.startsAt);
   const invalidQuantity = tickets > event.seats;
   const ticketLabel = tickets === 1 ? 'ticket' : 'tickets';
   const notice = problem?.message || (started ? 'This event has already started.' : '');
+  const submitLabel = phase === 'refreshing' ? 'Checking availability…'
+    : phase === 'booking' ? 'Confirming booking…'
+    : showPayment ? 'Simulate payment' : 'Continue to payment';
 
   useLayoutEffect(() => {
     const node = dialog.current;
     const { trigger, triggerBounds, photoBounds } = selection;
     node.showModal();
-    title.current.focus();
 
     let entrance;
     let stopPhoto;
@@ -78,6 +105,11 @@ export default function BookingDialog({ selection, book, refreshEvent, onClose, 
     };
   }, [selection]);
 
+  useLayoutEffect(() => {
+    dialog.current.scrollTop = 0;
+    (showPayment ? paymentTitle.current : title.current).focus({ preventScroll: true });
+  }, [showPayment]);
+
   return (
     <dialog
       ref={dialog} className="booking-dialog" aria-labelledby="booking-dialog-title"
@@ -90,7 +122,11 @@ export default function BookingDialog({ selection, book, refreshEvent, onClose, 
         if (!pending) onClose();
       }}
     >
-      <form ref={form} className="grid gap-5" onSubmit={(event) => { event.preventDefault(); void confirm(); }}>
+      <form ref={form} className="grid gap-5" onSubmit={(submission) => {
+        submission.preventDefault();
+        if (showPayment) void confirm();
+        else goToPayment();
+      }}>
         <header className="booking-dialog-heading">
           <div>
             <h2 id="booking-dialog-title" ref={title} tabIndex={-1}>{event.name}</h2>
@@ -98,37 +134,41 @@ export default function BookingDialog({ selection, book, refreshEvent, onClose, 
           <img className="booking-dialog-photo" ref={photo} src={eventPhoto(event)} alt=""/>
         </header>
         <ol className="booking-steps" aria-label="Booking progress">
-          <li data-complete={phase === 'booking'} aria-current={phase !== 'booking' ? 'step' : undefined}>
-            <span aria-hidden="true">1</span> Review
+          <li data-complete={showPayment} aria-current={showPayment ? undefined : 'step'}>
+            <span aria-hidden="true">{showPayment ? <Check size={14}/> : '1'}</span> Review
           </li>
-          <li aria-current={phase === 'booking' ? 'step' : undefined}>
-            <span aria-hidden="true">2</span> Confirm
+          <li aria-current={showPayment ? 'step' : undefined}>
+            <span aria-hidden="true">2</span> Payment
           </li>
         </ol>
-        <dl className="booking-details grid grid-cols-2 gap-x-4 gap-y-3">
-          <div><dt>Date and time</dt><dd><time dateTime={event.startsAt}>{formatDate(event.startsAt)}</time></dd></div>
-          <div><dt>Venue</dt><dd>{event.venue}</dd></div>
-          <div><dt>Price per ticket</dt><dd>{formatPrice(event.price)}</dd></div>
-          <div><dt>Available seats</dt><dd>{problem?.kind === 'removed' ? 'Unavailable' : event.seats}</dd></div>
-        </dl>
-        <div className="booking-review-total">
-          <div className="booking-quantity" role="group" aria-label="Ticket quantity">
-            <button
-              className="button-icon" type="button"
-              aria-label={invalidQuantity && !unavailable ? `Set quantity to ${event.seats}` : 'Remove one ticket'}
-              disabled={pending || blocked || tickets <= 1} onClick={() => changeTickets(-1)}
-            >−</button>
-            <RollingNumber value={tickets}/>
-            <button className="button-icon" type="button" aria-label="Add one ticket"
-              disabled={pending || blocked || tickets >= event.seats} onClick={() => changeTickets(1)}>+</button>
-          </div>
-          <p className="booking-total" role="status" aria-atomic="true">
-            {tickets} {ticketLabel} × {formatPrice(event.price)} = <strong><RollingNumber value={tickets * event.price} format={formatPrice}/></strong>
-          </p>
-        </div>
+        {showPayment ? <DemoPayment heading={paymentTitle} tickets={tickets} ticketLabel={ticketLabel} price={event.price}/> : (
+          <>
+            <dl className="booking-details grid grid-cols-2 gap-x-4 gap-y-3">
+              <div><dt>Date and time</dt><dd><time dateTime={event.startsAt}>{formatDate(event.startsAt)}</time></dd></div>
+              <div><dt>Venue</dt><dd>{event.venue}</dd></div>
+              <div><dt>Price per ticket</dt><dd>{formatPrice(event.price)}</dd></div>
+              <div><dt>Available seats</dt><dd>{problem?.kind === 'removed' ? 'Unavailable' : event.seats}</dd></div>
+            </dl>
+            <div className="booking-review-total">
+              <div className="booking-quantity" role="group" aria-label="Ticket quantity">
+                <button
+                  className="button-icon" type="button"
+                  aria-label={invalidQuantity && !unavailable ? `Set quantity to ${event.seats}` : 'Remove one ticket'}
+                  disabled={pending || blocked || tickets <= 1} onClick={() => changeTickets(-1)}
+                >−</button>
+                <RollingNumber value={tickets}/>
+                <button className="button-icon" type="button" aria-label="Add one ticket"
+                  disabled={pending || blocked || tickets >= event.seats} onClick={() => changeTickets(1)}>+</button>
+              </div>
+              <p className="booking-total" role="status" aria-atomic="true">
+                {tickets} {ticketLabel} × {formatPrice(event.price)} = <strong><RollingNumber value={tickets * event.price} format={formatPrice}/></strong>
+              </p>
+            </div>
+          </>
+        )}
         {notice && <p className="booking-problem" role="alert">{notice}</p>}
         <p role="status" className="sr-only">
-          {phase === 'refreshing' ? 'Checking availability…' : phase === 'booking' ? 'Booking…' : ''}
+          {pending && submitLabel}
         </p>
         {problem?.kind === 'unknown' && (
           <AppLink className="booking-review-link" to={PAGES.bookings.path}>View my bookings</AppLink>
@@ -139,10 +179,12 @@ export default function BookingDialog({ selection, book, refreshEvent, onClose, 
           </button>
         )}
         <div className="booking-dialog-actions">
-          <button className="button-secondary" disabled={pending} type="button" onClick={onClose}>Go back</button>
-          <button className="button button-accent" disabled={pending || blocked || invalidQuantity} type="submit">
+          <button className="button-secondary" disabled={pending} type="button" onClick={showPayment ? goToReview : onClose}>
+            {showPayment ? 'Back to review' : 'Go back'}
+          </button>
+          <button className="button button-accent" disabled={!readyToBook} type="submit">
             {pending && <span className="motion-spinner" aria-hidden="true"/>}
-            <span>{phase === 'refreshing' ? 'Checking availability…' : phase === 'booking' ? 'Booking…' : 'Confirm booking'}</span>
+            <span>{submitLabel}</span>
           </button>
         </div>
       </form>
