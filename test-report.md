@@ -27,3 +27,7 @@ The assessment test commit `96f40e3` produced 12 passes and two expected failure
 Registered a user, signed out, signed in, filtered Discover by event name and venue, and checked the no-results state. Booked two tickets using demo payment and viewed the confirmed booking. Availability dropped from five seats to three. Cancelling from My bookings returned availability to five, and the server rejected a repeat cancellation. A separately provisioned admin submitted a duplicate event code and received an inline error with focus on the code field. My bookings and Manage events fit at 375, 768, and 1440 pixels.
 
 See [the README screenshots](README.md#screenshots) for Discover, booking confirmation, My bookings, and Manage events. The browser flow used disposable local test data.
+
+## Reviewer host setup
+
+Verified the [README host credentials](README.md#local-reviewer-host-account) against a disposable SQLite database. Sign-in was rejected before provisioning. After running the admin provisioning command, the same credentials signed in as an admin and successfully created an event.

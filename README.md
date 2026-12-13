@@ -2,6 +2,8 @@
 
 Gather is a responsive event discovery and ticket booking app built for the Incubyte Software Craftsperson assessment.
 
+[Run locally](#run-locally) · [Host account](#local-reviewer-host-account) · [Screenshots](#screenshots) · [Test report](test-report.md) · [AI usage](#my-ai-usage)
+
 ## Technology
 
 - Frontend: React with JavaScript, HTML5, CSS3, and Tailwind CSS.
@@ -51,13 +53,7 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
 
    Open [the app](http://localhost:5173). The API runs on port 4000 and its [interactive documentation](http://localhost:4000/docs) shows the request and response schemas.
 
-5. Register a regular account from the sign-up page. To test Manage events, create a separate administrator from a terminal with the virtual environment active.
-
-   ```sh
-   python -m api.provision_admin admin@example.com --name "Gather administrator"
-   ```
-
-   Enter a password at the prompt. The command requires an email address that has no existing account.
+5. Register a regular account from the sign-up page to try booking. Follow the host setup below to try **Manage events**.
 
 The API creates its SQLite directory and schema on startup. Development seeds sample events by default. To run the API and frontend in separate terminals, run these commands from the root.
 
@@ -65,6 +61,24 @@ The API creates its SQLite directory and schema on startup. Development seeds sa
 python -m uvicorn api.main:app --reload --reload-dir api --port 4000 --no-proxy-headers
 npm run dev --workspace web
 ```
+
+### Local reviewer host account
+
+| Sign-in field | Demo value |
+| --- | --- |
+| Email | `host@example.com` |
+| Password | `Gather-Local-Demo-2026!` |
+
+1. In a fresh local checkout, set `APP_ENV=development` and `DATABASE_PATH=api/data/reviewer.sqlite` in `.env`. The separate SQLite file is for disposable reviewer data.
+2. With the Python virtual environment active, run this command once and enter the demo password above at both prompts.
+
+   ```sh
+   python -m api.provision_admin host@example.com --name "Gather Demo Host"
+   ```
+
+3. Start or restart the app with `npm run dev`. Sign in with the demo credentials to open **Manage events**. If the CLI reports that the email already exists in your reviewer database, use the account you previously created there.
+
+Use this published password only for the local reviewer checkout. For a deployed app, provision an administrator with a separate email and a private password.
 
 ### Configuration
 
@@ -159,22 +173,35 @@ See [`test-report.md`](test-report.md) for the latest recorded run.
 
 1. Sign up, sign out, then sign in again. In Discover, open **More filters** to search by event name and venue separately.
 2. Select an upcoming event, choose a ticket quantity, and complete the demo payment to confirm the booking. Open **My bookings** to view or download the pass and try cancelling before the event starts.
-3. Sign in as the locally provisioned admin, then open **Manage events** to create, edit, or delete an event without booking history, or add seats. Try a duplicate event code to see the inline error.
+3. Sign in with the [local reviewer host account](#local-reviewer-host-account), then open **Manage events** to create, edit, or delete an event without booking history, or add seats. Try a duplicate event code to see the inline error.
 
 ## Screenshots
 
 Captured from the running application with disposable test data.
 
-- [Discover](docs/screenshots/discover.png)
-- [Booking confirmation](docs/screenshots/booking-confirmation.png)
-- [My bookings](docs/screenshots/my-bookings.png)
-- [Manage events](docs/screenshots/manage-events.png)
+### Discover
+
+![Gather Discover screen](docs/screenshots/discover.png)
+
+### Booking confirmation
+
+![Gather booking confirmation after demo payment](docs/screenshots/booking-confirmation.png)
+
+### My bookings
+
+![Gather booking wallet with ticket passes](docs/screenshots/my-bookings.png)
+
+### Manage events
+
+![Gather host event management screen](docs/screenshots/manage-events.png)
 
 ## My AI Usage
 
 ChatGPT helped interpret the brief and plan the assessment and its evidence. OpenAI Codex helped implement the FastAPI and React app, write tests, run the browser walkthrough, and prepare the setup instructions. AI-assisted tests exercised the booking price snapshot and the inventory transaction, including two simultaneous requests for the last seat.
 
 Applicant reflection pending. Add what you learned from using AI, which suggestions you changed after reviewing them, and what you verified yourself.
+
+See the [assessment conversation index](prompts/README.md) for the sessions to include with the submission.
 
 ## Submission checklist
 
