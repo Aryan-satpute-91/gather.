@@ -85,7 +85,7 @@ export default function AuthPage({ onSession, sessionFeedback, registering, sign
               {(!DEMO_MODE || !registering) && (
                 <AuthForm key={registering ? 'register' : 'signIn'} registering={registering} busy={busy}
                   message={feedback ?? sessionFeedback} onSubmit={submit} onEdit={clearFeedback}
-                  challenge={registering && TURNSTILE_SITE_KEY ? <SignupChallenge key={challengeAttempt}/> : null}/>
+                  challenge={registering && TURNSTILE_SITE_KEY ? <SignupChallenge key={challengeAttempt} theme={theme}/> : null}/>
               )}
               {registering && !DEMO_MODE && (
                 <p className="signup-policy-links">

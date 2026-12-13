@@ -150,6 +150,11 @@ html:has(.auth-shell.theme-dark) {
   color: var(--text-muted);
 }
 .auth-password-input button:hover { color: var(--text-default); }
+.auth-signup-challenge { min-inline-size: 0; }
+.auth-signup-challenge[data-size="compact"] > div {
+  display: grid;
+  justify-items: center;
+}
 .auth-wrap .auth-form .button-dark {
   min-height: var(--auth-control-height);
   padding: 7px 14px;
