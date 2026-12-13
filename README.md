@@ -14,7 +14,7 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
 ## Features
 
 - Account registration and sign-in with Argon2id password hashes and expiring, revocable bearer tokens. Existing password hashes upgrade at sign-in.
-- Upcoming event discovery with text, category, date, and price filters.
+- Upcoming event discovery with text, name, venue, category, date, and price filters.
 - Admin event creation, editing, deletion, and seat inventory updates.
 - Ticket booking with whole-number and inventory checks, plus an order-time price snapshot.
 - Booking history and owner-only cancellation before an event starts; cancelled seats return to inventory.
@@ -51,8 +51,13 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
 
    Open [the app](http://localhost:5173). The API runs on port 4000 and its [interactive documentation](http://localhost:4000/docs) shows the request and response schemas.
 
-Public signup creates a regular user. From the trusted server shell, run `python -m api.provision_admin admin@example.com --name "Gather administrator"` to create a new administrator. Enter the password at the prompt. The command rejects addresses that already have an account.
-5. Register a regular account from the sign-up page. Use the provisioning command below to create an administrator.
+5. Register a regular account from the sign-up page. To test Manage events, create a separate administrator from a terminal with the virtual environment active.
+
+   ```sh
+   python -m api.provision_admin admin@example.com --name "Gather administrator"
+   ```
+
+   Enter a password at the prompt. The command requires an email address that has no existing account.
 
 The API creates its SQLite directory and schema on startup. Development seeds sample events by default. To run the API and frontend in separate terminals, run these commands from the root.
 
@@ -140,28 +145,37 @@ Successful JSON responses use a `{ "data": ... }` envelope. List endpoints accep
 
 ## Tests and test report
 
-Run the backend tests with:
+Run the tests and build from the repository root with the virtual environment active.
 
 ```sh
 python -m pytest api/tests
+npm test --workspace web
+npm run build
 ```
 
 See [`test-report.md`](test-report.md) for the latest recorded run.
 
+## Reviewer walkthrough
+
+1. Sign up, sign out, then sign in again. In Discover, open **More filters** to search by event name and venue separately.
+2. Select an upcoming event, choose a ticket quantity, and complete the demo payment to confirm the booking. Open **My bookings** to view or download the pass and try cancelling before the event starts.
+3. Sign in as the locally provisioned admin, then open **Manage events** to create, edit, or delete an event without booking history, or add seats. Try a duplicate event code to see the inline error.
+
 ## Screenshots
 
-Add screenshots of the running application here before submission. Capture at least the event discovery page and the bookings or admin page after starting the application locally.
+Captured from the running application with disposable test data.
+
+- [Discover](docs/screenshots/discover.png)
+- [Booking confirmation](docs/screenshots/booking-confirmation.png)
+- [My bookings](docs/screenshots/my-bookings.png)
+- [Manage events](docs/screenshots/manage-events.png)
 
 ## My AI Usage
 
-I used OpenAI Codex (ChatGPT) in this assessment session to help translate the brief into an implementation plan, write backend tests before the service code, implement the API and React interface, and draft the setup documentation. I reviewed the generated code and ran the backend test suite. AI help accelerated the initial implementation and made it easier to cover the assessment's business rules systematically; I still need to be ready to explain the design decisions and trade-offs in an interview.
+ChatGPT helped interpret the brief and plan the assessment and its evidence. OpenAI Codex helped implement the FastAPI and React app, write tests, run the browser walkthrough, and prepare the setup instructions. AI-assisted tests exercised the booking price snapshot and the inventory transaction, including two simultaneous requests for the last seat.
 
-The current Codex environment does not provide a complete raw conversation export. The `prompts/` folder records this limitation and the required submission step. Before submitting, add an unedited export of every assessment conversation (or a public share link) there, and personalize this reflection to match your own review and experience.
+Applicant reflection pending. Add what you learned from using AI, which suggestions you changed after reviewing them, and what you verified yourself.
 
 ## Submission checklist
 
-- [ ] Add screenshots from the running app.
-- [ ] Add the complete, unchanged assessment chat history to `prompts/` (or public share links); redact credentials and local paths if needed.
-- [ ] Review and personalize the AI usage reflection.
-- [ ] Install backend and frontend dependencies, run `python -m pytest api/tests`, and run `npm run build` in the intended submission environment.
-- [ ] Create a fresh repository and make its first commit after receiving the assessment, adding an AI co-author trailer to each AI-assisted commit.
+See [the submission checklist](docs/submission-checklist.md) for the verified local evidence and items to complete before uploading.

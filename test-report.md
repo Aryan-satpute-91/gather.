@@ -1,22 +1,29 @@
 # Test report
 
-## Backend — pytest
+## Clean checkout
 
-Command: `.venv\Scripts\python.exe -m pytest api/tests -q`  
-Runtime: Python 3.14.7  
-Result: **17 passed, 0 failed**
+Tested on December 13, 2026 in a fresh checkout of `14575a3` on Windows, with Python 3.14.7, Node.js 24.19.0, and npm 11.17.0. Setup used `.env.example`, a new virtual environment, and an empty SQLite database. Dependencies installed with `python -m pip install --disable-pip-version-check -r api/requirements.txt` and `npm ci --no-audit --no-fund`.
 
-Coverage includes registration, legacy password hashes, protected routes, unique event codes, price snapshots, invalid ticket counts, inventory updates, booking and cancellation rules, event search, and admin deletion. The suite also covers two requests competing for one seat, inclusive date boundaries, and the public error envelope for invalid requests and internal failures.
+| Check | Command | Result |
+| --- | --- | --- |
+| Backend | `python -m pytest api/tests -q` | 43 passed, 0 failed, 0 skipped |
+| Frontend | `npm test --workspace web` | 3 passed, 0 failed, 0 skipped |
+| Production build | `npm run build` | Passed |
 
-The run reports one Starlette deprecation warning: its current `TestClient` integration recommends `httpx2` in place of `httpx`. It does not affect the passing results.
+Pytest reported one Starlette deprecation warning about its HTTPX-backed TestClient.
 
-## Frontend — production build
+## Acceptance coverage
 
-Command: `node ../node_modules/vite/bin/vite.js build` from `web/`  
-Result: **passed**
+- Verified all 11 required endpoints, rejected missing and invalid tokens on protected routes, and rejected regular users on all four admin actions.
+- Checked each search filter independently, duplicate-code rejection on create and edit, deletion of an unbooked event, and adding 50 seats to an event with five.
+- Checked booking ownership and cancellation eligibility, exact inventory limits, invalid quantities, order-time prices, and two simultaneous requests for the last seat or the same cancellation.
+- Recreated the app against the same SQLite file and verified that both users' bookings, the stored total, and seat availability survived. A two-ticket booking at 200 per ticket retained its total of 400.
+- Tested that the UI sends independent name and venue filters and displays inline code feedback only for duplicate-code errors.
 
-Vite used the locally cached package because the earlier npm install did not finish creating command links. The repository still documents the standard `npm install` and `npm run build` flow for a complete install.
+The assessment test commit `96f40e3` produced 12 passes and two expected failures. Duplicate codes lacked a stable error identifier and a three-ticket booking at 0.10 returned a floating-point artifact. Both tests passed after the implementation in `14575a3`.
 
-## Frontend — browser smoke check
+## Local browser flow
 
-The local preview was checked with the development proxy and the existing demo account in an isolated browser profile. Sign-in, the carousel, theme switching, event filtering, booking history, the independent admin catalog, opening the event edit form, and recovery from an expired session all worked.
+Registered a user, signed out, signed in, filtered Discover by event name and venue, and checked the no-results state. Booked two tickets using demo payment and viewed the confirmed booking. Availability dropped from five seats to three. Cancelling from My bookings returned availability to five, and the server rejected a repeat cancellation. A separately provisioned admin submitted a duplicate event code and received an inline error with focus on the code field. My bookings and Manage events fit at 375, 768, and 1440 pixels.
+
+See [the README screenshots](README.md#screenshots) for Discover, booking confirmation, My bookings, and Manage events. The browser flow used disposable local test data.

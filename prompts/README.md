@@ -1,3 +1,5 @@
 # Assessment chat history
 
-The assessment requires the exact, complete AI conversation history for every session. This workspace does not expose a raw conversation export, so this note is not a substitute for that history. Before submission, add the unchanged Codex export or a public share link for this assessment session here. Redact credentials and local file paths if needed; do not summarize or rewrite the conversation.
+The assessment asks for the complete AI conversation history for every session. The known sessions include the Gather implementation in OpenAI Codex and two ChatGPT conversations titled “Incubyte” and “Prioritize Incubyte Internship.”
+
+Before submitting, review the original sessions for completeness and add the exports or share links here. When an export is unavailable, supply the full conversation as a transcript and name the tool. Keep permitted redactions limited to credentials, personal information, and local paths. Review attachments and include any additional assessment or handoff sessions.
