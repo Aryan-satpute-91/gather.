@@ -2,6 +2,8 @@
 
 Gather is a responsive event discovery and ticket booking app built for the Incubyte Software Craftsperson assessment.
 
+[Live Gather demo](https://gather-production-589c35d8.up.railway.app/) · The hosted app currently uses provisioned accounts while public signup awaits Turnstile setup.
+
 [Run locally](#run-locally) · [Host account](#local-reviewer-host-account) · [Screenshots](#screenshots) · [Test report](test-report.md) · [AI usage](#my-ai-usage)
 
 ## Technology
@@ -114,7 +116,7 @@ The repository's Dockerfile builds React and serves it alongside FastAPI at one 
 | `TURNSTILE_SECRET_KEY` | The private key from a Cloudflare Turnstile Free widget configured for that hostname. |
 | `VITE_TURNSTILE_SITE_KEY` | The corresponding public site key. Redeploy after setting it so Vite includes it in the build. |
 
-Railway checks `/api/health` during deployment. Startup checks that the SQLite path is inside the attached volume. Run `python -m api.provision_admin` with a private email and password from the service shell, then add a future event through **Manage events**. Verify registration, booking, and cancellation over HTTPS, and restart the service to confirm that booked seats and booking records persist.
+Set the service's health check path to `/api/health` and enable serverless sleep to conserve free usage. Startup checks that the SQLite path is inside the attached volume. Run `python -m api.provision_admin` with a private email and password from the service shell, then add a future event through **Manage events**. Verify registration, booking, and cancellation over HTTPS, and restart the service to confirm that booked seats and booking records persist.
 
 The local reviewer account remains separate. [Railway Free plan](https://docs.railway.com/pricing/free-plan) · [Volume setup](https://docs.railway.com/volumes) · [Cloudflare Turnstile Free](https://developers.cloudflare.com/turnstile/plans/)
 
