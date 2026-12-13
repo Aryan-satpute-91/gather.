@@ -2,7 +2,7 @@
 
 Gather is a responsive event discovery and ticket booking app built for the Incubyte Software Craftsperson assessment.
 
-[Live Gather demo](https://gather-production-589c35d8.up.railway.app/) · The hosted app currently uses provisioned accounts while public signup awaits Turnstile setup.
+[Live Gather demo](https://gather-production-589c35d8.up.railway.app/) · [Create a live demo account](https://gather-production-589c35d8.up.railway.app/register)
 
 [Run locally](#run-locally) · [Host account](#local-reviewer-host-account) · [Screenshots](#screenshots) · [Test report](test-report.md) · [AI usage](#my-ai-usage)
 
