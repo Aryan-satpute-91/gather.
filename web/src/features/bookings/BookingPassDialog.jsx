@@ -2,10 +2,12 @@ import React, { useLayoutEffect, useRef } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { formatDate, formatPrice } from '../../shared/format.js';
 import { BookingQr } from './BookingPass.jsx';
+import DownloadTicketButton from './DownloadTicketButton.jsx';
 
 export default function BookingPassDialog({ booking, trigger, upcoming, onClose }) {
   const dialog = useRef(null);
   const closeButton = useRef(null);
+  const qrRef = useRef(null);
 
   useLayoutEffect(() => {
     const node = dialog.current;
@@ -34,12 +36,13 @@ export default function BookingPassDialog({ booking, trigger, upcoming, onClose 
         <span><Icon name="pin" size={16}/>{booking.venue}</span>
         <span><Icon name="ticket" size={16}/>{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</span>
       </div>
-      {upcoming && <BookingQr reference={booking.id} large/>}
+      {upcoming && <BookingQr reference={booking.id} qrRef={qrRef} large/>}
       <div className="booking-pass-reference">
         <span>Booking reference</span>
         <code>{booking.id}</code>
       </div>
       <div className="booking-bottom"><span>Total <strong>{formatPrice(booking.totalPrice)}</strong></span></div>
+      {upcoming && <DownloadTicketButton booking={booking} qrRef={qrRef}/>}
     </dialog>
   );
 }

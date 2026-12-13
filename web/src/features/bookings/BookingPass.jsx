@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { QRCode } from 'react-qr-code';
 import Icon from '../../components/Icon.jsx';
 import { formatDate, formatPrice } from '../../shared/format.js';
 import { eventPhoto } from '../events/eventPhotography.js';
+import DownloadTicketButton from './DownloadTicketButton.jsx';
 
-export function BookingQr({ reference, large = false }) {
+export function BookingQr({ reference, large = false, qrRef }) {
   return (
     <div className="booking-pass-qr" data-large={large} aria-hidden={large ? undefined : true}>
-      <QRCode value={reference} size={large ? 176 : 58} level="M" role={large ? 'img' : undefined}
+      <QRCode ref={qrRef} value={reference} size={large ? 176 : 58} level="M" role={large ? 'img' : undefined}
         title={large ? 'QR code for the booking reference' : undefined}/>
     </div>
   );
@@ -16,6 +17,7 @@ export function BookingQr({ reference, large = false }) {
 export default function BookingPass({ booking, group, canCancel, busy, onCancel, onView }) {
   const confirmed = booking.status === 'confirmed';
   const upcoming = group === 'upcoming';
+  const qrRef = useRef(null);
 
   return (
     <article className="booking-row booking-pass" id={`booking-${booking.id}`} tabIndex={-1}>
@@ -39,12 +41,16 @@ export default function BookingPass({ booking, group, canCancel, busy, onCancel,
         </div>
       </div>
       <div className="booking-pass-stub">
-        {upcoming ? <BookingQr reference={booking.id}/> : <span className="booking-pass-icon"><Icon name="ticket" size={26}/></span>}
+        {upcoming ? <BookingQr reference={booking.id} qrRef={qrRef}/> : <span className="booking-pass-icon"><Icon name="ticket" size={26}/></span>}
         <div className="booking-pass-actions">
-          <button className={upcoming ? 'button button-accent' : 'button-secondary'} type="button"
-            aria-haspopup="dialog" onClick={onView}>
-            {upcoming ? 'View pass' : 'View details'}
-          </button>
+          {upcoming ? (
+            <div className="booking-pass-primary">
+              <button className="button button-accent" type="button" aria-haspopup="dialog" onClick={onView}>View pass</button>
+              <DownloadTicketButton booking={booking} qrRef={qrRef} iconOnly disabled={busy}/>
+            </div>
+          ) : (
+            <button className="button-secondary" type="button" aria-haspopup="dialog" onClick={onView}>View details</button>
+          )}
           {canCancel && <button className="booking-pass-cancel" type="button" onClick={onCancel} disabled={busy}>Cancel booking</button>}
         </div>
       </div>

@@ -1,11 +1,15 @@
 import { API_BASE_URL } from '../../config/env.js';
 import afterHours from '../../assets/events/after-hours-live-sessions.webp';
 import concertFallback from '../../assets/events/after-hours.webp';
-import cityLights from '../../assets/events/city-lights-10k.webp';
-import clayAndCabernet from '../../assets/events/clay-and-cabernet.webp';
-import creativeSummit from '../../assets/events/creative-summit.webp';
+import cityLights from '../../assets/events/city-lights-10k-cover.webp';
+import cityLightsFallback from '../../assets/events/city-lights-10k.webp';
+import clayAndCabernet from '../../assets/events/clay-and-cabernet-cover.webp';
+import clayAndCabernetFallback from '../../assets/events/clay-and-cabernet.webp';
+import creativeSummit from '../../assets/events/future-built-creative-summit.webp';
+import creativeSummitFallback from '../../assets/events/creative-summit.webp';
 import designAssembly from '../../assets/events/design-assembly.webp';
-import houseOfEchoes from '../../assets/events/house-of-echoes.webp';
+import houseOfEchoes from '../../assets/events/house-of-echoes-cover.webp';
+import houseOfEchoesFallback from '../../assets/events/house-of-echoes.webp';
 import midnightAtTheMuseum from '../../assets/events/midnight-at-the-museum.webp';
 import rooftopFilm from '../../assets/events/rooftop-film.webp';
 import skylineJazz from '../../assets/events/skyline-jazz.webp';
@@ -30,10 +34,10 @@ const DEMO_PHOTOS = new Map([
 
 const CATEGORY_PHOTOS = new Map([
   ['concert', concertFallback],
-  ['conference', creativeSummit],
-  ['sports', cityLights],
-  ['theatre', houseOfEchoes],
-  ['workshop', clayAndCabernet],
+  ['conference', creativeSummitFallback],
+  ['sports', cityLightsFallback],
+  ['theatre', houseOfEchoesFallback],
+  ['workshop', clayAndCabernetFallback],
 ]);
 
 export function eventPhoto(event) {
