@@ -4,16 +4,20 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
 
 [Live Gather demo](https://gather-production-589c35d8.up.railway.app/) · [Create a live demo account](https://gather-production-589c35d8.up.railway.app/register)
 
-[Run locally](#run-locally) · [Host account](#local-reviewer-host-account) · [Screenshots](#screenshots) · [Test report](test-report.md) · [AI usage](#my-ai-usage)
+[Technology](#technology) · [Run locally](#run-locally) · [Host account](#local-reviewer-host-account) · [Screenshots](#screenshots) · [Test report](test-report.md) · [AI usage](#my-ai-usage)
 
 ## Technology
 
-- Frontend: React with JavaScript, HTML5, CSS3, and Tailwind CSS.
-- Backend: Python with FastAPI.
-- Database: file-backed SQLite.
-- Authentication: signed HS256 JSON Web Tokens (JWT).
-- Backend tests: pytest with FastAPI's TestClient.
-- Version control: Git.
+| Area | Technologies and how Gather uses them |
+| --- | --- |
+| Frontend | React, JavaScript, HTML5, CSS3, and Tailwind CSS. Vite runs the development server and builds the site. |
+| UI components | Base UI for the category combobox, Lucide React for icons, and `react-qr-code` for booking passes. |
+| Backend | Python and FastAPI serve the REST API through Uvicorn. Pillow validates and converts uploaded event covers. |
+| Database | File-backed SQLite stores accounts, events, and bookings. The live database sits on a persistent Railway volume. |
+| Authentication | Argon2id hashes passwords, signed JWTs handle sessions, and Cloudflare Turnstile verifies live sign-ups. |
+| Deployment | A Docker build uses Node.js to compile the frontend and Python to serve the app and API from one Railway service. |
+| Testing | pytest and FastAPI's TestClient cover the backend, Node's built-in test runner covers frontend logic, and Chromium is used for browser flows and responsive checks. |
+| Version control and delivery | Git tracks changes. GitHub hosts the repository, and pushes to `main` trigger Railway deployments. |
 
 ## Features
 
