@@ -14,8 +14,8 @@ export function errorMessage(error) {
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 }
 
-export async function request(path, { method = 'GET', token, body, signal } = {}) {
-  if (DEMO_MODE && method !== 'GET' && path !== '/auth/login') {
+export async function request(path, { method = 'GET', token, body, signal, includeEnvelope = false } = {}) {
+  if (DEMO_MODE && method !== 'GET' && !['/auth/login', '/auth/logout'].includes(path)) {
     throw new ApiError('Demo mode is read-only.', 403);
   }
 
@@ -55,7 +55,7 @@ export async function request(path, { method = 'GET', token, body, signal } = {}
     if (!payload || !Object.hasOwn(payload, 'data')) {
       throw new ApiError('The server returned an unexpected response.', response.status);
     }
-    return payload.data;
+    return includeEnvelope ? payload : payload.data;
   } catch (error) {
     if (signal?.aborted || error instanceof ApiError) throw error;
     if (timedOut) throw new ApiError('The request timed out. Please try again.');

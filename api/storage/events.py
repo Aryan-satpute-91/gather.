@@ -16,7 +16,7 @@ class EventRepository:
         return self.connection.execute(f"{EVENT_WITH_IMAGE} WHERE events.id = ?", (event_id,)).fetchone()
 
     def search(
-        self, *, after: str, query: str = "", name: str = "", venue: str = "", category: str = "",
+        self, *, after: str, limit: int, offset: int, query: str = "", name: str = "", venue: str = "", category: str = "",
         from_date: str | None = None, to_date: str | None = None,
         min_price: float | None = None, max_price: float | None = None,
     ):
@@ -39,7 +39,8 @@ class EventRepository:
                 parameters.append(value)
         where = " AND ".join(conditions)
         return self.connection.execute(
-            f"{EVENT_WITH_IMAGE} WHERE {where} ORDER BY starts_at, events.id", parameters,
+            f"{EVENT_WITH_IMAGE} WHERE {where} ORDER BY starts_at, events.id LIMIT ? OFFSET ?",
+            (*parameters, limit, offset),
         ).fetchall()
 
     def get_image(self, image_key: str) -> bytes | None:

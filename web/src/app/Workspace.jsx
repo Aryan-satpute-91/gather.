@@ -3,6 +3,7 @@ import AppHeader from '../components/AppHeader.jsx';
 import { FeedbackToast } from '../components/Feedback.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import { DEMO_MODE } from '../config/env.js';
+import AccountPage from '../features/account/AccountPage.jsx';
 import ManagePage from '../features/admin/ManagePage.jsx';
 import BookingsPage from '../features/bookings/BookingsPage.jsx';
 import DiscoverPage from '../features/events/DiscoverPage.jsx';
@@ -10,12 +11,12 @@ import { navigate, useAnchorScroll } from './navigation.js';
 import { PAGES } from './routes.js';
 import useWorkspace from './useWorkspace.js';
 
-export default function Workspace({ session, page, hash, theme, toggleTheme, onUnauthorized, signOut, sessionFeedback }) {
+export default function Workspace({ session, page, hash, theme, toggleTheme, onUnauthorized, signOut, sessionFeedback, onAccountDeleted }) {
   const [editing, setEditing] = useState(null);
   const workspace = useWorkspace(session.token, page, onUnauthorized);
   const main = useRef(null);
   const fitsViewport = page === 'bookings' || page === 'manage';
-  const layoutClass = fitsViewport ? 'workspace-viewport' : 'discover-shell';
+  const layoutClass = page === 'events' ? ' discover-shell' : fitsViewport ? ' workspace-viewport' : '';
 
   useLayoutEffect(() => {
     main.current.scrollTop = 0;
@@ -31,7 +32,7 @@ export default function Workspace({ session, page, hash, theme, toggleTheme, onU
   } : null;
 
   return (
-    <div className={`app-shell theme-${theme} ${layoutClass}`} id="home">
+    <div className={`app-shell theme-${theme}${layoutClass}`} id="home">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <AppHeader user={session.user} {...{ page, theme, toggleTheme, signOut }}/>
       <main id="main-content" ref={main} tabIndex={fitsViewport ? 0 : -1}>
@@ -58,6 +59,9 @@ export default function Workspace({ session, page, hash, theme, toggleTheme, onU
             readOnly={DEMO_MODE}
             {...{ editing, adminActions }}
           />
+        )}
+        {page === 'account' && (
+          <AccountPage session={session} onDeleted={onAccountDeleted} onUnauthorized={onUnauthorized}/>
         )}
         <FeedbackToast feedback={workspace.feedback ?? sessionFeedback} onDismiss={workspace.clearFeedback}/>
       </main>

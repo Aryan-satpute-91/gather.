@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import AuthPage from '../features/auth/AuthPage.jsx';
 import StatusPage from './StatusPage.jsx';
+import LegalPage from '../features/account/LegalPage.jsx';
 import { navigate, useLocation, usePageReveal } from './navigation.js';
 import { PAGES, authPath, pageForPath, returnPath } from './routes.js';
 import usePageMetadata from './usePageMetadata.js';
@@ -11,7 +12,7 @@ import Workspace from './Workspace.jsx';
 export default function App() {
   const appearance = useTheme();
   const location = useLocation();
-  const { session, sessionFeedback, handleUnauthorized, startSession, signOut } = useSession();
+  const { session, sessionFeedback, handleUnauthorized, startSession, signOut, endSession } = useSession();
   const page = pageForPath(location.pathname);
   const signedOut = !session && PAGES[page].private;
   const authPage = page === 'signIn' || page === 'register';
@@ -32,6 +33,10 @@ export default function App() {
 
   if (view === 'notFound' || view === 'forbidden') {
     return <StatusPage page={view} user={session?.user} {...appearance} signOut={() => signOut()}/>;
+  }
+
+  if (view === 'privacy' || view === 'terms') {
+    return <LegalPage page={view} user={session?.user} {...appearance}/>;
   }
 
   if (!session || authPage) {
@@ -56,6 +61,10 @@ export default function App() {
       hash={location.hash}
       sessionFeedback={sessionFeedback}
       onUnauthorized={handleUnauthorized}
+      onAccountDeleted={() => {
+        endSession({ type: 'success', message: 'Your account was deleted.' });
+        navigate(PAGES.signIn.path, { replace: true });
+      }}
       signOut={() => signOut()}
     />
   );

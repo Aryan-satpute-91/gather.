@@ -41,9 +41,20 @@ CREATE TABLE IF NOT EXISTS event_images (
     image_key TEXT NOT NULL UNIQUE,
     content BLOB NOT NULL
 );
+CREATE TABLE IF NOT EXISTS revoked_sessions (
+    token_digest TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS request_limits (
+    bucket TEXT PRIMARY KEY,
+    hits INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_events_starts_at ON events(starts_at);
 CREATE INDEX IF NOT EXISTS idx_bookings_user ON bookings(user_id, booked_at DESC);
 CREATE INDEX IF NOT EXISTS idx_bookings_event ON bookings(event_id, status);
+CREATE INDEX IF NOT EXISTS idx_revoked_sessions_expiry ON revoked_sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_request_limits_expiry ON request_limits(expires_at);
 """
 
 

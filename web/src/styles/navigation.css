@@ -165,6 +165,28 @@ body, #root { min-inline-size: 0; }
 .theme-dark .status-page .status-code { color: var(--accent); }
 .status-page .button { margin-top: 10px; min-height: 42px; }
 
+.legal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block-start: 12px; }
+.legal-page h2 { margin-block: 22px 6px; font-size: var(--text-card-title); font-weight: 700; }
+.legal-page p { max-inline-size: 68ch; margin-block-end: 12px; color: var(--text-muted); }
+.legal-page p a, .signup-policy-links a { text-decoration: underline; text-underline-offset: 3px; }
+.signup-policy-links { display: flex; gap: 12px; margin-block-start: 10px; font-size: var(--text-label); }
+.account-delete {
+  max-inline-size: 36rem;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-card);
+  background: var(--panel-surface);
+}
+.account-delete summary { color: var(--text-danger); font-weight: 700; cursor: pointer; }
+.account-delete p { margin-block: 12px; }
+.account-delete input {
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
 .field-hint { font-size: .8125rem; font-weight: 400; color: var(--muted); }
 .alert-success { color: #1b4135; border-color: #c1ddba; background: #edf8e7; }
 .theme-dark .alert-success { color: #dcf4ce; border-color: #435e47; background: #183328; }

@@ -14,6 +14,18 @@ export const PAGES = {
     description: 'Create events and manage tickets, pricing, and seat availability on Gather.',
     private: true, admin: true,
   },
+  account: {
+    path: '/account', label: 'Account', title: 'Account',
+    description: 'Manage your Gather account and booking data.', private: true,
+  },
+  privacy: {
+    path: '/privacy', label: 'Privacy', title: 'Privacy',
+    description: 'How Gather uses account and booking data.',
+  },
+  terms: {
+    path: '/terms', label: 'Terms', title: 'Terms',
+    description: 'Terms for the Gather booking preview.',
+  },
   signIn: {
     path: '/sign-in', label: 'Sign in', title: 'Sign in',
     description: 'Sign in to Gather to book event tickets and manage your bookings.',

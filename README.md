@@ -13,7 +13,7 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
 
 ## Features
 
-- Account registration and sign-in with salted PBKDF2-HMAC-SHA256 password hashes and expiring bearer tokens.
+- Account registration and sign-in with Argon2id password hashes and expiring, revocable bearer tokens. Existing password hashes upgrade at sign-in.
 - Upcoming event discovery with text, category, date, and price filters.
 - Admin event creation, editing, deletion, and seat inventory updates.
 - Ticket booking with whole-number and inventory checks, plus an order-time price snapshot.
@@ -22,12 +22,12 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
 
 ## Requirements
 
-- Python 3.10 or newer.
+- Python 3.11 or newer.
 - Node.js 20 or newer and npm.
 
 ## Run locally
 
-1. Copy `.env.example` to `.env` in the repository root. Set a private `JWT_SECRET` and list the emails that should receive admin access in `ADMIN_EMAILS` before registering their accounts.
+1. Copy `.env.example` to `.env` in the repository root. Set a unique private `JWT_SECRET` if local sessions should survive API restarts. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"` and put it in the server environment.
 2. Create and activate a Python virtual environment, then install the backend packages.
 
    ```sh
@@ -40,7 +40,7 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
 3. Install frontend packages from the repository root.
 
    ```sh
-   npm install
+   npm ci
    ```
 
 4. Start both apps from the repository root.
@@ -50,12 +50,14 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
    ```
 
    Open [the app](http://localhost:5173). The API runs on port 4000 and its [interactive documentation](http://localhost:4000/docs) shows the request and response schemas.
-5. Register an account. An allowlisted email gets the admin role on registration. All other accounts get the user role.
+
+Public signup creates a regular user. From the trusted server shell, run `python -m api.provision_admin admin@example.com --name "Gather administrator"` to create a new administrator. Enter the password at the prompt. The command rejects addresses that already have an account.
+5. Register a regular account from the sign-up page. Use the provisioning command below to create an administrator.
 
 The API creates its SQLite directory and schema on startup. Development seeds sample events by default. To run the API and frontend in separate terminals, run these commands from the root.
 
 ```sh
-python -m uvicorn api.main:app --reload --reload-dir api --port 4000
+python -m uvicorn api.main:app --reload --reload-dir api --port 4000 --no-proxy-headers
 npm run dev --workspace web
 ```
 
@@ -66,15 +68,19 @@ npm run dev --workspace web
 | `APP_ENV` | `development` or `production`. Production requires a private JWT secret and disables demo seeding by default. |
 | `DATABASE_PATH` | SQLite file. Relative paths resolve from the repository root. Default `api/data/events.sqlite`. |
 | `JWT_SECRET` | Token signing key. Changing it invalidates existing sessions. |
-| `ADMIN_EMAILS` | Comma-separated list of emails eligible for admin access at registration. |
 | `SEED_DEMO_EVENTS` | `true` adds the sample catalog at startup. `false` skips it. |
 | `WEB_ORIGIN` | Comma-separated list of allowed browser origins for cross-origin API requests. |
 | `VITE_API_URL` | Public API base URL, set when building the frontend. Default `/api`. |
 | `VITE_DEMO_MODE` | Set to `true` before starting or building the frontend to preview the signed-in app in read-only mode. Sign in with an existing account. Default `false`. |
 | `API_PROXY_TARGET` | Backend address used by the Vite development proxy. Default `http://127.0.0.1:4000`. |
+| `TURNSTILE_SECRET_KEY` | Server-only key used to verify signup challenges. Production public registration requires this key. |
+| `TURNSTILE_HOSTNAMES` | Comma-separated exact hostnames allowed in successful signup challenges. |
+| `VITE_TURNSTILE_SITE_KEY` | Public key for the signup widget. Set it in the frontend build environment. |
 | `VITE_SUPPORT_EMAIL`, `VITE_SUPPORT_PHONE` | Optional public contact details for the footer. Set real contact details before building or restart Vite after editing `.env`. |
 
-Environment variables override values in `.env`. Keep private settings out of `VITE_*` variables, which are visible to the browser. For production, serve `web/dist` and proxy `/api` to FastAPI, or set `VITE_API_URL` and allow the frontend origin in `WEB_ORIGIN`. Serve the app’s `index.html` for `/`, `/sign-in`, `/register`, `/bookings`, and `/manage`. To preserve the HTTP status for unknown page URLs, serve the same shell as the host's HTTP 404 error document. Vite handles these page routes and statuses in development and preview.
+Environment variables override values in `.env`. Keep private settings out of `VITE_*` variables, which are visible to the browser. In production, set `APP_ENV=production`, set a unique `JWT_SECRET`, and serve only `web/dist` over HTTPS. Proxy `/api` to FastAPI or configure `VITE_API_URL` and set `WEB_ORIGIN` to the exact HTTPS frontend origins. Run Uvicorn without reload. Use `--no-proxy-headers` for a direct connection or `--forwarded-allow-ips` with only the trusted reverse proxies that normalize forwarding headers. Keep the SQLite file and backups outside the public directory. Production has no demo seed or interactive API docs.
+
+Serve the app’s `index.html` for `/`, `/sign-in`, `/register`, `/bookings`, `/manage`, `/account`, `/privacy`, and `/terms`. To preserve the HTTP status for unknown page URLs, serve the same shell as the host's HTTP 404 error document. Vite handles these page routes and statuses in development and preview.
 
 ## Project structure
 
@@ -99,16 +105,18 @@ To enable TypeScript, run `npm install -D --workspace web typescript @types/reac
 
 ## API
 
-All event and booking endpoints require `Authorization: Bearer <token>`. Admin-only operations check the authenticated database role.
+Event and booking data endpoints require `Authorization: Bearer <token>`. Published event covers use short-lived signed access from those responses. Admin-only operations check the authenticated database role.
 
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
 | `POST` | `/api/auth/register` | Public | Create an account and return a session |
 | `POST` | `/api/auth/login` | Public | Sign in and return a session |
+| `POST` | `/api/auth/logout` | Signed in | Revoke the current session |
+| `DELETE` | `/api/auth/account` | Signed in | Delete the current account after password confirmation |
 | `GET` | `/api/events` | Signed in | List upcoming events |
 | `GET` | `/api/events/search` | Signed in | Filter with `q`, `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` |
 | `GET` | `/api/events/:id` | Signed in | Read current event details and available seats, including when an event has started |
-| `GET` | `/api/events/images/:imageKey` | Image link | Read a WebP cover by its opaque key from an event response |
+| `GET` | `/api/events/images/:imageKey` | Signed image access | Read a WebP cover using the event’s `imageAccess` as the `access` query parameter |
 | `POST` | `/api/events` | Admin | Create an event |
 | `PUT` | `/api/events/:id` | Admin | Update event details |
 | `DELETE` | `/api/events/:id` | Admin | Delete an event without booking history |
@@ -119,12 +127,12 @@ All event and booking endpoints require `Authorization: Bearer <token>`. Admin-o
 
 Manage events accepts an optional JPG, PNG, or WebP cover up to 5 MB and 24 megapixels. The upload editor lets hosts drag and zoom within a fixed 16:9 frame and preview the crop before saving. The API stores the resulting cover as WebP in SQLite. Event creation and updates accept a base64 string in the `image` field. Omit the field on update to preserve the cover, or send `null` to remove it. The event response includes `imageKey` for the uploaded cover.
 
-Successful JSON responses use a `{ "data": ... }` envelope. Image responses return WebP bytes. Successful deletes return `204` with no body. Errors use `{ "error": "..." }` and the corresponding HTTP status. `/api/health` reports liveness and `/docs` provides interactive API documentation.
+Successful JSON responses use a `{ "data": ... }` envelope. List endpoints accept `limit` up to 100 and `offset` and return `nextOffset` for the next page. Image responses return WebP bytes. Successful deletes and logout return `204` with no body. Errors use `{ "error": "..." }` and the corresponding HTTP status. `/api/health` reports liveness. Interactive API documentation is available in development.
 
 ## Design and business rules
 
 - SQLite enforces unique event codes, non-negative event inventory and price, foreign keys, positive booking ticket counts, and valid booking statuses.
-- Passwords use salted PBKDF2-HMAC-SHA256. Sessions are HS256 tokens with a 12-hour expiry.
+- Passwords use Argon2id. Existing PBKDF2 hashes upgrade after a successful sign-in. HS256 tokens expire within 12 hours and are revoked on sign-out.
 - Booking performs a guarded inventory decrement and booking insert in one SQLite transaction. The booking keeps the ticket price at purchase time.
 - Cancellation is restricted to the booking owner and to events that have not started. It changes status once and restores the booked seats.
 - Admin edits cannot set available inventory below confirmed tickets already booked. Events with booking history cannot be deleted, preserving the booking record.

@@ -31,6 +31,7 @@ export default function BookingPass({ booking, group, dark, canCancel, busy, onC
           code: booking.eventCode,
           category: booking.eventCategory,
           imageKey: booking.eventImageKey,
+          imageAccess: booking.eventImageAccess,
         })} alt="" loading="lazy" decoding="async"/>
         <div className="booking-pass-details">
           {dark ? <div className="booking-pass-badges">{status}{ticketCount}</div> : (

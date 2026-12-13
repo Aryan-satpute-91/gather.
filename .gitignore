@@ -2,8 +2,19 @@ node_modules/
 api/data/
 api/.env
 .env
+.env.*
+!.env.example
 web/dist/
 *.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+*.db-*
+*.pem
+*.key
+*.p12
+*.pfx
+*.bak
 *.pdf
 *.bundle
 *.log
@@ -12,3 +23,4 @@ web/dist/
 __pycache__/
 .pytest_cache/
 *.py[cod]
+AUDIT.md

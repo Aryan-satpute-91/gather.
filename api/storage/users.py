@@ -23,3 +23,18 @@ class UserRepository:
             "UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?",
             (new_hash, user_id, previous_hash),
         )
+
+    def delete(self, user_id: str) -> None:
+        self.connection.execute("DELETE FROM users WHERE id = ?", (user_id,))
+
+    def session_revoked(self, token_digest: str) -> bool:
+        return self.connection.execute(
+            "SELECT 1 FROM revoked_sessions WHERE token_digest = ?", (token_digest,),
+        ).fetchone() is not None
+
+    def revoke_session(self, token_digest: str, expires_at: int, now: int) -> None:
+        self.connection.execute("DELETE FROM revoked_sessions WHERE expires_at <= ?", (now,))
+        self.connection.execute(
+            "INSERT OR IGNORE INTO revoked_sessions (token_digest, expires_at) VALUES (?, ?)",
+            (token_digest, expires_at),
+        )

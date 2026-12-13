@@ -14,6 +14,9 @@ export default function SiteFooter({ user, theme, id }) {
         {user
           ? <AppLink to={PAGES.bookings.path}>My bookings</AppLink>
           : <AppLink to={PAGES.signIn.path}>Sign in</AppLink>}
+        {user && <AppLink to={PAGES.account.path}>Account</AppLink>}
+        <AppLink to={PAGES.privacy.path}>Privacy</AppLink>
+        <AppLink to={PAGES.terms.path}>Terms</AppLink>
         {SUPPORT_EMAIL && <a href={`mailto:${encodeURIComponent(SUPPORT_EMAIL.split('@')[0])}@${SUPPORT_EMAIL.split('@')[1]}`}>{SUPPORT_EMAIL}</a>}
         {SUPPORT_PHONE && <a href={SUPPORT_PHONE.href}>{SUPPORT_PHONE.label}</a>}
       </nav>

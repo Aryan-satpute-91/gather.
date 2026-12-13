@@ -49,7 +49,7 @@ class EventService:
         return content
 
     def search(
-        self, *, q=None, name=None, venue=None, category=None,
+        self, *, limit, offset, q=None, name=None, venue=None, category=None,
         from_date=None, to_date=None, min_price=None, max_price=None,
     ):
         lower_date = search_boundary(from_date) if from_date else None
@@ -64,6 +64,7 @@ class EventService:
 
         return self.events.search(
             after=utc_now().isoformat(),
+            limit=limit, offset=offset,
             query=(q or "").strip(),
             name=(name or "").strip(),
             venue=(venue or "").strip(),

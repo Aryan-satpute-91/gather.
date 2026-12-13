@@ -13,6 +13,13 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       strictPort: true,
+      fs: {
+        deny: [
+          '.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml',
+          '**/.git/**', '**/.venv/**', '**/api/data/**', 'AUDIT.md',
+          '*.{sqlite,sqlite3,db,sql,bak,bundle,log}', '*.{sqlite,sqlite3,db}-*',
+        ],
+      },
       proxy: { '/api': env.API_PROXY_TARGET || 'http://127.0.0.1:4000' },
     },
   };

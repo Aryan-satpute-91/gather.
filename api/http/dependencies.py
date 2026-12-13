@@ -1,5 +1,6 @@
 from sqlite3 import Connection
 from typing import Annotated
+from hashlib import sha256
 
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -7,6 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from api.core.config import Settings
 from api.core.errors import DomainError
 from api.core.security import decode_access_token
+from api.http.limits import USER_LIMITS, enforce, request_group
 from api.services.accounts import AccountService
 from api.services.bookings import BookingService
 from api.services.events import EventService
@@ -32,17 +34,24 @@ DatabaseConnection = Annotated[Connection, Depends(get_connection)]
 
 
 def current_user(
+    request: Request,
     settings: SettingsDependency,
     connection: DatabaseConnection,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> dict:
     if credentials is None:
         raise DomainError("Sign in to continue.", 401)
-    claims = decode_access_token(credentials.credentials, settings.jwt_secret)
-    user = UserRepository(connection).by_id(claims["sub"])
-    if user is None:
+    token = credentials.credentials
+    claims = decode_access_token(token, settings.jwt_secret)
+    digest = sha256(token.encode("ascii")).hexdigest()
+    users = UserRepository(connection)
+    user = users.by_id(claims["sub"])
+    if user is None or users.session_revoked(digest):
         raise DomainError("Invalid or expired session. Please sign in again.", 401)
-    return {"id": user["id"], "role": user["role"]}
+    group = request_group(request.method, request.url.path.rstrip("/"))
+    if group in USER_LIMITS:
+        enforce(request, connection, f"user:{group}", user["id"], USER_LIMITS[group])
+    return {"id": user["id"], "role": user["role"], "token_digest": digest, "expires_at": claims["exp"]}
 
 
 CurrentUser = Annotated[dict, Depends(current_user)]

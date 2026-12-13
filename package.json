@@ -6,7 +6,7 @@
   "workspaces": ["web"],
   "scripts": {
     "test": "python -m pytest api/tests",
-    "dev": "concurrently --kill-others-on-fail -n api,web \"python -m uvicorn api.main:app --reload --reload-dir api --port 4000\" \"npm run dev --workspace web\"",
+    "dev": "concurrently --kill-others-on-fail -n api,web \"python -m uvicorn api.main:app --reload --reload-dir api --port 4000 --no-proxy-headers\" \"npm run dev --workspace web\"",
     "build": "npm run build --workspace web"
   },
   "devDependencies": {

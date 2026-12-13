@@ -4,14 +4,28 @@ const eventPath = (id) => `/events/${encodeURIComponent(id)}`;
 const bookingPath = (id) => `/bookings/${encodeURIComponent(id)}`;
 
 async function requestList(path, options) {
-  const data = await request(path, options);
-  if (!Array.isArray(data)) throw new ApiError('The server returned an unexpected list.');
-  return data;
+  const [route, query] = path.split('?');
+  const parameters = new URLSearchParams(query);
+  const items = new Map();
+  let offset = 0;
+  do {
+    parameters.set('offset', String(offset));
+    const { data, nextOffset } = await request(`${route}?${parameters}`, { ...options, includeEnvelope: true });
+    if (!Array.isArray(data) ||
+        (nextOffset != null && (!Number.isSafeInteger(nextOffset) || nextOffset <= offset || nextOffset !== offset + data.length))) {
+      throw new ApiError('The server returned an unexpected list.');
+    }
+    data.forEach((item) => items.set(item.id, item));
+    offset = nextOffset;
+  } while (offset != null);
+  return [...items.values()];
 }
 
 export const authApi = {
   login: (body) => request('/auth/login', { method: 'POST', body }),
   register: (body) => request('/auth/register', { method: 'POST', body }),
+  logout: (token) => request('/auth/logout', { method: 'POST', token }),
+  deleteAccount: (token, password) => request('/auth/account', { method: 'DELETE', token, body: { password } }),
 };
 
 export const eventApi = {

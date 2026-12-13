@@ -16,7 +16,7 @@ function fieldError({ name, value, validity }, registering) {
   return '';
 }
 
-export default function AuthForm({ registering, busy, message, onEdit, onSubmit }) {
+export default function AuthForm({ registering, busy, message, onEdit, onSubmit, challenge }) {
   const [errors, setErrors] = useState({});
   const [passwordVisible, setPasswordVisible] = useState(false);
 
@@ -63,6 +63,7 @@ export default function AuthForm({ registering, busy, message, onEdit, onSubmit 
       email: values.get('email').trim(),
       password: values.get('password'),
       remember: registering || values.has('remember'),
+      challengeToken: values.get('cf-turnstile-response') || undefined,
     });
   }
 
@@ -108,6 +109,7 @@ export default function AuthForm({ registering, busy, message, onEdit, onSubmit 
           Keep me signed in on this device
         </label>
       )}
+      {challenge}
       <button className="button button-dark button-wide" type="submit" disabled={busy}>
         {busy ? (registering ? 'Creating account…' : 'Signing in…') : registering ? 'Create account' : 'Sign in'}
       </button>

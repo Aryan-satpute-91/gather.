@@ -12,6 +12,18 @@ from api.core.errors import DomainError
 logger = logging.getLogger(__name__)
 
 
+class OmitAccessQuery(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple) and len(record.args) == 5:
+            address, method, path, version, status = record.args
+            if isinstance(path, str):
+                record.args = (address, method, path.partition("?")[0], version, status)
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(OmitAccessQuery())
+
+
 def error_response(status: int, message: str, headers=None) -> JSONResponse:
     return JSONResponse(status_code=status, content={"error": message}, headers=headers)
 
@@ -41,13 +53,17 @@ def register_error_handlers(app: FastAPI) -> None:
         code = getattr(error, "sqlite_errorcode", 0) & 0xFF
         if code in (5, 6) or str(error).startswith(("database is locked", "database table is locked")):
             return error_response(503, "The database is busy. Please try again.", {"Retry-After": "1"})
-        logger.error("Database error on %s %s", request.method, request.url.path, exc_info=error)
+        route = getattr(request.scope.get("route"), "path", "(unmatched)")
+        logger.error("Database error on %s %s (code %s)", request.method, route, code)
         return error_response(500, "Something went wrong on the server. Please try again.")
 
     @app.middleware("http")
     async def unexpected_error(request: Request, call_next):
         try:
             return await call_next(request)
-        except Exception:
-            logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+        except sqlite3.OperationalError as error:
+            return await database_error(request, error)
+        except Exception as error:
+            route = getattr(request.scope.get("route"), "path", "(unmatched)")
+            logger.error("Unhandled %s on %s %s", type(error).__name__, request.method, route)
             return error_response(500, "Something went wrong on the server. Please try again.")

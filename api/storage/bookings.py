@@ -16,13 +16,29 @@ class BookingRepository:
     def get(self, booking_id: str):
         return self.connection.execute(f"{BOOKING_WITH_EVENT} WHERE b.id = ?", (booking_id,)).fetchone()
 
-    def for_user(self, user_id: str):
+    def get_for_user(self, booking_id: str, user_id: str):
         return self.connection.execute(
-            f"{BOOKING_WITH_EVENT} WHERE b.user_id = ? ORDER BY b.booked_at DESC", (user_id,),
+            f"{BOOKING_WITH_EVENT} WHERE b.id = ? AND b.user_id = ?", (booking_id, user_id),
+        ).fetchone()
+
+    def for_user(self, user_id: str, *, limit: int, offset: int):
+        return self.connection.execute(
+            f"{BOOKING_WITH_EVENT} WHERE b.user_id = ? ORDER BY b.booked_at DESC, b.id LIMIT ? OFFSET ?",
+            (user_id, limit, offset),
         ).fetchall()
 
     def has_history(self, event_id: str) -> bool:
         return self.connection.execute("SELECT 1 FROM bookings WHERE event_id = ? LIMIT 1", (event_id,)).fetchone() is not None
+
+    def upcoming_for_user(self, user_id: str, after: str):
+        return self.connection.execute(
+            """SELECT b.event_id, b.tickets FROM bookings b JOIN events e ON e.id = b.event_id
+               WHERE b.user_id = ? AND b.status = 'confirmed' AND e.starts_at > ?""",
+            (user_id, after),
+        ).fetchall()
+
+    def delete_for_user(self, user_id: str) -> None:
+        self.connection.execute("DELETE FROM bookings WHERE user_id = ?", (user_id,))
 
     def confirmed_tickets(self, event_id: str) -> int:
         rows = self.connection.execute(
@@ -36,5 +52,5 @@ class BookingRepository:
                VALUES (:id, :user_id, :event_id, :tickets, :total_price, :booked_at, :status)""", booking,
         )
 
-    def cancel(self, booking_id: str) -> None:
-        self.connection.execute("UPDATE bookings SET status = 'cancelled' WHERE id = ?", (booking_id,))
+    def cancel(self, booking_id: str, user_id: str) -> None:
+        self.connection.execute("UPDATE bookings SET status = 'cancelled' WHERE id = ? AND user_id = ?", (booking_id, user_id))

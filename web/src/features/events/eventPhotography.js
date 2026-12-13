@@ -41,6 +41,8 @@ const CATEGORY_PHOTOS = new Map([
 ]);
 
 export function eventPhoto(event) {
-  if (event.imageKey) return `${API_BASE_URL}/events/images/${encodeURIComponent(event.imageKey)}`;
+  if (event.imageKey && event.imageAccess) {
+    return `${API_BASE_URL}/events/images/${encodeURIComponent(event.imageKey)}?access=${encodeURIComponent(event.imageAccess)}`;
+  }
   return DEMO_PHOTOS.get(event.code) ?? CATEGORY_PHOTOS.get(event.category) ?? concertFallback;
 }
