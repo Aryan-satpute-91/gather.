@@ -17,12 +17,13 @@ Gather is a responsive event discovery and ticket booking app built for the Incu
 
 ## Features
 
-- Account registration and sign-in with Argon2id password hashes and expiring, revocable bearer tokens. Existing password hashes upgrade at sign-in.
+- Account registration with Cloudflare Turnstile on the live site, plus sign-in with Argon2id password hashing and expiring, revocable bearer tokens. Existing password hashes upgrade at sign-in.
 - Upcoming event discovery with text, name, venue, category, date, and price filters.
 - Admin event creation, editing, deletion, and seat inventory updates.
 - Ticket booking with whole-number and inventory checks, plus an order-time price snapshot.
+- Simulated checkout and downloadable booking passes with a QR code and booking reference.
 - Booking history and owner-only cancellation before an event starts; cancelled seats return to inventory.
-- Responsive layout for desktop and mobile.
+- Responsive light and dark layouts for phones, tablets, and desktops. The signup widget fills the form where it fits and uses a centered compact layout on narrower screens.
 
 ## Requirements
 
@@ -186,7 +187,7 @@ npm test --workspace web
 npm run build
 ```
 
-See [`test-report.md`](test-report.md) for the latest recorded run.
+See [the test report](test-report.md) for the latest recorded run and the [responsive browser audit](test-report.md#responsive-browser-audit) for tested screen sizes and flows.
 
 ## Reviewer walkthrough
 

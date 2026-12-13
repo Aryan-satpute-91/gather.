@@ -170,6 +170,7 @@ body, #root { min-inline-size: 0; }
 .legal-page p { max-inline-size: 68ch; margin-block-end: 12px; color: var(--text-muted); }
 .legal-page p a, .signup-policy-links a { text-decoration: underline; text-underline-offset: 3px; }
 .signup-policy-links { display: flex; gap: 12px; margin-block-start: 10px; font-size: var(--text-label); }
+.account-page .section-title p { overflow-wrap: anywhere; }
 .account-delete {
   max-inline-size: 36rem;
   padding: clamp(16px, 3vw, 24px);

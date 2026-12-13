@@ -39,3 +39,22 @@ Verified the [README host credentials](README.md#local-reviewer-host-account) ag
 - Started the production app locally with the built frontend and a disposable SQLite volume. Booked two seats, recreated the service against the same database, confirmed the booking and three remaining seats, and cancelled to restore five seats.
 - Deployed the app on Railway with SQLite stored at `/data/events.sqlite`. Signed in over HTTPS with a temporary reviewer account, booked two tickets, and verified availability fell from 48 to 46. Restarted the deployed container and confirmed the booking and count both persisted. Cancelled the test booking and confirmed availability returned to 48.
 - Configured a free Cloudflare Turnstile widget for Gather's live hostname, redeployed, and created a new account through the public signup form. Confirmed that the new user received a signed-in session and could open My bookings.
+
+## Responsive browser audit
+
+Tested in Chromium with emulated device viewports and disposable local accounts and bookings. Used both light and dark mode at each viewport.
+
+| Device profile | Viewport |
+| --- | --- |
+| Small phone | 320 × 568 |
+| Phone | 390 × 844 |
+| Tablet | 768 × 1024 |
+| Landscape phone | 844 × 390 |
+| Small laptop | 1024 × 768 |
+| Desktop | 1440 × 900 |
+
+Checked Discover, Sign in, Sign up, My bookings, Manage events, Account, Privacy, Terms, and the restricted and missing-page screens. Also checked the mobile menu, expanded filters, booking review, demo checkout, ticket pass, booking cancellation, event selection, and image cropping.
+
+The initial audit found that long email addresses could overflow the Account page at phone widths. After wrapping long addresses, all **210 layout checks and 174 control reachability checks** passed. The layout checks looked for horizontal overflow and clipped text, and the reachability checks scrolled to key controls and checked that they could be reached. The signup widget also switches between full-width and compact layouts based on the form's available space.
+
+The backend suite returned **45 passed** with one Starlette deprecation warning. All **3 frontend tests passed**, and the production build succeeded.
