@@ -6,7 +6,7 @@
 - [x] All 11 required REST routes and the booking rules covered by the backend suite.
 - [x] Clean-checkout installation, backend and frontend tests, production build, and browser booking and cancellation walkthrough. See the [test report](../test-report.md).
 - [x] Setup instructions, reviewer walkthrough, and four screenshots. See the [README](../README.md).
-- [x] Git history includes the acceptance tests before the fixes. The first commit is `2f26fab4`, dated December 11, 2026 at 6:51 p.m. IST. Commits include the AI co-author trailer. Earlier commits used fewer than the requested two blank lines before it.
+- [x] Git history includes the acceptance tests before the fixes. The first commit is `ee8e3f95`, dated December 11, 2026 at 6:51 p.m. IST. The AI co-author trailers use an attribution address reserved for this project. The history correction preserved the code snapshots, original dates, and AI attribution.
 
 ## Before submitting
 

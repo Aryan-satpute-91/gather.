@@ -201,7 +201,7 @@ ChatGPT helped interpret the brief and plan the assessment and its evidence. Ope
 
 Applicant reflection pending. Add what you learned from using AI, which suggestions you changed after reviewing them, and what you verified yourself.
 
-See the [assessment conversation index](prompts/README.md) for the sessions to include with the submission.
+See the [assessment chat history](prompts/README.md) for examples of how I gave context, requested test-first work, and refined the interface through feedback.
 
 ## Submission checklist
 

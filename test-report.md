@@ -2,7 +2,7 @@
 
 ## Clean checkout
 
-Tested on December 13, 2026 in a fresh checkout of `14575a3` on Windows, with Python 3.14.7, Node.js 24.19.0, and npm 11.17.0. Setup used `.env.example`, a new virtual environment, and an empty SQLite database. Dependencies installed with `python -m pip install --disable-pip-version-check -r api/requirements.txt` and `npm ci --no-audit --no-fund`.
+Tested on December 13, 2026 in a fresh checkout of `a663589` on Windows, with Python 3.14.7, Node.js 24.19.0, and npm 11.17.0. Setup used `.env.example`, a new virtual environment, and an empty SQLite database. Dependencies installed with `python -m pip install --disable-pip-version-check -r api/requirements.txt` and `npm ci --no-audit --no-fund`.
 
 | Check | Command | Result |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Pytest reported one Starlette deprecation warning about its HTTPX-backed TestCli
 - Recreated the app against the same SQLite file and verified that both users' bookings, the stored total, and seat availability survived. A two-ticket booking at 200 per ticket retained its total of 400.
 - Tested that the UI sends independent name and venue filters and displays inline code feedback only for duplicate-code errors.
 
-The assessment test commit `96f40e3` produced 12 passes and two expected failures. Duplicate codes lacked a stable error identifier and a three-ticket booking at 0.10 returned a floating-point artifact. Both tests passed after the implementation in `14575a3`.
+The assessment test commit `d8f8fc7` produced 12 passes and two expected failures. Duplicate codes lacked a stable error identifier and a three-ticket booking at 0.10 returned a floating-point artifact. Both tests passed after the implementation in `a663589`.
 
 ## Local browser flow
 
