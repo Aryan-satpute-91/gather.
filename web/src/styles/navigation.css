@@ -13,6 +13,31 @@ body, #root { min-inline-size: 0; }
   overflow: clip;
 }
 
+#root > .workspace-viewport {
+  block-size: calc(100dvh - 2 * var(--page-inset));
+  min-block-size: 0;
+}
+
+.workspace-viewport > :is(.topbar, .footer) { flex: none; }
+.workspace-viewport > main {
+  position: relative;
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-width: thin;
+}
+.workspace-viewport > main:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.workspace-viewport .page-section {
+  padding-block: clamp(18px, 4dvh, 40px) clamp(18px, 3dvh, 32px);
+}
+.workspace-viewport > .footer {
+  margin-block-start: 0;
+  padding-block: clamp(10px, 2dvh, 18px);
+}
+
 @media (max-width: 640px) {
   #root { --page-inset: 6px; }
 }

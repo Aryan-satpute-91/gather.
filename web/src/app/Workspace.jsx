@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import AppHeader from '../components/AppHeader.jsx';
 import { FeedbackToast } from '../components/Feedback.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -13,7 +13,14 @@ import useWorkspace from './useWorkspace.js';
 export default function Workspace({ session, page, hash, theme, toggleTheme, onUnauthorized, signOut, sessionFeedback }) {
   const [editing, setEditing] = useState(null);
   const workspace = useWorkspace(session.token, page, onUnauthorized);
-  useAnchorScroll(page === 'events' ? hash : '');
+  const main = useRef(null);
+  const fitsViewport = page === 'bookings' || page === 'manage';
+  const layoutClass = fitsViewport ? 'workspace-viewport' : 'discover-shell';
+
+  useLayoutEffect(() => {
+    main.current.scrollTop = 0;
+  }, [page]);
+  useAnchorScroll(page === 'events' || page === 'bookings' ? hash : '');
 
   const adminActions = session.user.role === 'admin' ? {
     onEdit: (event) => { setEditing(event); navigate(PAGES.manage.path); },
@@ -24,10 +31,10 @@ export default function Workspace({ session, page, hash, theme, toggleTheme, onU
   } : null;
 
   return (
-    <div className={`app-shell theme-${theme}${page === 'events' ? ' discover-shell' : ''}`} id="home">
+    <div className={`app-shell theme-${theme} ${layoutClass}`} id="home">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <AppHeader user={session.user} {...{ page, theme, toggleTheme, signOut }}/>
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" ref={main} tabIndex={fitsViewport ? 0 : -1}>
         {page === 'events' && (
           <DiscoverPage
             events={workspace.events}

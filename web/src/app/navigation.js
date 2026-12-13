@@ -49,7 +49,11 @@ export function navigate(path, { replace = false, preserveScroll = false } = {})
     window.dispatchEvent(new PopStateEvent('popstate'));
   }
   if (preserveScroll) return;
-  if (!destination.hash) window.scrollTo({ top: 0, behavior: 'instant' });
+  if (!destination.hash) {
+    const options = { top: 0, behavior: 'instant' };
+    window.scrollTo(options);
+    document.getElementById('main-content')?.scrollTo(options);
+  }
   else if (!changed) anchorTarget(destination.hash)?.scrollIntoView({ block: 'start' });
 }
 
