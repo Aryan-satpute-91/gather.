@@ -31,3 +31,9 @@ See [the README screenshots](README.md#screenshots) for Discover, booking confir
 ## Reviewer host setup
 
 Verified the [README host credentials](README.md#local-reviewer-host-account) against a disposable SQLite database. Sign-in was rejected before provisioning. After running the admin provisioning command, the same credentials signed in as an admin and successfully created an event.
+
+## Production deployment checks
+
+- Re-ran the backend suite after adding the production entry point. **45 passed**, including the same-origin frontend and API routes and the Railway volume startup checks.
+- Re-ran the frontend suite and production build. **3 frontend tests passed** and the build succeeded.
+- Started the production app locally with the built frontend and a disposable SQLite volume. Booked two seats, recreated the service against the same database, confirmed the booking and three remaining seats, and cancelled to restore five seats.

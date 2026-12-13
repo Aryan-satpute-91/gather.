@@ -101,6 +101,23 @@ Environment variables override values in `.env`. Keep private settings out of `V
 
 Serve the app’s `index.html` for `/`, `/sign-in`, `/register`, `/bookings`, `/manage`, `/account`, `/privacy`, and `/terms`. To preserve the HTTP status for unknown page URLs, serve the same shell as the host's HTTP 404 error document. Vite handles these page routes and statuses in development and preview.
 
+### Deploy on Railway Free
+
+The repository's Dockerfile builds React and serves it alongside FastAPI at one HTTPS origin. Use one service from the repository's `main` branch. Before deploying, attach the workspace's free volume at `/data` and configure the following service variables.
+
+| Variable | Value |
+| --- | --- |
+| `APP_ENV` | `production` |
+| `DATABASE_PATH` | `/data/events.sqlite` |
+| `JWT_SECRET` | A unique secret stored in Railway. Generate it with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. |
+| `TURNSTILE_HOSTNAMES` | The hostname from the service's Railway HTTPS domain, without the scheme. |
+| `TURNSTILE_SECRET_KEY` | The private key from a Cloudflare Turnstile Free widget configured for that hostname. |
+| `VITE_TURNSTILE_SITE_KEY` | The corresponding public site key. Redeploy after setting it so Vite includes it in the build. |
+
+Railway checks `/api/health` during deployment. Startup checks that the SQLite path is inside the attached volume. Run `python -m api.provision_admin` with a private email and password from the service shell, then add a future event through **Manage events**. Verify registration, booking, and cancellation over HTTPS, and restart the service to confirm that booked seats and booking records persist.
+
+The local reviewer account remains separate. [Railway Free plan](https://docs.railway.com/pricing/free-plan) · [Volume setup](https://docs.railway.com/volumes) · [Cloudflare Turnstile Free](https://developers.cloudflare.com/turnstile/plans/)
+
 ## Project structure
 
 | Folder | Responsibility |

@@ -123,6 +123,9 @@ def test_invalid_event_cover_leaves_event_and_image_unchanged(client):
     admin_headers = headers(admin)
     event = create_event(client, admin, image=cover_image((4, 6), "blue"))
     event_url = f"/api/events/{event['id']}"
+    image_url = f"/api/events/images/{event['imageKey']}"
+    original_cover = client.get(image_url, params={"access": event.pop("imageAccess")})
+    assert original_cover.status_code == 200
 
     invalid = b64encode(b"This is text, not an image.").decode("ascii")
     response = client.put(event_url, headers=admin_headers, json={"name": "Changed", "image": invalid})
@@ -130,7 +133,11 @@ def test_invalid_event_cover_leaves_event_and_image_unchanged(client):
     assert response.json() == {"error": "Choose a valid JPG, PNG, or WebP image."}
     oversized = client.post("/api/events", headers=admin_headers, json=event_payload(code="BIG", image="A" * (MAX_ENCODED_LENGTH + 4)))
     assert oversized.status_code == 413
-    assert client.get("/api/events", headers=admin_headers).json()["data"] == [event]
+    saved, = client.get("/api/events", headers=admin_headers).json()["data"]
+    saved_cover = client.get(image_url, params={"access": saved.pop("imageAccess")})
+    assert saved == event
+    assert saved_cover.status_code == 200
+    assert saved_cover.content == original_cover.content
 
 
 def test_public_registration_cannot_grant_admin_access_and_login_checks_password(client):
