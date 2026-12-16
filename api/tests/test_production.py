@@ -11,6 +11,7 @@ def production_site(tmp_path, monkeypatch):
     volume = tmp_path / "volume"
     volume.mkdir()
     monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("WEB_ORIGIN", "")
     monkeypatch.setenv("JWT_SECRET", token_urlsafe(48))
     monkeypatch.setenv("DATABASE_PATH", str(volume / "events.sqlite"))
     monkeypatch.setenv("RAILWAY_SERVICE_ID", "gather-test")

@@ -183,13 +183,15 @@ Successful JSON responses use a `{ "data": ... }` envelope. List endpoints accep
 
 ## Tests and test report
 
-Run the tests and build from the repository root with the virtual environment active.
+Run the tests and build from the repository root with the virtual environment active. Pytest discovers the backend files in `api/tests`.
 
 ```sh
-python -m pytest api/tests
+pytest
 npm test --workspace web
 npm run build
 ```
+
+Run one backend test file with `pytest api/tests/test_api.py`. In VS Code, use the Testing panel with pytest or run either command in the terminal.
 
 See [the test report](test-report.md) for the latest recorded run and the [responsive browser audit](test-report.md#responsive-browser-audit) for tested screen sizes and flows.
 
